@@ -416,7 +416,8 @@ test("mobile background matches desktop color balance in both themes", async ({ 
 });
 
 test("theme switches synchronously across phone, landscape and desktop viewports", async ({ browser }) => {
-  test.setTimeout(180_000);
+  // Twelve WebGL profiles in software rendering can exceed three minutes on CI.
+  test.setTimeout(300_000);
   const profiles = [
     { name: "small-phone", width: 320, height: 568, dpr: 2, mobile: true },
     { name: "narrow-fold", width: 344, height: 882, dpr: 3, mobile: true },
