@@ -261,7 +261,7 @@ const Header: NextPage<HeaderType> = ({
         </nav>
 
         <div className="mt-auto p-4 text-xs text-white/60 select-none">
-          © 2026
+          <span suppressHydrationWarning>© {new Date().getFullYear()}</span>
         </div>
       </div>
 

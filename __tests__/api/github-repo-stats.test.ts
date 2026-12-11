@@ -76,7 +76,7 @@ describe("/api/github/repo-stats", () => {
   it("maps only requested repositories from the owner's public repository list", async () => {
     const repositoryList = [
       {
-        full_name: "Mouaz7/portfolio-",
+        full_name: "Mouaz7/portfolio",
         private: false,
         stargazers_count: 29,
         // The list endpoint omits subscribers_count; watchers_count mirrors stars.
@@ -99,7 +99,7 @@ describe("/api/github/repo-stats", () => {
       },
     ];
     const githubFetch = jest.spyOn(global, "fetch").mockImplementation(async (input) => {
-      if (String(input) === "https://api.github.com/repos/Mouaz7/portfolio-") {
+      if (String(input) === "https://api.github.com/repos/Mouaz7/portfolio") {
         return new Response(JSON.stringify({ subscribers_count: 4 }), { status: 200 });
       }
       return new Response(JSON.stringify(repositoryList), { status: 200 });
@@ -109,7 +109,7 @@ describe("/api/github/repo-stats", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         repositories: [
-          "Mouaz7/portfolio-",
+          "Mouaz7/portfolio",
           "mouaz7/PORTFOLIO-",
           "Mouaz7/private-project",
           "Mouaz7/unknown-project",
@@ -127,7 +127,7 @@ describe("/api/github/repo-stats", () => {
     );
     await expect(response.json()).resolves.toEqual({
       stats: {
-        "Mouaz7/portfolio-": {
+        "Mouaz7/portfolio": {
           stars: 29,
           watchers: 4,
           forks: 2,
@@ -141,7 +141,7 @@ describe("/api/github/repo-stats", () => {
     // The list, then one lookup for the only public repository (never the private one).
     expect(githubFetch).toHaveBeenCalledTimes(2);
     expect(githubFetch).toHaveBeenCalledWith(
-      "https://api.github.com/repos/Mouaz7/portfolio-",
+      "https://api.github.com/repos/Mouaz7/portfolio",
       // Watcher counts are cached for 6 hours to stay within GitHub's limit.
       expect.objectContaining({ next: { revalidate: 21600 } }),
     );
@@ -162,7 +162,7 @@ describe("/api/github/repo-stats", () => {
     const request = new Request("http://localhost/api/github/repo-stats", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ repositories: ["Mouaz7/portfolio-"] }),
+      body: JSON.stringify({ repositories: ["Mouaz7/portfolio"] }),
     });
 
     const response = await POST(request);
@@ -176,7 +176,7 @@ describe("/api/github/repo-stats", () => {
     const request = new Request("http://localhost/api/github/repo-stats", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ repositories: ["Mouaz7/portfolio-"] }),
+      body: JSON.stringify({ repositories: ["Mouaz7/portfolio"] }),
     });
 
     const response = await POST(request);
@@ -193,7 +193,7 @@ describe("/api/github/repo-stats", () => {
     const request = new Request("http://localhost/api/github/repo-stats", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ repositories: ["Mouaz7/portfolio-"] }),
+      body: JSON.stringify({ repositories: ["Mouaz7/portfolio"] }),
     });
 
     await POST(request);
