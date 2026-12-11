@@ -218,9 +218,9 @@ sequenceDiagram
   Prepare-->>UI: submissionId + signed targets
   UI->>Storage: Upload directly with signed targets
   UI->>Send: submissionId
+  Send->>Send: Acquire mail concurrency lease
   Send->>DB: Verify pending session, expiry, and upload rows
   Send->>Storage: List objects and verify exact manifest/actual size
-  Send->>Send: Acquire mail concurrency lease
   Send->>DB: Atomic claim pending -> sending
   loop Sequential attachments
     Send->>Storage: Download object
@@ -232,7 +232,7 @@ sequenceDiagram
   Send->>Send: Release concurrency lease
 ```
 
-Allowed attachment families are PDF, PNG, JPG/JPEG, WebP, and TXT. Extra, missing, substituted, oversized, or signature-spoofed objects are rejected. A busy response occurs before the atomic claim, so the submission remains pending and can be retried. The claim RPC protects against concurrent delivery and replay.
+Allowed attachment families are PDF, PNG, JPG/JPEG, WebP, and TXT. Extra, missing, substituted, oversized, or signature-spoofed objects are rejected. A busy response occurs before any database or Storage work and before the atomic claim, so the submission remains pending and can be retried. The claim RPC protects against concurrent delivery and replay.
 
 ## CV delivery
 

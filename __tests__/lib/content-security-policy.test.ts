@@ -49,20 +49,20 @@ const STATIC_SCRIPT_HASHES = inlineHeadScripts.map(sha256).join(" ");
 
 // Header strings captured from proxy.ts and next.config.js before the shared
 // builder in lib/security/csp.cjs existed. The refactor must keep them
-// byte-identical; only script-src differs between the two policies.
+// byte-identical; only script-src differs between the two policies. The one
+// deliberate change since then: no wss: source, because realtime is not used.
 function expectedPolicy({
   scriptSrc,
   development,
   supabase,
 }: { scriptSrc: string; development: boolean; supabase: string }) {
-  const wss = supabase.replace(/^https:/, "wss:");
   return [
     "default-src 'self'",
     `script-src ${scriptSrc} https://challenges.cloudflare.com${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${supabase ? ` ${supabase}` : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self' https://challenges.cloudflare.com https://vitals.vercel-insights.com${supabase ? ` ${supabase} ${wss}` : ""}`,
+    `connect-src 'self' https://challenges.cloudflare.com https://vitals.vercel-insights.com${supabase ? ` ${supabase}` : ""}`,
     "frame-src https://challenges.cloudflare.com",
     "worker-src 'self' blob:",
     "object-src 'none'",
@@ -101,7 +101,7 @@ const ENV_CASES: Array<[string, Env, string, unknown[]]> = [
     [{ protocol: "https", hostname: "db.example.com", port: "8443", pathname: "/**" }],
   ],
   [
-    "local http origins are not rewritten to wss",
+    "local http origins are kept as they are",
     { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_URL: undefined },
     "http://127.0.0.1:54321",
     [{ protocol: "https", hostname: "127.0.0.1", port: "54321", pathname: "/**" }],
@@ -150,6 +150,13 @@ describe("content security policy", () => {
         supabase,
       }));
       expect(patterns).toEqual(remotePatterns);
+    });
+
+    it.each(ENV_CASES)("allows no WebSocket sources: %s", async (_name, env) => {
+      const fullEnv = { ...env, NODE_ENV: nodeEnv };
+      const { policy } = await staticConfig(fullEnv);
+      expect(enforcedPolicy(fullEnv)).not.toMatch(/wss?:/);
+      expect(policy).not.toMatch(/wss?:/);
     });
 
     it.each(ENV_CASES)("enforced and static policies differ only in script-src: %s", async (_name, env) => {

@@ -136,6 +136,15 @@ describe("/api/contact/prepare", () => {
     consoleError.mockRestore();
   });
 
+  it("rejects a cross-site request before database work", async () => {
+    const response = await POST(contactRequest(
+      { name: "A", email: "a@example.com", message: "Hello", files: [] },
+      { "sec-fetch-site": "cross-site" },
+    ));
+    expect(response.status).toBe(403);
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
   it("rejects a non-JSON request before database work", async () => {
     const response = await POST(contactRequest({ ok: true }, { "content-type": "text/html" }));
     expect(response.status).toBe(415);

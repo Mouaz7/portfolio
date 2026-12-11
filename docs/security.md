@@ -10,8 +10,9 @@ a vulnerability, see [`.github/SECURITY.md`](../.github/SECURITY.md).
 `proxy.ts` creates a nonce and enforces a per-request CSP on public pages
 (`lib/security/csp.cjs`). Because the layout reads request headers, those pages
 render dynamically. The CSP allows only the origins the app needs: the
-configured Supabase HTTPS/WebSocket origin, Vercel Speed Insights, Cloudflare
-Turnstile and self-hosted workers and assets.
+configured Supabase HTTPS origin (no WebSocket source, because realtime is not
+used), Vercel Speed Insights, Cloudflare Turnstile and self-hosted workers and
+assets.
 
 The five stable inline head scripts live in `lib/security/inline-scripts.cjs`
 (modern-syntax probe, simple-mode detection, theme, browser-extension
@@ -29,6 +30,15 @@ never add `unsafe-inline` to `script-src` to silence a report.
 Next.js SRI (`NEXT_EXPERIMENTAL_SRI=1`) is experimental; use it only for an
 isolated build and test run, not in production. SRI verifies downloaded
 script bytes and does not replace CSP.
+
+## Cross-site requests
+
+`/api/contact/prepare`, `/api/contact/send` and `/api/client-report` answer 403
+when the browser reports a `Sec-Fetch-Site` other than `same-origin`
+(`lib/security/fetch-site.ts`). Clients that send no such header still meet the
+session, Turnstile and budget checks. Routes that only check a bearer secret
+import `lib/security/bearer-secret.server.ts`, so they do not load the
+Supabase admin client.
 
 ## Contact attachments
 

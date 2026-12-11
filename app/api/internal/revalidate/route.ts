@@ -1,11 +1,11 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { CACHE_TAGS } from "@/lib/cache";
+import { hasValidBearerSecret } from "@/lib/security/bearer-secret.server";
 import {
-  hasValidBearerSecret,
   readLimitedJson,
   RequestBodyError,
-} from "@/lib/security/request-protection";
+} from "@/lib/security/read-limited-json.server";
 
 const ALLOWED_TAGS = new Set<string>(Object.values(CACHE_TAGS));
 

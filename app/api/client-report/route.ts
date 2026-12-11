@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isCrossSiteRequest } from "@/lib/security/fetch-site";
 import { readLimitedJson, RequestBodyError } from "@/lib/security/read-limited-json.server";
 import { safeLog } from "@/lib/security/safe-logger.server";
 import { CLIENT_REPORT_MAX_BYTES, parseClientReport } from "@/lib/telemetry/client-report";
@@ -22,9 +23,8 @@ function reply(status: number) {
  * read.
  */
 export async function POST(req: Request) {
-  // Browsers send Sec-Fetch-Site with every fetch; other sites may not report.
-  const site = req.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return reply(403);
+  // Other sites may not report.
+  if (isCrossSiteRequest(req)) return reply(403);
 
   let body: Record<string, unknown>;
   try {
