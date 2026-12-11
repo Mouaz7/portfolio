@@ -46,7 +46,7 @@ describe("skills card contrast pass", () => {
     render(<SkillCard categoryKey="frontend" title="Frontend" blurb="Browser interfaces."
       items={sampleItems} cardW={360} cardRatio={4 / 3} cardIndex={2}
       projectSkillNames={linkedSkills} />);
-    const card = screen.getByLabelText("Frontend");
+    const card = screen.getByRole("heading", { name: "Frontend" }).closest<HTMLElement>("[data-skills-category]")!;
     expect(card).toHaveStyle({ animationDelay: "240ms" });
     fireEvent.animationStart(card);
     expect(card).toHaveStyle({ willChange: "transform, opacity, filter" });
@@ -127,7 +127,7 @@ describe("skills card contrast pass", () => {
       />
     );
 
-    const card = screen.getByLabelText("Frontend & Mobile");
+    const card = screen.getByRole("heading", { name: "Frontend & Mobile" }).closest<HTMLElement>("[data-skills-category]")!;
     const title = screen.getByRole("heading", { name: "Frontend & Mobile" });
     const blurb = screen.getByText(
       "Interfaces, frameworks, and app experiences for the browser and mobile."
@@ -155,7 +155,7 @@ describe("skills card contrast pass", () => {
     expect(screen.getByText("frontend")).toBeInTheDocument();
     expect(screen.getByText("Public")).toBeInTheDocument();
     expect(screen.getByText("main")).toBeInTheDocument();
-    expect(screen.getByLabelText("Tracked skills: 3")).toBeInTheDocument();
+    expect(screen.getByText("Tracked skills: 3")).toHaveClass("sr-only");
     expect(container.querySelectorAll("[data-skill-canvas]")).toHaveLength(3);
     expect(container.querySelectorAll("[data-level]")).toHaveLength(28);
     expect(
@@ -221,7 +221,7 @@ describe("skills card contrast pass", () => {
       />
     );
 
-    const card = screen.getByLabelText("Web & Data");
+    const card = screen.getByRole("heading", { name: "Web & Data" }).closest<HTMLElement>("[data-skills-category]")!;
 
     expect(card).toHaveStyle({
       width: "360px",

@@ -256,7 +256,7 @@ describe("projects page layout guards", () => {
       expect(screen.queryByText("Loading projects...")).not.toBeInTheDocument();
     });
     await waitFor(() => {
-      expect(screen.getByLabelText("Stars: 29")).toBeInTheDocument();
+      expect(screen.getByText("Stars: 29")).toHaveClass("sr-only");
     });
 
     expect(screen.getByRole("heading", { name: "Repositories" })).toBeInTheDocument();
