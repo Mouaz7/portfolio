@@ -19,6 +19,19 @@ interface ProjectOverride {
 // 2026-09-24. The two Softhouse showcase repos contain documentation rather
 // than source, so their technologies come from their own architecture tables.
 export const AUDITED_REPO_TECHNOLOGIES: Record<string, readonly string[]> = {
+  "Mouaz7/sprintflow-insight": [
+    "Java", "Spring Boot", "Spring Modulith", "PostgreSQL", "Flyway",
+    "React", "TypeScript", "Vite", "React Query", "WebSocket", "Yjs",
+    "Passkeys", "OpenTelemetry", "Prometheus", "Testcontainers", "JUnit",
+    "PIT", "Playwright", "Storybook", "k6", "OWASP ZAP", "Docker",
+    "Kubernetes", "Helm", "GitHub Actions", "CI/CD",
+  ],
+  "Mouaz7/Virtual-Science-Park": [
+    "Next.js", "React", "TypeScript", "Tailwind CSS", "shadcn/ui",
+    "Supabase", "PostgreSQL", "pgvector", "Drizzle ORM", "Inngest",
+    "Claude API", "Voyage AI", "Resend", "Zod", "Vitest", "Playwright",
+    "Netlify", "GitHub Actions", "CI/CD", "AI",
+  ],
   "Mouaz7/AegisDB": [
     "Java", "Raft", "MVCC", "Maven", "gRPC", "Protocol Buffers",
     "OpenTelemetry", "Prometheus", "Grafana", "TLA+", "JUnit",
@@ -81,6 +94,22 @@ export const AUDITED_REPO_TECHNOLOGIES: Record<string, readonly string[]> = {
 
 /** Per-repository corrections to the title, text, category, languages or icon. */
 export const REPO_OVERRIDES: Record<string, ProjectOverride> = {
+  "Mouaz7/sprintflow-insight": {
+    title: "SprintFlow Insight",
+    description:
+      "A sprint planning and delivery insight workspace for small teams, with a real-time Kanban board, backlog, sprints, forecasts and accessible charts. Built with Spring Boot, PostgreSQL, React and TypeScript, and tested end to end in CI.",
+    category: "Full-Stack",
+    languages: ["Java", "Spring Boot", "PostgreSQL", "React", "TypeScript", "Docker"],
+    iconKey: "java",
+  },
+  "Mouaz7/Virtual-Science-Park": {
+    title: "Virtual Science Park",
+    description:
+      "A weekly, evidence-backed opportunity service for Blue Science Park members: funding calls, test facilities and events matched to each company with AI, with every claim linked to its source. Built with Next.js, Supabase, pgvector and Inngest.",
+    category: "Full-Stack",
+    languages: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "AI", "Tailwind CSS"],
+    iconKey: "nextjs",
+  },
   "Mouaz7/AegisDB": {
     title: "AegisDB",
     description: AEGISDB_PROJECT_DESCRIPTION,
