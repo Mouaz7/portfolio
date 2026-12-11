@@ -49,6 +49,13 @@ for (const viewport of viewports) {
                 image.addEventListener("error", () => resolve(), { once: true });
               });
             }));
+            // Decode every image, then repaint it once, so the screenshot shows
+            // a fresh raster instead of whichever one the load timing left.
+            await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined)));
+            for (const image of Array.from(document.images)) image.style.setProperty("opacity", "0.999");
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            for (const image of Array.from(document.images)) image.style.removeProperty("opacity");
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           });
           await expect(page.locator("body")).toBeVisible();
           await page.screenshot({
