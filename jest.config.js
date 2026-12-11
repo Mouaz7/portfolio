@@ -24,10 +24,10 @@ const customJestConfig = {
   // the all-files summary printed at the end of a run.
   coverageThreshold: {
     global: {
-      statements: 56,
-      branches: 50,
-      functions: 58,
-      lines: 58,
+      statements: 64,
+      branches: 59,
+      functions: 68,
+      lines: 66,
     },
     "./lib/contact/": {
       statements: 79,
@@ -36,10 +36,10 @@ const customJestConfig = {
       lines: 85,
     },
     "./lib/security/": {
-      statements: 75,
-      branches: 76,
-      functions: 74,
-      lines: 77,
+      statements: 89,
+      branches: 82,
+      functions: 90,
+      lines: 91,
     },
     "./app/api/contact/": {
       statements: 81,
