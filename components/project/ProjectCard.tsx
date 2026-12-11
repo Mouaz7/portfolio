@@ -122,6 +122,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             {project.visibility !== "private" ? (
               <div
                 className="projects-mobile-repo-stats"
+                role="group"
                 aria-label={format(copy.repositoryStats, { stars, watchers, forks })}
               >
               <a href={`${repositoryUrl}/stargazers`} target="_blank" rel="noopener noreferrer" className="projects-mobile-repo-stat">

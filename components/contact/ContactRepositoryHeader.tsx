@@ -50,7 +50,7 @@ export default function ContactRepositoryHeader() {
           <span className="contact-repository-visibility">{copy.publicRepository}</span>
         </div>
 
-        <div className="contact-repository-state" aria-label={copy.gitStatus}>
+        <div className="contact-repository-state">
           <span className="contact-repository-state-dot" aria-hidden />
           <code>{copy.branch}</code>
           <span>{copy.gitStatus}</span>

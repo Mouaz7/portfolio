@@ -326,7 +326,6 @@ export const SkillCard = memo(function SkillCard({
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.style.willChange = "transform";
       }}
-      aria-label={displayTitle}
       data-skills-category={categoryKey}
       data-card-index={cardIndex}
       data-large-content={largeContent ? "true" : undefined}
@@ -386,12 +385,10 @@ export const SkillCard = memo(function SkillCard({
           <GitCommit aria-hidden size={14} />
           <code>{commitHash(categoryKey, cardIndex)}</code>
         </span>
-        <span
-          className={styles.checkMeta}
-          aria-label={format(copy.tracked, { count: items.length })}
-        >
+        <span className={styles.checkMeta}>
           <CheckCircle aria-hidden size={14} />
-          <span>{items.length}</span>
+          <span aria-hidden="true">{items.length}</span>
+          <span className="sr-only">{format(copy.tracked, { count: items.length })}</span>
         </span>
       </div>
 
@@ -462,6 +459,7 @@ export const SkillCard = memo(function SkillCard({
               <div
                 key={s.id}
                 className={`${styles.skillEntry} grid min-h-0`}
+                role="group"
                 aria-label={format(copy.noPublishedProjectsFor, { name: displayName })}
                 data-project-link="false"
                 data-skill-project-unavailable={s.name}
