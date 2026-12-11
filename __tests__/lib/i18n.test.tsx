@@ -3,7 +3,6 @@ import { I18nProvider, useI18n } from "@/components/i18n/I18nProvider";
 import ar from "@/lib/i18n/dictionaries/ar";
 import sv from "@/lib/i18n/dictionaries/sv";
 import {
-  detectLocale,
   isLocale,
   localeDirection,
   localeFromQuery,
@@ -33,10 +32,7 @@ describe("portfolio internationalization", () => {
     expect(localizedPath("/", "ar")).toBe("/ar");
   });
 
-  it("detects browser preference by quality and exposes direction tags", () => {
-    expect(detectLocale("en-US;q=0.5, ar;q=0.9, sv;q=0.8")).toBe("ar");
-    expect(detectLocale("de-DE")).toBe("en");
-    expect(detectLocale(null)).toBe("en");
+  it("exposes direction and formatting tags", () => {
     expect(localeDirection("ar")).toBe("rtl");
     expect(localeDirection("sv")).toBe("ltr");
     expect(localeTag("sv")).toBe("sv-SE");

@@ -40,23 +40,6 @@ export function localizedPath(pathname: string, locale: Locale): string {
   return base === "/" ? `/${locale}` : `/${locale}${base}`;
 }
 
-export function detectLocale(acceptLanguage: string | null): Locale {
-  if (!acceptLanguage) return defaultLocale;
-
-  const requested = acceptLanguage
-    .split(",")
-    .map((entry) => {
-      const [tag, quality = "q=1"] = entry.trim().split(";");
-      const locale = tag.toLowerCase().split("-")[0];
-      const score = Number(quality.replace(/^q=/, "")) || 0;
-      return { locale, score };
-    })
-    .sort((left, right) => right.score - left.score);
-
-  return requested.find((entry) => isLocale(entry.locale))?.locale as Locale
-    ?? defaultLocale;
-}
-
 /** The `?locale=` query parameter of a request, or the default locale. */
 export function localeFromQuery(url: string): Locale {
   const requested = new URL(url).searchParams.get("locale");

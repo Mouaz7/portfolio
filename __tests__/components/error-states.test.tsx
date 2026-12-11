@@ -180,11 +180,11 @@ describe("global error boundary", () => {
     }
   });
 
-  it("uses the language cookie on the root path when the page has no language", () => {
+  it("stays in English on the root path whatever the cookie says", () => {
     document.cookie = "portfolio-locale=ar; path=/";
     try {
       renderRaw(<GlobalError error={new Error("boom")} reset={jest.fn()} />);
-      expect(screen.getByRole("heading", { level: 1, name: ar.common.somethingWentWrong })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { level: 1, name: en.common.somethingWentWrong })).toBeInTheDocument();
     } finally {
       document.cookie = "portfolio-locale=; path=/; max-age=0";
     }
