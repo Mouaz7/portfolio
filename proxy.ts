@@ -107,7 +107,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
+      // Static files skip the proxy: they need no nonce or locale, and
+      // next.config.js gives the asset folders their own fixed policy.
+      source: "/((?!api|_next/static|_next/image|brand/|contact/|home/|journey/|project-icons/|skill-icons/|legacy\\.css|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml).*)",
     },
   ],
 };

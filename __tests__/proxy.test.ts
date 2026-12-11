@@ -3,7 +3,7 @@
  */
 
 import { NextRequest } from "next/server";
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 describe("locale proxy", () => {
   it("keeps the path locale when an internal home rewrite sees an older cookie", () => {
@@ -48,5 +48,36 @@ describe("locale proxy", () => {
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(`https://portfolio.test${canonical}`);
     expect(response.headers.get("content-security-policy")).toContain("default-src 'self'");
+  });
+});
+
+describe("proxy matcher", () => {
+  // path-to-regexp passes the parenthesised group through as a regular expression.
+  const matcher = new RegExp(`^${config.matcher[0].source}$`);
+
+  it.each([
+    "/",
+    "/contact",
+    "/journey",
+    "/home-anything",
+    "/sv/contact",
+    "/ar/journey",
+    "/skills",
+  ])("runs for the page %s", (pathname) => {
+    expect(matcher.test(pathname)).toBe(true);
+  });
+
+  it.each([
+    "/skill-icons/devops-linux.svg",
+    "/project-icons/category-systems.svg",
+    "/journey/bth-logo.webp",
+    "/contact/check.svg",
+    "/home/portfolio-cutout-1600.webp",
+    "/brand/icon-192.png",
+    "/legacy.css",
+    "/icon.svg",
+    "/api/github/repo-stats",
+  ])("skips the static file or API route %s", (pathname) => {
+    expect(matcher.test(pathname)).toBe(false);
   });
 });

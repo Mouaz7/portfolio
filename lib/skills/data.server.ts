@@ -90,16 +90,19 @@ export const getSkills = cachedLoader(async (): Promise<SkillData[]> => {
 
 export async function getSkillCategories(locale: Locale): Promise<SkillCategoryData[]> {
   return cachedLoader(async () => {
-    const { data, error } = await supabase
-      .from("skill_category")
-      .select("name,title,blurb,sort_order,is_active")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
+    // The categories and their translations do not depend on each other.
+    const [{ data, error }, translations] = await Promise.all([
+      supabase
+        .from("skill_category")
+        .select("name,title,blurb,sort_order,is_active")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+      getContentTranslations(locale, ["skill_category"]),
+    ]);
 
     if (error) throw error;
 
-    const translations = await getContentTranslations(locale, ["skill_category"]);
     const mapped = (data ?? [])
       .filter((category) => ALLOWED_CATEGORY_KEYS.includes(
         category.name as (typeof ALLOWED_CATEGORY_KEYS)[number],
