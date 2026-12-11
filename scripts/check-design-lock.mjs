@@ -2,20 +2,22 @@ import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 
+// Shadows were removed site-wide on request: surfaces are flat, sharp focus
+// and error rings stay; decorative rings and halos are gone too.
 const lockedFiles = {
   "app/fonts.ts": "c6132ac9f3af551fefa720bab1edecff3dc8ccf05184e878e101979c7e5fac8c",
   "app/fonts/urbanist-latin.woff2": "ce6e0dd89c3ffa4de97bda85f9b08bcb775bea4df456b3dbb7e819c1c879be50",
-  "app/global.css": "634e51e5e7f854b4538e8f283537fe70d0c2b1b29dffb45fa944c003f906f814",
-  "app/home-page.module.css": "52175188a6e55dda78deff744c2e1389ebaecdec4fd93b37b0474a536ce16abf",
+  "app/global.css": "2a38d48b985020d7685a79d5319de934af46607440f860763e8b20ab441ededb",
+  "app/home-page.module.css": "e8dd6aaeb1305004829c341006ff839f540b9ce98f06ea5c6dc473c3f26bcb1c",
   "app/i18n.css": "240439d59e81ccf959c26deb0387566150596abd08f1146965f9898f0d6612c8",
   "app/styles/performance-tier.css": "c8293e67030919578c2cf2691714469b2d2a72cbc9cc7e8fe5d75e8f9451f611",
-  "app/contact/contact-repository.css": "a22404b0340d97c9a6844fef76adac263a5b9420602e15927d94494d5b07b122",
+  "app/contact/contact-repository.css": "af1cd5ab0e345d6aacd3d96fb593f351510806efa8011f6f99f543c89dc0565d",
   "components/brand/MouazPremiumLogo.module.css": "10e7b16344705f5739adce71f88fca565cb2222965f3735145d3d5294dca415b",
   "components/contact/ContactRepositoryHeader.tsx": "a6fcbd25d8ff9f02c15cbf31849dc2cf91965641b58f73c51866ffc89ddb84be",
   "components/contact/photo-social-container.tsx": "b3e665c658a1837f51f12133f819232205d28302da043c7210dd8c01d3c0e38b",
   "components/project/ProjectCard.tsx": "e784055d3949894151eba14bc2cf9c750f9d7bf5b1b1aab2c890851aceba88b2",
   "components/navigation/Header.tsx": "85086b1e2ee213d3558b9abebb8831b270d81ee050629e40ab61f897a51a1067",
-  "components/skills/SkillCard.module.css": "5cdc9f3102f971dc91116ff84570726e601be967dc87b94eefe2f7aeebeaf295",
+  "components/skills/SkillCard.module.css": "bb92666b70ec48646230fb7f5c512b30ddd7149a710fb54201bda0a495aa5647",
   "components/skills/SkillCard.tsx": "b96aca3f4096134c6e7597c8a2a9c442626abffad0b652fd8b96d591af7daed9",
   "components/skills/SkillIcon.tsx": "b926ebdd6bfc854009418937e4ca2f736e01aef27346dc2faacec42bb9f0ea5f",
   "public/brand/mouaz-logo.svg": "663081d638244c242715749df6066070b24a067b2b4a7e6d7f542f944b8dcb9d",

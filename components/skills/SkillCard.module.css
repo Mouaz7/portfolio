@@ -22,9 +22,7 @@
   background:
     radial-gradient(80% 90% at 50% -30%, var(--skills-card-local-tint), transparent 68%),
     var(--git-canvas) !important;
-  box-shadow:
-    0 16px 38px -26px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.015) inset !important;
+  box-shadow: none !important;
   color: var(--git-fg);
   isolation: isolate;
   backdrop-filter: blur(18px) saturate(1.05) !important;
@@ -67,9 +65,7 @@
   --git-heat-2: #4ac26b;
   --git-heat-3: #2da44e;
   --git-heat-4: #116329;
-  box-shadow:
-    0 16px 34px -27px rgba(31, 35, 40, 0.32),
-    0 0 0 1px rgba(255, 255, 255, 0.72) inset !important;
+  box-shadow: none !important;
 }
 
 .glow {
@@ -180,7 +176,7 @@
   flex: 0 0 auto;
   border: 2px solid color-mix(in srgb, var(--skills-card-accent) 42%, var(--git-canvas));
   border-radius: 50%;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--skills-card-accent) 10%, transparent);
+  box-shadow: none;
 }
 
 .description {

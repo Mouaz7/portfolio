@@ -13,7 +13,7 @@
 
 .contact-page .contact-commit-panel {
   width: 100%;
-  box-shadow: 0 14px 38px -34px rgba(31, 35, 40, 0.5);
+  box-shadow: none;
 }
 
 @media (max-width: 675px) {
@@ -70,7 +70,7 @@
     border: 1px solid color-mix(in srgb, var(--contact-gh-border) 88%, transparent);
     border-radius: 10px;
     background: color-mix(in srgb, var(--contact-gh-canvas) 92%, transparent);
-    box-shadow: 0 22px 60px -48px rgba(31, 35, 40, 0.42);
+    box-shadow: none;
   }
 
   .contact-page .contact-repository-shell::after {

@@ -221,7 +221,6 @@ export default function DownloadCvButton({
     "flex flex-row items-center justify-center",
     "opacity-100 translate-y-0",
     "transform-gpu will-change-transform",
-    "hover:shadow-[0_10px_28px_rgba(var(--accent-rgb),0.25)]",
     "active:translate-y-0 active:scale-[0.99]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-rgb),0.72)]",
     downloadState !== "downloading" ? "pointer-events-auto" : "pointer-events-none",
