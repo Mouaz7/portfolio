@@ -110,7 +110,10 @@ browsers are cached between runs.
 | `quality` | Starts after `static`: isolated Supabase with random CI-only secrets, production build (with `.next/cache` restored), Playwright with accessibility and pixel-lock checks, Lighthouse CI and a motion comparison against the base commit on the same runner. |
 
 Lighthouse gates: performance ≥ 0.80; accessibility, best practices and SEO
-≥ 0.90; median LCP ≤ 2.5 s, TBT ≤ 250 ms, CLS ≤ 0.05. Screenshots, the
+≥ 0.90; median LCP ≤ 2.5 s, TBT ≤ 250 ms, CLS ≤ 0.05. Byte budgets per page
+(median transfer size): JavaScript ≤ 240 KB, CSS ≤ 52 KB, fonts ≤ 36 KB and
+everything ≤ 600 KB, about 20% above the heaviest page in December 2026.
+Screenshots, the
 Playwright report, motion measurements and Lighthouse reports are kept as
 private workflow artifacts for seven days. Details are in the
 [testing guide](testing-guide.md).
