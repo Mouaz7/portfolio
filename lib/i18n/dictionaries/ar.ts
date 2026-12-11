@@ -28,6 +28,7 @@ const ar: Dictionary = {
   theme: { dark: "التبديل إلى الوضع الداكن", light: "التبديل إلى الوضع الفاتح" },
   footer: { rights: "جميع الحقوق محفوظة.", privacy: "الخصوصية" },
   metadata: {
+    jobTitle: "مطور برمجيات",
     siteTitle: "معاذ ناجي - الملف الشخصي",
     siteDescription: "ملف أعمال معاذ ناجي، مهندس برمجيات متكامل في السويد يدرس الماجستير في هندسة البرمجيات بمعهد بليكنغ للتكنولوجيا (BTH)، ويعرض مشاريعه ومهاراته وخبراته.",
     skillsTitle: "المهارات - معاذ ناجي",
@@ -81,6 +82,10 @@ const ar: Dictionary = {
     portraitLabel: "صورة معاذ ناجي",
   },
   skills: {
+    repoBranch: "الرئيسي",
+    gitLog: "سجل غيت",
+    headLabel: "الحالي",
+
     title: "المهارات",
     loading: "جارٍ تحميل المهارات...",
     public: "عام",
@@ -94,6 +99,9 @@ const ar: Dictionary = {
     emptyBody: "قائمة المهارات فارغة حاليًا. يرجى العودة لاحقًا.",
   },
   projects: {
+    repositoriesShown: "المستودعات المعروضة: {count}",
+    clearFilters: "مسح عوامل التصفية",
+    linkContext: "لـ {name} (يفتح في علامة تبويب جديدة)",
     title: "المشاريع",
     loading: "جارٍ تحميل المشاريع...",
     loadError: "تعذر تحميل المشاريع. حاول مرة أخرى لاحقًا.",
@@ -131,8 +139,8 @@ const ar: Dictionary = {
     title: "المسيرة",
     contentLabel: "محتوى المسيرة",
     loading: "جارٍ تحميل المسيرة...",
-    commits: "التزامات",
-    branches: "فروع",
+    commits: { zero: "التزامات", one: "التزام", two: "التزامان", few: "التزامات", many: "التزامًا", other: "التزام" },
+    branches: { zero: "فروع", one: "فرع", two: "فرعان", few: "فروع", many: "فرعًا", other: "فرع" },
     updated: "آخر تحديث {date}",
     noCommits: "لا توجد التزامات بعد.",
     verified: "موثّق",

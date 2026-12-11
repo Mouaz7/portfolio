@@ -223,7 +223,7 @@ export default function DownloadCvButton({
     "transform-gpu will-change-transform",
     "hover:shadow-[0_10px_28px_rgba(var(--accent-rgb),0.25)]",
     "active:translate-y-0 active:scale-[0.99]",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-rgb),0.72)]",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]",
     downloadState !== "downloading" ? "pointer-events-auto" : "pointer-events-none",
   ].join(" ");
 
@@ -238,7 +238,9 @@ export default function DownloadCvButton({
       aria-label={getButtonText()}
       data-download-href={href}
       onClick={handleDownload}
-      disabled={downloadState === "downloading"}
+      // aria-disabled, not disabled: a disabled button drops keyboard focus
+      // mid-download. handleDownload already ignores repeated presses.
+      aria-disabled={downloadState === "downloading"}
       className={`${baseClasses} ${className}`}
       {...btnProps}
     >

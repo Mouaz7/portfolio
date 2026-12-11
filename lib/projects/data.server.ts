@@ -75,6 +75,12 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
         id: project.id,
         title: String(translated.title ?? project.title),
         description: String(translated.description ?? project.description ?? ""),
+        // Untranslated text keeps its own language, so screen readers on
+        // /sv and /ar read the English fallback with an English voice.
+        ...(locale !== "en" && translated.title == null ? { title_lang: "en" as const } : {}),
+        ...(locale !== "en" && translated.description == null && project.description
+          ? { description_lang: "en" as const }
+          : {}),
         category: project.category ?? "Build",
         github_url: project.source_kind === "manual"
           ? MANUAL_PORTFOLIO_URL
