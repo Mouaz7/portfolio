@@ -9,7 +9,7 @@ import {
 import {
   readLimitedJson,
   RequestBodyError,
-} from "@/lib/security/request-protection";
+} from "@/lib/security/read-limited-json.server";
 
 const MAX_REQUEST_BYTES = 8 * 1024;
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/backend/supabaseClient";
 import { assertProductionSecurityConfig } from "@/lib/security/production-config";
-import { hasValidBearerSecret } from "@/lib/security/request-protection";
+import { hasValidBearerSecret } from "@/lib/security/bearer-secret.server";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
 export const dynamic = "force-dynamic";

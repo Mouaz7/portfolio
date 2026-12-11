@@ -24,6 +24,7 @@ import {
   CONTACT_UPLOAD_TABLE,
   CONTACT_UPLOADS_BUCKET,
 } from "@/lib/contact/submissions.server";
+import { isCrossSiteRequest } from "@/lib/security/fetch-site";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
 export const runtime = "nodejs";
@@ -31,6 +32,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function POST(req: Request) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ ok: false, error: "Forbidden." }, { status: 403 });
+  }
   let securityContext: ProtectionContext | null = null;
   try {
     const protection = await protectApiRequest(req, PROTECTION_POLICIES.contact);

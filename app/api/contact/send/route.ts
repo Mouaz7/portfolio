@@ -28,6 +28,7 @@ import {
   RequestBodyError,
   secureResponse,
 } from "@/lib/security/request-protection";
+import { isCrossSiteRequest } from "@/lib/security/fetch-site";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
 export const runtime = "nodejs";
@@ -35,6 +36,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function POST(req: Request) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ ok: false, error: "Forbidden." }, { status: 403 });
+  }
   const securityContext = identifyApiRequest(req);
   let cleanupPaths: string[] = [];
   let submissionId = "";
@@ -47,6 +51,18 @@ export async function POST(req: Request) {
       : "";
     if (!/^[a-f0-9-]{36}$/i.test(submissionId)) {
       throw new ContactSubmissionError(400, "Invalid submission.");
+    }
+
+    // Take the lease before any database or storage work, so a burst of
+    // requests is turned away before it costs queries.
+    if (!(await acquireConcurrency(securityContext, "contact_send", 2))) {
+      return secureResponse(
+        NextResponse.json(
+          { ok: false, error: "Service is busy.", code: "busy" },
+          { status: 503 },
+        ),
+        securityContext,
+      );
     }
 
     await pendingSubmission(submissionId, securityContext.sessionHash);
@@ -62,16 +78,6 @@ export async function POST(req: Request) {
       uploads,
       (objectData ?? []) as StorageObject[],
     );
-
-    if (!(await acquireConcurrency(securityContext, "contact_send", 2))) {
-      return secureResponse(
-        NextResponse.json(
-          { ok: false, error: "Service is busy.", code: "busy" },
-          { status: 503 },
-        ),
-        securityContext,
-      );
-    }
 
     const { data: claimData, error: claimError } = await supabaseAdmin.rpc(
       "claim_contact_submission",

@@ -4,7 +4,7 @@ import {
   CONTACT_SUBMISSION_TABLE,
   CONTACT_UPLOADS_BUCKET,
 } from "@/lib/contact/submissions.server";
-import { hasValidBearerSecret } from "@/lib/security/request-protection";
+import { hasValidBearerSecret } from "@/lib/security/bearer-secret.server";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
 export const runtime = "nodejs";

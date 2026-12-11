@@ -201,8 +201,19 @@ describe("/api/contact/send", () => {
       "acquire_concurrency_lease",
       expect.any(Object),
     );
+    expect(pendingMaybeSingle).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
     expect(mailMock).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("rejects a cross-site request before any work", async () => {
+    const response = await POST(sendRequest({ submissionId: ID }, { "sec-fetch-site": "cross-site" }));
+
+    expect(response.status).toBe(403);
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(pendingMaybeSingle).not.toHaveBeenCalled();
+    expect(mailMock).not.toHaveBeenCalled();
   });
 
   it("rejects invalid, expired and replayed submissions before Storage work", async () => {
