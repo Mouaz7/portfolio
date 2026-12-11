@@ -16,8 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mouaz7/portfolio-/actions/workflows/ci-cd.yml"><img src="https://github.com/Mouaz7/portfolio-/actions/workflows/ci-cd.yml/badge.svg" alt="Quality checks" /></a>
-  <a href="https://github.com/Mouaz7/portfolio-/actions/workflows/codeql.yml"><img src="https://github.com/Mouaz7/portfolio-/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
+  <a href="https://github.com/Mouaz7/portfolio/actions/workflows/ci-cd.yml"><img src="https://github.com/Mouaz7/portfolio/actions/workflows/ci-cd.yml/badge.svg" alt="Quality checks" /></a>
+  <a href="https://github.com/Mouaz7/portfolio/actions/workflows/codeql.yml"><img src="https://github.com/Mouaz7/portfolio/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
+  <a href="https://github.com/Mouaz7/portfolio/actions/workflows/uptime.yml"><img src="https://github.com/Mouaz7/portfolio/actions/workflows/uptime.yml/badge.svg" alt="Uptime" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -28,7 +29,9 @@
 <p align="center">
   <a href="#-features">Features</a> ·
   <a href="#-pages">Pages</a> ·
+  <a href="#-how-it-works">How it works</a> ·
   <a href="#-tech-stack">Tech stack</a> ·
+  <a href="#-quality-gates">Quality gates</a> ·
   <a href="#-getting-started">Getting started</a> ·
   <a href="#-scripts">Scripts</a> ·
   <a href="#-documentation">Documentation</a>
@@ -108,8 +111,8 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
     <td valign="top">
       <h3>✅ Thoroughly tested</h3>
       Jest unit tests, Playwright in Chromium, Firefox and WebKit,
-      pixel-locked screenshots, Lighthouse budgets and database policy tests run
-      on every pull request.
+      pixel-locked screenshots, Lighthouse thresholds and database policy tests
+      run on every pull request. See <a href="#-quality-gates">quality gates</a>.
     </td>
   </tr>
 </table>
@@ -135,6 +138,32 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
 | ✉️ **[Contact](https://mouazdev.vercel.app/contact)** | A contact form styled as a commit, plus social links. |
 | 🔐 **[Privacy](https://mouazdev.vercel.app/privacy)** | What the site collects and why. |
 
+## 🧩 How it works
+
+```mermaid
+flowchart LR
+  Browser([Browser]) --> Proxy["proxy.ts<br/>language routing and nonce CSP"]
+  Proxy --> Pages["Server-rendered pages<br/>cached, locale-aware loaders"]
+  Pages --> DB[("Supabase Postgres<br/>row-level security")]
+  Pages --> GitHub["GitHub API<br/>repository stats"]
+  Browser --> API["Route handlers<br/>/api/*"]
+  API --> Guard["Session, Turnstile,<br/>rate limits and leases"]
+  Guard --> Storage[("Supabase Storage<br/>private files")]
+  Guard --> Mail["SMTP"]
+```
+
+- **Pages** are rendered on the server with their content already loaded, so
+  the first paint is complete. The browser only fetches data again if a server
+  load fails.
+- **Every page request** gets its own Content Security Policy nonce from
+  `proxy.ts`, which also picks the language from the URL.
+- **The contact form** goes through `/api/contact/prepare` and
+  `/api/contact/send`: a short-lived session, optional Turnstile, rate limits
+  and size checks run before anything is stored or sent.
+
+The full picture, with data flow and every API route, is in the
+[architecture guide](docs/architecture.md).
+
 ## 🧱 Tech stack
 
 | | Technology |
@@ -147,14 +176,35 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
 | **Testing** | [Jest](https://jestjs.io) · [React Testing Library](https://testing-library.com) · [Playwright](https://playwright.dev) with axe · [pgTAP](https://pgtap.org) |
 | **Tooling** | ESLint · Knip · GitHub Actions · Dependabot · CodeQL · Gitleaks |
 
+## ✅ Quality gates
+
+These checks run on every pull request and every push to `main`.
+
+| Check | What it guards |
+| :-- | :-- |
+| **Lint, types and dead code** | ESLint with zero warnings, `tsc --noEmit` and Knip. |
+| **Unit tests** | Jest with coverage floors, stricter for `lib/security`. |
+| **Design lock** | SHA-256 hashes of presentation components, CSS, fonts and key images, so the design cannot change by accident. |
+| **Browser tests** | Playwright in Chromium, plus Firefox and WebKit for compatibility and legacy mode. Includes axe accessibility scans. |
+| **Pixel lock** | 30 screenshots (pages, themes, phone and desktop) compared with approved references. |
+| **Lighthouse** | Performance 0.8+, accessibility, best practices and SEO 0.9+, LCP under 2.5 s, TBT under 250 ms, CLS under 0.05. |
+| **Motion performance** | Home and Skills on a throttled mid-range profile. LCP, long tasks and layout shift are compared with the build from before the change, so nothing gets slower. |
+| **Database** | Migrations applied to an isolated Postgres and pgTAP tests of the row-level security policies. |
+| **Supply chain** | `npm audit`, Gitleaks over the full history, a secret scan and a license audit. |
+| **Code scanning** | CodeQL for JavaScript and TypeScript. |
+
+A scheduled uptime check calls the production health endpoint every six hours.
+
 ## 🚀 Getting started
 
-**You need** [Node.js 22.x](https://nodejs.org) and npm.
+**You need** [Node.js 22.x](https://nodejs.org) and npm. For a local database
+you also need the [Supabase CLI](https://supabase.com/docs/guides/local-development)
+and Docker.
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/Mouaz7/portfolio-.git
-cd portfolio-
+git clone https://github.com/Mouaz7/portfolio.git
+cd portfolio
 npm ci
 
 # 2. Create your local settings, then fill in the values
@@ -184,6 +234,8 @@ Open **[localhost:3000](http://localhost:3000)** once the terminal prints
 | `npm start` | Serve the production build. |
 | `npm run test:ci` | Unit tests with coverage thresholds. |
 | `npm run test:e2e` | Playwright browser tests. Build first, see the [testing guide](docs/testing-guide.md). |
+| `npm run test:pixel-lock` | Compare the latest screenshots with the approved references. |
+| `npm run test:lighthouse` | Lighthouse checks against a production build. |
 | `npm run sync:projects` | Import new public GitHub repositories into Supabase. |
 
 ## 🗂️ Project structure
@@ -219,7 +271,7 @@ Open **[localhost:3000](http://localhost:3000)** once the terminal prints
 | **Hosting** | Vercel, in the Dublin region next to the database |
 | **Production** | Every merge into `main` |
 | **Previews** | One per pull request |
-| **Checks** | GitHub Actions: quality, security and database tests on every pull request and every push to `main` |
+| **Checks** | The [quality gates](#-quality-gates) on every pull request and every push to `main` |
 | **Updates** | Dependabot proposes dependency updates every week |
 
 Full details: [Deployment and CI](docs/deployment.md).
