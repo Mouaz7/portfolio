@@ -251,7 +251,11 @@ test("constrained computers render the final Skills state without delayed conten
   await page.goto("/skills");
 
   await expect(page.locator("html")).toHaveAttribute("data-performance-tier", "low");
-  const animation = await page.locator(".animate-card").first().evaluate((element) => {
+  // Chromium reports transform "none" for an element without a layout box, so
+  // read the styles once the card is rendered.
+  const firstCard = page.locator(".animate-card").first();
+  await expect(firstCard).toBeVisible();
+  const animation = await firstCard.evaluate((element) => {
     const runningAnimation = element.getAnimations()[0];
     runningAnimation?.pause();
     if (runningAnimation) runningAnimation.currentTime = 100;
