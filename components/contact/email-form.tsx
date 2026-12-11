@@ -408,8 +408,14 @@ const EmailForm: NextPage<Props> = ({
               <div className="contact-message-control">
                 <label htmlFor={`${idPrefix}-message`}>
                   <b>{copy.yourMessage}</b>
-                  <span>{format(copy.messageCount, { count: messageLeft, max: MESSAGE_MAX })}</span>
+                  {/* Hidden from the label so the field's name stays "Your
+                      message" instead of changing on every keystroke; the
+                      count is the field's description instead. */}
+                  <span aria-hidden="true">{format(copy.messageCount, { count: messageLeft, max: MESSAGE_MAX })}</span>
                 </label>
+                <span id={`${idPrefix}-message-count`} className="sr-only">
+                  {format(copy.messageCount, { count: messageLeft, max: MESSAGE_MAX })}
+                </span>
 
                 <div className={MESSAGE_BOX_CLASS}>
                   <div className="contact-editor-tabs" role="tablist" aria-label={copy.yourMessage}>
@@ -458,7 +464,9 @@ const EmailForm: NextPage<Props> = ({
                         onKeyDown={stopSpaceBubble}
                         required
                         aria-invalid={invalidField === "message"}
-                        aria-describedby={invalidField === "message" ? `${idPrefix}-error` : undefined}
+                        aria-describedby={invalidField === "message"
+                          ? `${idPrefix}-error ${idPrefix}-message-count`
+                          : `${idPrefix}-message-count`}
                       />
                     </div>
                   ) : (
@@ -518,6 +526,7 @@ const EmailForm: NextPage<Props> = ({
                           onClick={() => inputFileRef.current?.click()}
                           className={ATTACH_BUTTON_CLASS}
                           title={attachmentsEnabled ? copy.attachFiles : copy.attachmentsDisabled}
+                          aria-describedby={!totalOk ? `${idPrefix}-error` : undefined}
                           disabled={!attachmentsEnabled}
                           aria-disabled={!attachmentsEnabled}
                         >
@@ -565,7 +574,9 @@ const EmailForm: NextPage<Props> = ({
               )}
             </div>
 
-            <div className="contact-command-strip" aria-live="polite">
+            {/* Decorative git chrome: announcing it while typing only adds
+                noise, and the send button already reflects the form state. */}
+            <div className="contact-command-strip" aria-hidden="true">
               <code>$ git status --short contact.md</code>
               <span data-ready={readyToCommit ? "true" : undefined}>{hasChanges ? copy.contactModified : copy.workingTreeClean}</span>
               <small>{readyToCommit ? copy.readyToCommit : copy.branch}</small>
