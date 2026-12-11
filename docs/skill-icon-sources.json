@@ -512,8 +512,9 @@
     "localPath": "/skill-icons/devops-linux.svg",
     "localPathLight": null,
     "primary": {
-      "bytes": 193922,
-      "sha256": "cf50ae4a263c6142963fad3561f7cb0311d0d41cc6189eadfb34f81a8a36acb0"
+      "bytes": 156099,
+      "sha256": "0441e1212591c5dc4cbfde4446b56f22f561359f8194f0d65a4477b8adfa125e",
+      "optimization": "SVGO 4 with --multipass and precision 2; the 193922-byte original (sha256 cf50ae4a263c6142963fad3561f7cb0311d0d41cc6189eadfb34f81a8a36acb0) renders identically at icon sizes"
     },
     "light": null,
     "downloadSource": "https://raw.githubusercontent.com/devicons/devicon/54cfe13ac10eaa1ef817a343ab0a9437eb3c2e08/icons/linux/linux-original.svg",

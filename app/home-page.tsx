@@ -233,7 +233,11 @@ const HomePage: NextPage<HomePageProps> = ({ content }) => {
                   <MainPicPlaceholder
                     className={styles.portraitImage}
                     src="/home/portfolio-cutout-1600.webp"
-                    sizes="(max-width: 1199px) 100vw, 47vw"
+                    // Phones render the portrait wider than the viewport
+                    // (about 122vw), so they get a large enough variant. Wider
+                    // screens keep the larger source: the browser's own
+                    // downscaling is visibly sharper than a tighter variant.
+                    sizes="(max-width: 499px) 122vw, (max-width: 1199px) 100vw, 47vw"
                   />
                 </div>
               </div>

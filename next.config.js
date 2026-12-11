@@ -17,6 +17,11 @@ const STATIC_ASSET_DIRECTORIES = [
   "skill-icons",
 ];
 
+// The request proxy skips these folders, so they carry no per-request nonce
+// policy. Plain images and icons need nothing, and the sandbox keeps an SVG
+// opened on its own from running anything.
+const STATIC_ASSET_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+
 function cspHash(source) {
   return `'sha256-${createHash("sha256").update(source).digest("base64")}'`;
 }
@@ -72,6 +77,9 @@ const nextConfig = (phase) => ({
     return config;
   },
   images: {
+    // WebP only on purpose: at the shared quality setting AVIF made the
+    // portrait visibly softer. Optimized images are kept for a day.
+    minimumCacheTTL: 86400,
     remotePatterns: (() => {
       const origin = publicSupabaseOrigin(process.env);
       if (!origin) return [];
@@ -134,12 +142,15 @@ const nextConfig = (phase) => ({
             : []),
         ],
       },
-      ...(phase === PHASE_DEVELOPMENT_SERVER
-        ? []
-        : STATIC_ASSET_DIRECTORIES.map((directory) => ({
-            source: `/${directory}/:path*`,
-            headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=86400" }],
-          }))),
+      ...STATIC_ASSET_DIRECTORIES.map((directory) => ({
+        source: `/${directory}/:path*`,
+        headers: [
+          { key: "Content-Security-Policy", value: STATIC_ASSET_CSP },
+          ...(phase === PHASE_DEVELOPMENT_SERVER
+            ? []
+            : [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }]),
+        ],
+      })),
     ];
   },
 });

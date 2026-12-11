@@ -25,7 +25,7 @@ const lockedFiles = {
   "public/project-icons/android.svg": "d6c8aa6c2b94c90ff02c1b7e89f9cf863d54db59b459b8b287c19bfb8e664c41",
   "public/project-icons/c.svg": "8cce48da91084256f15653e02bfd7046ccb34489d030cb1aa34dee766daad6b7",
   "public/project-icons/category-full-stack.svg": "5825b649c8c04dec13ecf01d0182401bd0ec71789d2fa06224866d882cd1515f",
-  "public/project-icons/category-systems.svg": "cf50ae4a263c6142963fad3561f7cb0311d0d41cc6189eadfb34f81a8a36acb0",
+  "public/project-icons/category-systems.svg": "0441e1212591c5dc4cbfde4446b56f22f561359f8194f0d65a4477b8adfa125e",
   "public/project-icons/cplusplus.svg": "7ff8253551235e3a6b002a7c2bd6e3190d85113a64fcb40f2254473caeb025d4",
   "public/project-icons/docker.svg": "6d762b03f0815f114ac87e3caa3e3463c5c6ef1d39f4f5493f8ddddff7aa380b",
   "public/project-icons/firebase.svg": "8534346c6590a6414cae0e58896295592b9b2081e955be999cd0963bd1b6158c",
@@ -90,7 +90,7 @@ for (const [file, expected] of Object.entries(lockedFiles)) {
 const skillManifestFile = "docs/skill-icon-sources.json";
 const skillManifest = await readFile(skillManifestFile);
 const skillManifestHash = createHash("sha256").update(skillManifest).digest("hex");
-const expectedSkillManifestHash = "24b0b8a96f82830a33be1275992919e61a42df5079f55b41d562146385a528cb";
+const expectedSkillManifestHash = "82ecc6abdfc06d832772f962f4ea2fc156a5a662a1ee9515fcbb64c0abd1c2c6";
 if (skillManifestHash !== expectedSkillManifestHash) {
   changed.push(`${skillManifestFile}: expected ${expectedSkillManifestHash}, received ${skillManifestHash}`);
 }
