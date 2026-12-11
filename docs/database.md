@@ -25,6 +25,8 @@ The migration also creates an index on `(is_active, sort_order, created_at desc)
 
 The local `supabase/migrations/20260923185543_add_cpp_teaching_assistant_2026_2027.sql` adds a separate C++ Teaching Assistant appointment for September 2026 to June 2027 and Swedish/Arabic translations. It does not replace the September 2025 to June 2026 row. The seed includes both periods; this file's presence is not proof that the migration has run on a remote database.
 
+`supabase/migrations/20261211220000_point_portfolio_at_public_repository.sql` moves the Developer Portfolio card from the former private `Mouaz7/portfolio-` repository to the public `Mouaz7/portfolio`. Until it has run, the loader treats both addresses as the same card and links to the public one.
+
 ## Runtime Tables
 
 These tables are created by the dynamic-content migration.
