@@ -131,7 +131,7 @@ test("contact validation focuses and identifies every invalid field at high zoom
     await submit.click();
     await expect(message, profile.name).toBeFocused();
     await expect(message, profile.name).toHaveAttribute("aria-invalid", "true");
-    await expect(message, profile.name).toHaveAttribute("aria-describedby", /-error$/);
+    await expect(message, profile.name).toHaveAttribute("aria-describedby", /(^|\s)\S+-error(\s|$)/);
 
     const errorGeometry = await form.getByRole("alert").evaluate((alert) => {
       const rect = alert.getBoundingClientRect();
