@@ -3,6 +3,7 @@ import {
   getProjectCategoryRank,
   githubUrlToFullName,
   inferProjectIconKey,
+  isPortfolioRepositoryUrl,
   MANUAL_PORTFOLIO_URL,
   mapRepoToProjectRecord,
   prettifyRepoTitle,
@@ -26,6 +27,15 @@ const makeRepo = (overrides: Partial<GitHubRepo>): GitHubRepo => ({
 });
 
 describe("github project sync mapping", () => {
+  it("recognizes the portfolio repository under its current and former names", () => {
+    expect(isPortfolioRepositoryUrl("https://github.com/Mouaz7/portfolio")).toBe(true);
+    expect(isPortfolioRepositoryUrl("https://github.com/mouaz7/portfolio-/")).toBe(true);
+    expect(isPortfolioRepositoryUrl("https://github.com/Mouaz7/portfolio-test")).toBe(false);
+    expect(isPortfolioRepositoryUrl(null)).toBe(false);
+    expect(projectTechnologiesForDisplay("https://github.com/Mouaz7/portfolio-", ["Next.js"]))
+      .toEqual(expect.arrayContaining(["Vercel", "Tailwind CSS"]));
+  });
+
   it("fills old project tag lists with reviewed technologies without guessing for unknown repos", () => {
     expect(projectTechnologiesForDisplay(
       "https://github.com/Mouaz7/Move-Out",
@@ -95,7 +105,7 @@ describe("github project sync mapping", () => {
     const privateRepo = makeRepo({
       id: 11,
       name: "portfolio",
-      full_name: "Mouaz7/portfolio-",
+      full_name: "Mouaz7/portfolio",
       private: true,
       html_url: MANUAL_PORTFOLIO_URL,
     });

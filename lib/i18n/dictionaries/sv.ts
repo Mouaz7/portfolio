@@ -158,7 +158,7 @@ const sv: Dictionary = {
     openMessage: "Öppna ett nytt meddelande",
     newMessage: "Nytt",
     maintainer: "Ansvarig",
-    maintainerHandle: "@mouaz98",
+    maintainerHandle: "@Mouaz7",
     maintainerBio: "Fullstackutvecklare baserad i Sverige.",
     profileVerified: "Verifierad profil",
     write: "Skriv",

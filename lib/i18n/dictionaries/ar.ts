@@ -158,7 +158,7 @@ const ar: Dictionary = {
     openMessage: "افتح رسالة جديدة",
     newMessage: "جديد",
     maintainer: "المشرف",
-    maintainerHandle: "@mouaz98",
+    maintainerHandle: "@Mouaz7",
     maintainerBio: "مطوّر Full-stack مقيم في السويد.",
     profileVerified: "ملف شخصي موثّق",
     write: "كتابة",

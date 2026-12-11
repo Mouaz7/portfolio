@@ -156,7 +156,7 @@ const en = {
     openMessage: "Open a new message",
     newMessage: "New",
     maintainer: "Maintainer",
-    maintainerHandle: "@mouaz98",
+    maintainerHandle: "@Mouaz7",
     maintainerBio: "Full-stack developer based in Sweden.",
     profileVerified: "Verified profile",
     write: "Write",

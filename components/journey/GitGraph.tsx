@@ -17,7 +17,7 @@ import { localeTag } from "@/lib/i18n/config";
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 // Repo identity lives in exactly one place (it's chrome, not per-commit data).
-const REPO = { owner: "Mouaz-Naji", branch: "main" };
+const REPO = { owner: "Mouaz7", branch: "main" };
 
 function RepoGlyph() {
   return (

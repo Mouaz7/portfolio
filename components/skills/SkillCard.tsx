@@ -340,7 +340,7 @@ export const SkillCard = memo(function SkillCard({
       <div className={styles.repoBar}>
         <div className={styles.repoPath}>
           <GithubLogo aria-hidden size={largeContent ? 18 : 16} />
-          <span>{isArabic ? "معاذ" : "mouaz"}</span>
+          <span>Mouaz7</span>
           <span className={styles.slash}>/</span>
           <strong>{arabicCategory?.repo ?? categoryKey}</strong>
           <span className={styles.visibility}>{copy.public}</span>
