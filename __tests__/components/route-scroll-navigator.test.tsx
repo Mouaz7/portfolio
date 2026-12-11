@@ -22,24 +22,30 @@ describe("RouteScrollNavigator input handling", () => {
       prefetch,
     } as unknown as ReturnType<typeof navigation.useRouter>);
     (navigation.usePathname as jest.Mock).mockReturnValue("/");
+    // Gesture grouping depends on elapsed time. A frozen clock keeps a slow
+    // jsdom style walk under parallel load from splitting one gesture in two.
+    jest.spyOn(performance, "now").mockReturnValue(10_000);
     resetWheelSession();
   });
 
   afterEach(() => {
+    // Restoring here also covers spies left behind by a failed assertion.
+    jest.restoreAllMocks();
     jest.clearAllMocks();
+    document.body.replaceChildren();
   });
 
   it("ignores Space inside text entry controls", () => {
     render(
       <>
         <RouteScrollNavigator routes={["/", "/skills-page"]} cooldownMs={0} />
-        <textarea aria-label="Chat input" />
+        <textarea aria-label="Message" />
       </>,
     );
 
-    const chatInput = screen.getByLabelText("Chat input");
-    chatInput.focus();
-    fireEvent.keyDown(chatInput, { key: " ", code: "Space" });
+    const messageInput = screen.getByLabelText("Message");
+    messageInput.focus();
+    fireEvent.keyDown(messageInput, { key: " ", code: "Space" });
 
     expect(push).not.toHaveBeenCalled();
   });

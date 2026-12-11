@@ -6,6 +6,7 @@ jest.mock("server-only", () => ({}));
 
 import {
   getPublicRepositories,
+  githubApiOrigin,
   repositoryStatsFor,
 } from "@/lib/projects/repository-stats.server";
 
@@ -158,5 +159,24 @@ describe("repository stats", () => {
 
     expect(repositoryStatsFor(["Mouaz7/alpha"], repositories)["Mouaz7/alpha"])
       .toMatchObject({ stars: 7, watchers: undefined });
+  });
+});
+
+describe("githubApiOrigin", () => {
+  it("uses GitHub when no override is set", () => {
+    expect(githubApiOrigin(undefined)).toBe("https://api.github.com");
+    expect(githubApiOrigin("")).toBe("https://api.github.com");
+  });
+
+  it("accepts a loopback fixture server and keeps only its origin", () => {
+    expect(githubApiOrigin("http://127.0.0.1:4010/")).toBe("http://127.0.0.1:4010");
+    expect(githubApiOrigin("http://localhost:4010/path")).toBe("http://localhost:4010");
+  });
+
+  it("ignores any origin that is not on the loopback interface", () => {
+    expect(githubApiOrigin("https://evil.example")).toBe("https://api.github.com");
+    expect(githubApiOrigin("http://127.0.0.1.evil.example")).toBe("https://api.github.com");
+    expect(githubApiOrigin("file:///etc/passwd")).toBe("https://api.github.com");
+    expect(githubApiOrigin("not a url")).toBe("https://api.github.com");
   });
 });

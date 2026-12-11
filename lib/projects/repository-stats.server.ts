@@ -6,6 +6,26 @@ export const REPOSITORY_STATS_REVALIDATE_SECONDS = 1800;
 const MAX_REPOSITORIES = 24;
 
 const GITHUB_TIMEOUT_MS = 5_000;
+const GITHUB_API_ORIGIN = "https://api.github.com";
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * GitHub's API origin. Browser tests set PORTFOLIO_GITHUB_API_URL to a local
+ * fixture server so screenshots never depend on live star or watcher counts.
+ * Only loopback addresses are accepted; anything else falls back to GitHub.
+ */
+export function githubApiOrigin(value = process.env.PORTFOLIO_GITHUB_API_URL): string {
+  if (!value) return GITHUB_API_ORIGIN;
+  try {
+    const url = new URL(value);
+    if ((url.protocol === "http:" || url.protocol === "https:") && LOOPBACK_HOSTS.has(url.hostname)) {
+      return url.origin;
+    }
+  } catch {
+    // An unparsable value is ignored like any other untrusted origin.
+  }
+  return GITHUB_API_ORIGIN;
+}
 const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 interface GitHubRepositoryResponse {
@@ -89,7 +109,7 @@ async function fetchGitHubJson(
 async function subscribersCount(fullName: string, signal: AbortSignal): Promise<number | undefined> {
   try {
     const data = await fetchGitHubJson(
-      `https://api.github.com/repos/${fullName}`,
+      `${githubApiOrigin()}/repos/${fullName}`,
       signal,
       SUBSCRIBERS_REVALIDATE_SECONDS,
     );
@@ -118,7 +138,7 @@ export async function getPublicRepositories(
       type: "owner",
     });
     const data = await fetchGitHubJson(
-      `https://api.github.com/users/${GITHUB_OWNER}/repos?${query}`,
+      `${githubApiOrigin()}/users/${GITHUB_OWNER}/repos?${query}`,
       controller.signal,
     );
     if (!Array.isArray(data)) return [];
