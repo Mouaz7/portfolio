@@ -139,7 +139,11 @@ export default function JourneyPage({ initialItems, initialMobile = false }: Jou
     const measure = () => {
       // Measure the untransformed content. The fixed design-stage height can be
       // shorter than six commits, so fitting only that height clips the last row.
-      const height = Math.ceil(graph.scrollHeight);
+      // Use the layout height, not scrollHeight: entrance transforms briefly add
+      // scrollable overflow without resizing the box, so scrollHeight depended on
+      // when this ran and the observer never corrected it.
+      const layoutHeight = parseFloat(window.getComputedStyle(graph).height);
+      const height = Math.ceil(Number.isFinite(layoutHeight) ? layoutHeight : graph.offsetHeight);
       setDesktopContentHeight((previous) =>
         previous !== null && Math.abs(previous - height) < 2 ? previous : height,
       );
