@@ -80,12 +80,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   unoptimized
                 />
               ) : (
-                <div className="text-[10px] text-white/35">{copy.noIcon}</div>
+                <div className="text-[10px] text-[color:var(--projects-description-text)]">{copy.noIcon}</div>
               )}
             </div>
 
             <div className="projects-mobile-card-copy min-w-0">
-              <h3 className="projects-mobile-card-title truncate text-[color:var(--projects-title-text)]">
+              <h3 lang={project.title_lang} className="projects-mobile-card-title truncate text-[color:var(--projects-title-text)]">
                 {project.visibility !== "private" ? (
                   <a
                     href={repositoryUrl}
@@ -97,7 +97,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   </a>
                 ) : project.title}
               </h3>
-              <p className="projects-mobile-card-description line-clamp-2 text-[color:var(--projects-description-text)]">
+              <p lang={project.description_lang} className="projects-mobile-card-description line-clamp-2 text-[color:var(--projects-description-text)]">
                 {project.description}
               </p>
 
@@ -162,8 +162,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             <span className="projects-mobile-repo-links">
               {project.visibility !== "private" ? (
                 <>
-                  <a href={`${repositoryUrl}#readme`} target="_blank" rel="noopener noreferrer">README</a>
-                  <a href={`${repositoryUrl}/activity`} target="_blank" rel="noopener noreferrer">{copy.activity}</a>
+                  <a href={`${repositoryUrl}#readme`} target="_blank" rel="noopener noreferrer">
+                    README<span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                  </a>
+                  <a href={`${repositoryUrl}/activity`} target="_blank" rel="noopener noreferrer">
+                    {copy.activity}<span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                  </a>
                 </>
               ) : <span>{copy.comingSoon}</span>}
             </span>

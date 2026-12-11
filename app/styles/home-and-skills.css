@@ -172,7 +172,8 @@
 }
 
 .home-projects-cta:focus-visible {
-  outline: 3px solid rgba(var(--accent-rgb), 0.26);
+  /* --navigation-accent keeps focus rings at 3:1 or more in both themes. */
+  outline: 3px solid var(--navigation-accent);
   outline-offset: 3px;
 }
 
@@ -291,7 +292,7 @@
 .home-projects-cta:focus-visible,
 .home-download-cta:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.3);
+  box-shadow: 0 0 0 3px var(--navigation-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -380,7 +380,7 @@ export const SkillCard = memo(function SkillCard({
       <div className={styles.commitBar} data-skill-commit-bar>
         <span className={styles.branchPill}>
           <GitBranch aria-hidden size={13} />
-          <span>{isArabic ? "الرئيسي" : "main"}</span>
+          <span>{copy.repoBranch}</span>
         </span>
         <span className={styles.commitMeta}>
           <GitCommit aria-hidden size={14} />
@@ -478,7 +478,7 @@ export const SkillCard = memo(function SkillCard({
       <div className={styles.activityBar} aria-hidden="true">
         <span className={styles.logLabel}>
           <GitCommit size={12} />
-          <code>{isArabic ? "سجل غيت" : "git log"}</code>
+          <code>{copy.gitLog}</code>
         </span>
         <div className={styles.contributionGraph}>
           {Array.from({ length: 28 }, (_, cell) => (
@@ -489,7 +489,7 @@ export const SkillCard = memo(function SkillCard({
             />
           ))}
         </div>
-        <code className={styles.headLabel}>{isArabic ? "الحالي" : "HEAD"}</code>
+        <code className={styles.headLabel}>{copy.headLabel}</code>
       </div>
     </div>
   );

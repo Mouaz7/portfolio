@@ -13,6 +13,7 @@ import { railGeometry } from "./GraphRail";
 import CommitRow from "./CommitRow";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag } from "@/lib/i18n/config";
+import { selectPlural } from "@/lib/i18n/types";
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
@@ -119,9 +120,9 @@ export default function GitGraph({
           style={{ fontFamily: MONO, color: "var(--fg-50)" }}
         >
           <span style={{ color: "var(--accent)" }}>◇</span>
-          <span style={{ color: "var(--fg-70)" }}>{cCount}</span> {copy.commits}
+          <span style={{ color: "var(--fg-70)" }}>{cCount}</span> {selectPlural(localeTag(locale), cCount, copy.commits)}
           <span aria-hidden>·</span>
-          <span style={{ color: "var(--fg-70)" }}>{bCount}</span> {copy.branches}
+          <span style={{ color: "var(--fg-70)" }}>{bCount}</span> {selectPlural(localeTag(locale), bCount, copy.branches)}
           {updated && (
             <>
               <span aria-hidden>·</span>
@@ -149,7 +150,7 @@ export default function GitGraph({
               onClick={onRetry}
               // Outlined: the Journey page darkens --accent in the light theme,
               // so a fixed ink on an accent fill would lose contrast there.
-              className="rounded-full border border-[var(--fg-50)] px-5 py-2 font-semibold text-[var(--fg)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              className="rounded-full border border-[var(--fg-50)] px-5 py-2 font-semibold text-[var(--fg)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navigation-accent)]"
             >
               {dictionary.common.retry}
             </button>

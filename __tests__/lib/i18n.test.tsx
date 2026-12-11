@@ -10,7 +10,8 @@ import {
   localizedPath,
   stripLocaleFromPathname,
 } from "@/lib/i18n/config";
-import { formatMessage } from "@/lib/i18n/types";
+import { formatMessage, selectPlural } from "@/lib/i18n/types";
+import en from "@/lib/i18n/dictionaries/en";
 import { fallbackHomeContent, withMasterProgrammeRole } from "@/lib/home/types";
 
 function LocaleProbe() {
@@ -94,10 +95,10 @@ describe("portfolio internationalization", () => {
     expect(sv.contact.repositoryName).toBe("kontaktformulär");
     expect(sv.contact.maintainer).toBe("Ansvarig");
     expect(sv.contact.preview).toBe("Förhandsgranska");
-    expect(sv.journey.commits).toBe("commits");
-    expect(sv.journey.branches).toBe("branches");
+    expect(sv.journey.commits.other).toBe("commits");
+    expect(sv.journey.branches.other).toBe("branches");
     expect(sv.nav.contact).toBe("Kontakt");
-    expect(ar.journey.commits).toBe("التزامات");
+    expect(ar.journey.commits.few).toBe("التزامات");
     expect(ar.contact.commitAndSend).toBe("إنشاء التزام وإرسال");
     expect(ar.home.hello).toBe("مرحبًا!");
 
@@ -113,5 +114,23 @@ describe("portfolio internationalization", () => {
     expect(localeFromQuery("https://x.test/api/project?locale=sv")).toBe("sv");
     expect(localeFromQuery("https://x.test/api/project?locale=xx")).toBe("en");
     expect(localeFromQuery("https://x.test/api/project")).toBe("en");
+  });
+});
+
+describe("selectPlural", () => {
+  it("uses the singular for one commit in English and Swedish", () => {
+    expect(selectPlural("en", 1, en.journey.commits)).toBe("commit");
+    expect(selectPlural("en", 7, en.journey.commits)).toBe("commits");
+    expect(selectPlural("sv-SE", 1, sv.journey.branches)).toBe("branch");
+    expect(selectPlural("sv-SE", 2, sv.journey.branches)).toBe("branches");
+  });
+
+  it("follows the Arabic plural categories", () => {
+    const forms = ar.journey.branches;
+    expect(selectPlural("ar", 1, forms)).toBe(forms.one);
+    expect(selectPlural("ar", 2, forms)).toBe(forms.two);
+    expect(selectPlural("ar", 7, forms)).toBe(forms.few);
+    expect(selectPlural("ar", 11, forms)).toBe(forms.many);
+    expect(selectPlural("ar", 100, forms)).toBe(forms.other);
   });
 });
