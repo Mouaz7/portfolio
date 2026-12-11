@@ -3,6 +3,8 @@ import { defineConfig } from "@playwright/test";
 const port = process.env.PLAYWRIGHT_PORT ?? "3000";
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 const baseURL = externalBaseURL ?? `http://127.0.0.1:${port}`;
+const githubFixturePort = process.env.GITHUB_FIXTURE_PORT ?? "4010";
+const githubFixtureURL = `http://127.0.0.1:${githubFixturePort}`;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -19,10 +21,21 @@ export default defineConfig({
     browserName: "chromium",
     trace: "retain-on-failure",
   },
-  webServer: externalBaseURL ? undefined : {
-    command: `npm start -- -H 127.0.0.1 -p ${port}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-    url: baseURL,
-  },
+  // The site reads GitHub statistics from a fixed local snapshot, so live
+  // star and watcher counts can never change a screenshot.
+  webServer: externalBaseURL ? undefined : [
+    {
+      command: "node tests/e2e/fixtures/github-api-server.mjs",
+      env: { GITHUB_FIXTURE_PORT: githubFixturePort },
+      reuseExistingServer: !process.env.CI,
+      url: `${githubFixtureURL}/health`,
+    },
+    {
+      command: `npm start -- -H 127.0.0.1 -p ${port}`,
+      env: { PORTFOLIO_GITHUB_API_URL: githubFixtureURL },
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+      url: baseURL,
+    },
+  ],
 });
