@@ -203,7 +203,7 @@ export default function GitGraph({
         .head-pulse { animation: ggPulse 1.8s ease-in-out infinite; }
         @keyframes ggIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
         @keyframes ggRow { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-        @keyframes ggPulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(var(--accent-2-rgb), 0.55); } 50% { opacity: 0.7; box-shadow: 0 0 0 4px transparent; } }
+        @keyframes ggPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
         @media (prefers-reduced-motion: reduce) {
           .git-head, .git-log .commit-row { opacity: 1 !important; animation: none !important; transform: none !important; }
           .rail-dot, .commit-row:hover .rail-dot { transition: none; }

@@ -231,9 +231,7 @@
     background:
       linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 48%),
       var(--home-capability-surface);
-    box-shadow:
-      0 16px 38px -32px rgba(0, 0, 0, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    box-shadow: none;
     text-align: left;
     backdrop-filter: blur(10px) saturate(1.08);
     -webkit-backdrop-filter: blur(10px) saturate(1.08);
@@ -257,7 +255,7 @@
     width: clamp(31px, 2.65vw, 38px);
     height: clamp(31px, 2.65vw, 38px);
     opacity: 0.96;
-    filter: drop-shadow(0 4px 10px rgba(var(--accent-rgb), 0.2));
+    filter: none;
   }
 
   .root .capabilityCopy {
@@ -323,7 +321,7 @@
   }
 
   .root .portraitImage {
-    filter: drop-shadow(0 28px 34px rgba(0, 8, 12, 0.3));
+    filter: none;
   }
 }
 

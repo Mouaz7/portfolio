@@ -52,7 +52,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.04;
-  text-shadow: var(--home-title-shadow, none);
+  text-shadow: none;
   white-space: nowrap;
 }
 
@@ -72,11 +72,7 @@
   color: var(--home-hello-ink, var(--home-on-accent, var(--bg))) !important;
   font-size: clamp(0.75rem, 0.9vw, 0.92rem) !important;
   font-weight: 760;
-  box-shadow: var(
-    --home-hello-shadow,
-    0 8px 18px rgba(var(--accent-rgb), 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24)
-  );
+  box-shadow: none;
 }
 
 .home-name-mark {
@@ -164,11 +160,7 @@
   border-color: var(--home-primary-border, rgba(var(--accent-rgb), 0.74));
   background: var(--home-primary-bg, var(--home-brand-accent, var(--accent)));
   color: var(--home-on-accent, var(--bg));
-  box-shadow: var(
-    --home-primary-shadow,
-    0 8px 18px rgba(var(--accent-rgb), 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32)
-  );
+  box-shadow: none;
 }
 
 .home-projects-cta:focus-visible {
@@ -179,7 +171,7 @@
 .home-projects-cta:active {
   border-color: rgba(var(--accent-rgb), 0.9);
   background: var(--home-brand-accent, var(--accent));
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.16), inset 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
   transform: translateY(1px) scale(0.985);
 }
 
@@ -201,11 +193,7 @@
   border-color: var(--home-secondary-border, rgba(var(--accent-rgb), 0.46)) !important;
   background: var(--home-secondary-bg, color-mix(in srgb, var(--glass-bg) 88%, transparent)) !important;
   color: var(--home-secondary-ink, var(--fg)) !important;
-  box-shadow: var(
-    --home-secondary-shadow,
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 7px 16px rgba(var(--bg-rgb), 0.09)
-  ) !important;
+  box-shadow: none !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -309,7 +297,7 @@
   --home-mobile-portrait-h: calc(100dvh - var(--home-mobile-top) - 52px - max(10px, env(safe-area-inset-bottom)) + 24px);
   --home-ink: color-mix(in srgb, var(--fg) 92%, var(--accent-2) 8%);
   --home-on-accent: #04272d;
-  --home-title-shadow: 0 2px 18px rgba(0, 14, 20, 0.2);
+  --home-title-shadow: none;
   --home-accent-line: linear-gradient(
     90deg,
     transparent,
@@ -319,13 +307,10 @@
   --home-hello-bg: var(--home-brand-accent);
   --home-hello-ink: #043036;
   --home-hello-border: rgba(232, 255, 251, 0.5);
-  --home-hello-shadow: 0 6px 15px rgba(var(--accent-rgb), 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  --home-hello-shadow: none;
   --home-primary-border: rgba(201, 255, 248, 0.44);
   --home-primary-bg: var(--home-brand-accent);
-  --home-primary-shadow: 0 12px 28px -18px rgba(0, 13, 18, 0.58),
-    0 0 22px rgba(var(--accent-rgb), 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --home-primary-shadow: none;
   --home-secondary-ink: color-mix(in srgb, var(--fg) 92%, var(--accent-2) 8%);
   --home-secondary-border: rgba(207, 255, 249, 0.34);
   --home-secondary-bg: linear-gradient(
@@ -333,8 +318,7 @@
     rgba(235, 255, 252, 0.16),
     rgba(18, 92, 101, 0.46)
   );
-  --home-secondary-shadow: 0 12px 28px -20px rgba(0, 13, 18, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --home-secondary-shadow: none;
 }
 
 html.light .home-page {
@@ -351,17 +335,14 @@ html.light .home-page {
   --home-hello-bg: var(--home-brand-accent);
   --home-hello-ink: var(--home-on-accent);
   --home-hello-border: rgba(255, 255, 255, 0.34);
-  --home-hello-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --home-hello-shadow: none;
   --home-primary-border: rgba(var(--accent-rgb), 0.74);
   --home-primary-bg: var(--home-brand-accent);
-  --home-primary-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --home-primary-shadow: none;
   --home-secondary-ink: var(--fg);
   --home-secondary-border: rgba(var(--accent-rgb), 0.46);
   --home-secondary-bg: color-mix(in srgb, var(--glass-bg) 88%, transparent);
-  --home-secondary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 7px 16px rgba(var(--bg-rgb), 0.09);
+  --home-secondary-shadow: none;
 }
 
 .home-hero-copy,
@@ -479,9 +460,7 @@ html.light .home-page {
     font-size: 1rem !important;
     font-weight: 780;
     line-height: 1;
-    box-shadow:
-      0 4px 10px rgba(var(--accent-rgb), 0.12),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    box-shadow: none;
   }
 
   .home-title {
@@ -543,7 +522,7 @@ html.light .home-page {
     border: 1px solid var(--page-border);
     border-radius: 999px;
     background: color-mix(in srgb, var(--surface) 58%, transparent);
-    box-shadow: 0 14px 36px -28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: none;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     pointer-events: auto;

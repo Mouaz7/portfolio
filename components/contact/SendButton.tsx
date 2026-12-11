@@ -73,7 +73,7 @@ export default function SendButton({
   status,
 }: Props) {
   // The color follows the active CSS theme; hex form is required because the
-  // gradient/shadow math below derives from it.
+  // gradient math below derives from it.
   const resolvedColor = rgbToHex(useAccentRgb());
   const { r, g, b } = hexToRgb(resolvedColor);
   const lighter = lighten(resolvedColor, 0.26);
@@ -115,10 +115,6 @@ export default function SendButton({
             background:
               `linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02) 44%, transparent 44%), ` +
               `linear-gradient(135deg, ${lighter} 0%, ${resolvedColor} 58%, ${darker} 100%)`,
-            boxShadow:
-              isSent
-                ? "0 10px 20px rgba(var(--b-r), var(--b-g), var(--b-b), 0.14)"
-                : "0 12px 24px rgba(var(--b-r), var(--b-g), var(--b-b), 0.18)",
           }}
         >
           <span className="relative z-10 flex items-center gap-4">

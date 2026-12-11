@@ -3,9 +3,7 @@
   --shell-accent-rgb: var(--accent-rgb);
   --projects-shell-bg: var(--page-panel);
   --projects-shell-border: var(--page-border);
-  --projects-shell-shadow:
-    0 24px 64px -48px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --projects-shell-shadow: none;
   --projects-filter-idle-bg: var(--page-field);
   --projects-filter-idle-text: var(--page-text);
   --projects-filter-active-bg: var(--page-panel);
@@ -35,10 +33,10 @@ html.light {
   --projects-filter-active-bg: var(--page-field);
   --projects-row-bg: var(--page-field);
   --projects-row-border: var(--page-border);
-  --projects-row-shadow: 0 1px 0 rgba(27, 31, 36, 0.04);
+  --projects-row-shadow: none;
   --projects-row-hover-bg: var(--page-panel);
   --projects-row-hover-border: var(--page-border-hover);
-  --projects-row-hover-shadow: 0 1px 0 rgba(27, 31, 36, 0.08);
+  --projects-row-hover-shadow: none;
   --projects-title-text: #0969da;
   --projects-tag-bg: #ddf4ff;
   --projects-tag-text: #0969da;
@@ -186,7 +184,7 @@ html.light {
 
 .rail-line {
   opacity: 0.94;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--rail-color) 28%, transparent));
+  filter: none;
 }
 
 .rail-card-connector {
@@ -202,7 +200,7 @@ html.light {
      linear path; 144/240 Hz screens no longer repaint the glowing lines 2–4×
      more often than the eye can see. */
   animation: rail-flow 1.9s steps(114) infinite;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rail-color) 48%, transparent));
+  filter: none;
 }
 
 /* Projects renders both list layouts in its server HTML until the screen is
@@ -439,7 +437,8 @@ html.light {
   flex: 0 0 auto;
   border-radius: 50%;
   background: rgb(var(--card-accent-rgb));
-  box-shadow: inset 0 0 0 1px rgba(27, 31, 36, 0.16);
+  outline: 1px solid rgba(27, 31, 36, 0.16);
+  outline-offset: -1px;
 }
 
 @media (min-width: 541px) {
@@ -711,12 +710,12 @@ html.light {
 
   .projects-mobile-rail-primary {
     stroke: rgb(var(--rail-primary-rgb));
-    filter: drop-shadow(0 0 5px rgba(var(--rail-primary-rgb), 0.45));
+    filter: none;
   }
 
   .projects-mobile-rail-secondary {
     stroke: rgb(var(--rail-secondary-rgb));
-    filter: drop-shadow(0 0 5px rgba(var(--rail-secondary-rgb), 0.42));
+    filter: none;
   }
 
   .projects-mobile-card-wrap {
@@ -744,7 +743,7 @@ html.light {
     border: 2px solid var(--projects-shell-bg);
     border-radius: 50%;
     background: rgb(var(--rail-current-rgb));
-    box-shadow: 0 0 0 2px rgba(var(--rail-current-rgb), 0.2), 0 0 12px rgba(var(--rail-current-rgb), 0.45);
+    box-shadow: none;
   }
 
   .projects-mobile-card-wrap::after {
@@ -788,7 +787,7 @@ html.light {
     width: var(--rail-connector-width);
     height: 2px;
     background: rgb(var(--rail-current-rgb));
-    box-shadow: 0 0 6px rgba(var(--rail-current-rgb), 0.36);
+    box-shadow: none;
   }
 
   .projects-mobile-card-wrap:not([data-last="true"]) .projects-mobile-card-row,
@@ -987,7 +986,7 @@ html.light {
     flex: 0 0 auto;
     border-radius: 50%;
     background: #39b98a;
-    box-shadow: 0 0 7px rgba(57, 185, 138, 0.58);
+    box-shadow: none;
   }
 
   .projects-mobile-card-row {
@@ -1006,13 +1005,13 @@ html.light {
     width: 2px;
     border-radius: 0 999px 999px 0;
     background: rgb(var(--rail-current-rgb));
-    box-shadow: 0 0 7px rgba(var(--rail-current-rgb), 0.28);
+    box-shadow: none;
   }
 
   .projects-mobile-card-row:active {
     transform: translateY(-1px);
     border-color: rgba(var(--card-accent-rgb), 0.48) !important;
-    box-shadow: 0 10px 28px -22px rgba(var(--card-accent-rgb), 0.7) !important;
+    box-shadow: none !important;
   }
 
   .projects-mobile-git-meta {
@@ -1066,7 +1065,7 @@ html.light {
     flex: 0 0 auto;
     border-radius: 50%;
     background: #39b98a;
-    box-shadow: 0 0 5px rgba(57, 185, 138, 0.65);
+    box-shadow: none;
     content: "";
   }
 

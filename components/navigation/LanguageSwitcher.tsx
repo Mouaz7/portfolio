@@ -88,7 +88,7 @@ export default function LanguageSwitcher() {
           id={panelId}
           role="group"
           aria-label={dictionary.nav.chooseLanguage}
-          className="absolute end-0 top-[calc(100%+0.5rem)] z-[110] min-w-36 overflow-hidden rounded-xl border border-[var(--surface-border)] bg-[rgba(var(--bg-rgb),0.96)] p-1.5 shadow-2xl backdrop-blur-xl"
+          className="absolute end-0 top-[calc(100%+0.5rem)] z-[110] min-w-36 overflow-hidden rounded-xl border border-[var(--surface-border)] bg-[rgba(var(--bg-rgb),0.96)] p-1.5 backdrop-blur-xl"
         >
           {locales.map((nextLocale) => (
             <a
