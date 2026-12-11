@@ -38,7 +38,7 @@ test("AegisDB links to its public repository and appears for Java", async ({ pag
   await expect(page.locator('[data-active-technology="Java"]')).toBeVisible();
   await expect(page.getByRole("button", { name: /Systems/i })).toBeVisible();
   await page.getByRole("button", { name: /Systems/i }).click();
-  await expect(page.getByText("AegisDB")).toBeVisible();
+  await expect(page.getByText("AegisDB", { exact: true })).toBeVisible();
 });
 
 test("a skill with no published projects has a clear exit", async ({ page }) => {
