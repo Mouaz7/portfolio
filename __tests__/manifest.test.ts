@@ -11,12 +11,16 @@ describe("web app manifest", () => {
     const value = manifest();
 
     expect(value).toMatchObject({
-      name: "Mouaz Naji — Developer Portfolio",
+      id: "/",
+      name: "Mouaz Naji, Developer Portfolio",
       short_name: "Mouaz Naji",
+      lang: "en",
+      dir: "ltr",
       start_url: "/",
       display: "standalone",
       background_color: "#defaf5",
     });
+    expect(value.description).toMatch(/Mouaz Naji/);
     expect(value).not.toHaveProperty("theme_color");
   });
 

@@ -2,7 +2,7 @@ import { canonicalProjectIconHref } from "./icon-assets.ts";
 import { AUDITED_REPO_TECHNOLOGIES, REPO_OVERRIDES } from "./repository-data.ts";
 
 export const GITHUB_OWNER = "Mouaz7";
-export const MANUAL_PORTFOLIO_URL = `https://github.com/${GITHUB_OWNER}/portfolio-`;
+export const MANUAL_PORTFOLIO_URL = `https://github.com/${GITHUB_OWNER}/portfolio`;
 const EXCLUDED_REPO_NAMES = new Set(["portfolio-test", GITHUB_OWNER.toLowerCase()]);
 
 export type ProjectCategory = "Full-Stack" | "Build" | "Systems" | "Mobile";
@@ -228,7 +228,7 @@ export function projectTechnologiesForDisplay(
     technology.trim().toLowerCase() === "tailwind" ? "Tailwind CSS" : technology,
   );
 
-  if (fullName.toLowerCase() === `${GITHUB_OWNER.toLowerCase()}/portfolio-`) {
+  if (fullName.toLowerCase() === `${GITHUB_OWNER.toLowerCase()}/portfolio`) {
     return [...MANUAL_PORTFOLIO_TECHNOLOGIES];
   }
 

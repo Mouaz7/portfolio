@@ -1,12 +1,17 @@
 import type { MetadataRoute } from "next";
+import en from "@/lib/i18n/dictionaries/en";
 
 // No theme_color on purpose: the head script sets <meta name="theme-color">
 // from the visitor's saved theme, and a fixed manifest value could disagree
 // with it in installed-app chrome. The background matches the light theme.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mouaz Naji — Developer Portfolio",
+    id: "/",
+    name: "Mouaz Naji, Developer Portfolio",
     short_name: "Mouaz Naji",
+    description: en.metadata.siteDescription,
+    lang: "en",
+    dir: "ltr",
     start_url: "/",
     display: "standalone",
     background_color: "#defaf5",

@@ -149,7 +149,7 @@ describe("skills card contrast pass", () => {
     expect(label.className).toContain("skills-card-label");
     expect(label.className).toContain("text-[12px]");
 
-    expect(screen.getByText("mouaz")).toBeInTheDocument();
+    expect(screen.getByText("Mouaz7")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View projects using React" }))
       .toHaveAttribute("href", "/projects?technology=React");
     expect(screen.getByText("frontend")).toBeInTheDocument();

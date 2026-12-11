@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mouaz7/portfolio-/actions/workflows/ci-cd.yml"><img src="https://github.com/Mouaz7/portfolio-/actions/workflows/ci-cd.yml/badge.svg" alt="Quality checks" /></a>
-  <a href="https://github.com/Mouaz7/portfolio-/actions/workflows/codeql.yml"><img src="https://github.com/Mouaz7/portfolio-/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
+  <a href="https://github.com/Mouaz7/portfolio/actions/workflows/ci-cd.yml"><img src="https://github.com/Mouaz7/portfolio/actions/workflows/ci-cd.yml/badge.svg" alt="Quality checks" /></a>
+  <a href="https://github.com/Mouaz7/portfolio/actions/workflows/codeql.yml"><img src="https://github.com/Mouaz7/portfolio/actions/workflows/codeql.yml/badge.svg" alt="CodeQL" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -153,7 +153,7 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/Mouaz7/portfolio-.git
+git clone https://github.com/Mouaz7/portfolio.git
 cd portfolio-
 npm ci
 

@@ -95,7 +95,7 @@ describe("github project sync mapping", () => {
     const privateRepo = makeRepo({
       id: 11,
       name: "portfolio",
-      full_name: "Mouaz7/portfolio-",
+      full_name: "Mouaz7/portfolio",
       private: true,
       html_url: MANUAL_PORTFOLIO_URL,
     });

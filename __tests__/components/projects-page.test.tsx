@@ -98,7 +98,7 @@ const sampleRepositoryStats = {
     isArchived: false,
     updatedAt: "2026-06-12T00:00:00Z",
   },
-  "Mouaz7/portfolio-": {
+  "Mouaz7/portfolio": {
     stars: 29,
     watchers: 4,
     forks: 2,
