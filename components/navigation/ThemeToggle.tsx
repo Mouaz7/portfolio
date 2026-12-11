@@ -71,7 +71,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
         "border border-[var(--surface-border)] bg-[rgba(var(--bg-rgb),0.18)] text-[var(--fg)] backdrop-blur-md",
         "transition-colors duration-300 ease-[cubic-bezier(.22,1,.36,1)]",
         "hover:text-accent hover:border-accent/50",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]",
         className,
       ].join(" ")}
     >

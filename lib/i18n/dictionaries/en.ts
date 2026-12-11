@@ -26,6 +26,7 @@ const en = {
   theme: { dark: "Switch to dark mode", light: "Switch to light mode" },
   footer: { rights: "All rights reserved.", privacy: "Privacy" },
   metadata: {
+    jobTitle: "Software Developer",
     siteTitle: "Mouaz Naji - Portfolio",
     siteDescription: "Portfolio of Mouaz Naji, a full-stack software engineer in Sweden studying for an M.Sc. in Software Engineering at BTH. Projects, skills and experience.",
     skillsTitle: "Skills - Mouaz Naji",
@@ -79,6 +80,9 @@ const en = {
     portraitLabel: "Mouaz Naji portrait",
   },
   skills: {
+    repoBranch: "main",
+    gitLog: "git log",
+    headLabel: "HEAD",
     title: "Skills",
     loading: "Loading skills...",
     public: "Public",
@@ -92,6 +96,9 @@ const en = {
     emptyBody: "The skills list is empty right now. Please check back later.",
   },
   projects: {
+    repositoriesShown: "Repositories shown: {count}",
+    clearFilters: "Clear filters",
+    linkContext: "for {name} (opens in a new tab)",
     title: "Projects",
     loading: "Loading projects...",
     loadError: "Failed to load projects. Please try again later.",
@@ -129,8 +136,8 @@ const en = {
     title: "Journey",
     contentLabel: "Journey content",
     loading: "Loading Journey...",
-    commits: "commits",
-    branches: "branches",
+    commits: { zero: "commits", one: "commit", two: "commits", few: "commits", many: "commits", other: "commits" },
+    branches: { zero: "branches", one: "branch", two: "branches", few: "branches", many: "branches", other: "branches" },
     updated: "Updated {date}",
     noCommits: "No commits yet.",
     verified: "Verified",

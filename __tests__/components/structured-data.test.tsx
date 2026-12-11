@@ -51,8 +51,9 @@ describe("StructuredData", () => {
     expect(person).toMatchObject({
       name: "Mouaz Naji",
       url: "https://example.test/",
-      jobTitle: "Software Developer",
-      image: "https://example.test/brand/social-1200x630.png",
+      jobTitle: "Mjukvaruutvecklare",
+      description: sv.metadata.siteDescription,
+      image: "https://example.test/home/portfolio-cutout-1600.webp",
       sameAs: [
         "https://github.com/Mouaz7",
         "https://www.linkedin.com/in/mouaz-naji",
@@ -66,6 +67,13 @@ describe("StructuredData", () => {
     });
     expect(person?.knowsAbout).toEqual(expect.arrayContaining(["TypeScript", "Next.js", "Python"]));
     expect(website?.publisher).toEqual({ "@id": person?.["@id"] });
+    const profile = data["@graph"].find((node) => node["@type"] === "ProfilePage");
+    expect(profile).toMatchObject({
+      url: "https://example.test/sv",
+      inLanguage: "sv",
+      isPartOf: { "@id": website?.["@id"] },
+      mainEntity: { "@id": person?.["@id"] },
+    });
   });
 
   it("escapes < so dictionary content cannot close the script element", () => {

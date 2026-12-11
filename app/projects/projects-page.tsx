@@ -257,6 +257,12 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
     stats: repositoryStats,
     collation: localeTag(locale),
   });
+  const filtersActive = searchQuery.trim() !== "" || languageFilter !== "all" || repositoryType !== "all";
+  const clearFilters = () => {
+    setSearchQuery("");
+    setLanguageFilter("all");
+    setRepositoryType("all");
+  };
   const lastSecondaryProjectIndex = displayedProjects.reduce(
     (lastIndex, _project, index) =>
       isSecondaryProject(index, displayedProjects.length) ? index : lastIndex,
@@ -463,7 +469,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                       onClick={() => selectCategory(category)}
                       aria-pressed={isActive}
                       data-active={isActive}
-                      className="projects-filter-chip relative px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 md:py-2.5 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-300 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                      className="projects-filter-chip relative px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 md:py-2.5 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-300 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]"
                       style={filterTone}
                     >
                       <span className="projects-filter-chip-label relative z-[1] flex items-center gap-1.5 sm:gap-2">
@@ -620,10 +626,10 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                     aria-label={format(dictionary.common.open, { name: project.title })}
                                     className="projects-project-title-link min-w-0"
                                   >
-                                    <h3 dir="auto" className="projects-project-title line-clamp-1">{project.title}</h3>
+                                    <h3 dir="auto" lang={project.title_lang} className="projects-project-title line-clamp-1">{project.title}</h3>
                                   </a>
                                 ) : (
-                                  <h3 dir="auto" className="projects-project-title line-clamp-1">{project.title}</h3>
+                                  <h3 dir="auto" lang={project.title_lang} className="projects-project-title line-clamp-1">{project.title}</h3>
                                 )}
                                 <span className="projects-visibility-badge">
                                   {project.visibility !== "private" ? copy.public : copy.comingSoon}
@@ -636,7 +642,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
 
                             <div className="projects-project-body">
                               <div className="projects-project-copy min-w-0">
-                                <p dir="auto" className="projects-project-description line-clamp-2">
+                                <p dir="auto" lang={project.description_lang} className="projects-project-description line-clamp-2">
                                   {project.description}
                                 </p>
 
@@ -712,9 +718,20 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                         <span>{format(copy.repositoryCount, { count: 1 })}</span>
                       </div>
                     )}
+                    {/* Announces how many repositories the search and filters leave. */}
+                    <p role="status" className="sr-only">
+                      {filtersActive ? format(copy.repositoriesShown, { count: displayedProjects.length }) : ""}
+                    </p>
                     {displayedProjects.length === 0 && (
                       <div className="projects-repository-empty">
-                        {copy.noMatches}
+                        <div className="projects-repository-empty-copy">
+                          <span>{copy.noMatches}</span>
+                          {filtersActive && (
+                            <button type="button" className="projects-clear-filters" onClick={clearFilters}>
+                              {copy.clearFilters}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

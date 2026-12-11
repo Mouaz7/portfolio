@@ -72,6 +72,31 @@ for (const viewport of viewports) {
   }
 }
 
+// The Swedish and Arabic pages (Arabic is right to left) and the 404 page get
+// the same axe gate as the English ones, without extra pixel-lock captures.
+const localizedRoutes = [
+  ...routes.flatMap((route) => [`/sv${route === "/" ? "" : route}`, `/ar${route === "/" ? "" : route}`]),
+  "/this-page-does-not-exist",
+];
+
+for (const theme of ["light", "dark"] as const) {
+  for (const route of localizedRoutes) {
+    test(`${route} in ${theme} has no serious accessibility failures`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript((selectedTheme) => localStorage.setItem("theme", selectedTheme), theme);
+      await keepGpuRenderMode(page);
+      await page.goto(route);
+      await expect(page.locator("#main-content")).toBeVisible();
+      const results = await new AxeBuilder({ page }).analyze();
+      const blocking = results.violations.filter(
+        (item) => ["serious", "critical"].includes(item.impact ?? ""),
+      );
+      expect(blocking).toEqual([]);
+    });
+  }
+}
+
 test("privacy page remains accessible in both themes and at 400 percent reflow", async ({ browser }) => {
   test.setTimeout(90_000);
 
