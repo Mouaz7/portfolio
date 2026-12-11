@@ -6,6 +6,19 @@ import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 
 describe("locale proxy", () => {
+  it.each([
+    ["a Swedish browser", { "accept-language": "sv-SE,sv;q=0.9" }],
+    ["an Arabic browser", { "accept-language": "ar,en;q=0.5" }],
+    ["a saved Swedish choice", { cookie: "portfolio-locale=sv" }],
+    ["no preference at all", {}],
+  ])("always opens the home page in English for %s", (_label, headers) => {
+    const response = proxy(new NextRequest("https://portfolio.test/", { headers }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
+  });
+
   it("keeps the path locale when an internal home rewrite sees an older cookie", () => {
     const request = new NextRequest("https://portfolio.test/", {
       headers: {

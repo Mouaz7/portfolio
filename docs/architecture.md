@@ -47,7 +47,7 @@ flowchart TD
 1. Generate a request nonce and attach a Content Security Policy to the request and response.
 2. Resolve English, Swedish, or Arabic routing before the App Router renders.
 
-English is canonical and unprefixed. `/en/...` redirects permanently to the matching unprefixed route. Swedish and Arabic use `/sv/...` and `/ar/...`; the request proxy rewrites those paths to the shared App Router page and passes the locale in `x-locale`. A first visit to `/` can redirect to the browser or saved preferred locale. The language choice is stored in a one-year `SameSite=Lax` cookie.
+English is canonical and unprefixed. `/en/...` redirects permanently to the matching unprefixed route. Swedish and Arabic use `/sv/...` and `/ar/...`; the request proxy rewrites those paths to the shared App Router page and passes the locale in `x-locale`. The site always opens in English: `/` is never redirected, whatever the browser language or a saved cookie says. Visitors choose Swedish or Arabic with the language switcher, and that choice is stored in a one-year `SameSite=Lax` cookie.
 
 The root layout loads one typed dictionary, sets document `lang` and `dir`, and mounts `I18nProvider`. UI labels live in versioned TypeScript dictionaries. Editable page content uses the `content_translation` table with English/source fallback. Metadata, canonical URLs, `hreflang` alternatives, Open Graph locale, robots data, and sitemap entries are produced server-side.
 

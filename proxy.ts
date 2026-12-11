@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   defaultLocale,
-  detectLocale,
   isLocale,
   localeCookie,
   localizedPath,
   stripLocaleFromPathname,
-  type Locale,
 } from "@/lib/i18n/config";
 import {
   buildContentSecurityPolicy,
@@ -66,22 +64,9 @@ export function proxy(request: NextRequest) {
     return redirect;
   }
 
-  // On the first visit only, route the home page to the preferred language.
-  // Every other unprefixed URL is explicitly the canonical English version.
-  if (!pathLocale && pathname === "/" && !isLocale(inheritedLocale)) {
-    const savedLocale = request.cookies.get(localeCookie)?.value;
-    const preferredLocale: Locale = isLocale(savedLocale)
-      ? savedLocale
-      : detectLocale(request.headers.get("accept-language"));
-    if (preferredLocale !== defaultLocale) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = localizedPath(pathname, preferredLocale);
-      const redirect = NextResponse.redirect(redirectUrl, 307);
-      redirect.headers.set("Content-Security-Policy", contentSecurityPolicy);
-      return redirect;
-    }
-  }
-
+  // Every unprefixed URL, the home page included, is the English version.
+  // Visitors pick another language themselves with the language switcher;
+  // neither the browser language nor a saved cookie redirects them.
   const locale = pathLocale ?? (isLocale(inheritedLocale) ? inheritedLocale : defaultLocale);
   requestHeaders.set("x-locale", locale);
 

@@ -5,7 +5,6 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   defaultLocale,
   isLocale,
-  localeCookie,
   localeDirection,
   localizedPath,
   type Locale,
@@ -44,31 +43,19 @@ const GLOBAL_ERROR_COPY: Record<
 
 type Theme = 'light' | 'dark';
 
-function readCookie(name: string): string | null {
-  for (const part of document.cookie.split(';')) {
-    const [key, ...value] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(value.join('='));
-  }
-  return null;
-}
-
 /**
- * The URL's language prefix, then the page language, then the language
- * cookie, then the browser language. The URL comes first: when the root
- * layout fails on the server, the page's lang is this boundary's own.
+ * The URL's language prefix, then the page language. The URL comes first:
+ * when the root layout fails on the server, the page's lang is this
+ * boundary's own. Unprefixed paths, the home page included, are always the
+ * default language, so neither the language cookie nor the browser language
+ * is consulted.
  */
 function detectErrorLocale(): Locale {
   try {
     const firstSegment = location.pathname.split('/')[1]?.toLowerCase();
     if (isLocale(firstSegment)) return firstSegment;
-    // Unprefixed paths other than / are the default language.
-    if (location.pathname !== '/') return defaultLocale;
     const documentLocale = document.documentElement.lang.toLowerCase().split('-')[0];
     if (isLocale(documentLocale)) return documentLocale;
-    const cookieLocale = readCookie(localeCookie);
-    if (isLocale(cookieLocale)) return cookieLocale;
-    const browserLocale = navigator.language?.toLowerCase().split('-')[0];
-    if (isLocale(browserLocale)) return browserLocale;
   } catch {
     // Fall through to the default.
   }
