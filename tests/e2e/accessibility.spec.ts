@@ -49,14 +49,19 @@ for (const viewport of viewports) {
                 image.addEventListener("error", () => resolve(), { once: true });
               });
             }));
-            // Decode every image, then repaint the whole page once, so the
+            // Decode every image, then rebuild the whole page once, so the
             // screenshot shows a fresh raster at the final scale instead of
             // whichever raster the load timing left behind.
             await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined)));
-            document.body.style.setProperty("opacity", "0.999");
+            // Hiding the body drops every layout object and compositing layer.
+            // Chromium keeps the raster scale a layer first got, so without this
+            // the scaled Journey text kept whichever scale the load timing left.
+            document.body.style.setProperty("display", "none");
+            void document.body.offsetHeight;
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            document.body.style.removeProperty("opacity");
+            document.body.style.removeProperty("display");
             await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            await new Promise((resolve) => setTimeout(resolve, 250));
           });
           await expect(page.locator("body")).toBeVisible();
           await page.screenshot({
