@@ -40,6 +40,8 @@ These tables are created by the dynamic-content migration.
 
 ## Localized content
 
+`supabase/migrations/20261211194357_add_sprintflow_and_virtual_science_park.sql` adds SprintFlow Insight and Virtual Science Park as Full-Stack projects at positions 1 and 2, right after the portfolio, moves the other Full-Stack projects down two places, and adds Swedish and Arabic translations. Their technologies and descriptions are also in `lib/projects/repository-data.ts`, so a later GitHub sync keeps them.
+
 `supabase/migrations/20260811120000_add_content_translations.sql` adds Swedish (`sv`) and Arabic (`ar`) overrides for editable content. English remains in each source table. Fixed interface labels live in typed application dictionaries and therefore never add a database request to page rendering.
 
 Translation rows use the source row ID and only the fields that can be localized. For example:
