@@ -2,7 +2,13 @@ import { canonicalProjectIconHref } from "./icon-assets.ts";
 import { AUDITED_REPO_TECHNOLOGIES, REPO_OVERRIDES } from "./repository-data.ts";
 
 export const GITHUB_OWNER = "Mouaz7";
-export const MANUAL_PORTFOLIO_URL = `https://github.com/${GITHUB_OWNER}/portfolio-`;
+export const MANUAL_PORTFOLIO_URL = `https://github.com/${GITHUB_OWNER}/portfolio`;
+// The portfolio lived in the private `portfolio-` repository before it moved to
+// the public one. Rows that still carry the old address describe the same card.
+const PORTFOLIO_FULL_NAMES = new Set([
+  `${GITHUB_OWNER.toLowerCase()}/portfolio`,
+  `${GITHUB_OWNER.toLowerCase()}/portfolio-`,
+]);
 const EXCLUDED_REPO_NAMES = new Set(["portfolio-test", GITHUB_OWNER.toLowerCase()]);
 
 export type ProjectCategory = "Full-Stack" | "Build" | "Systems" | "Mobile";
@@ -218,6 +224,11 @@ export function mergeAuditedProjectTechnologies(
   return verifiedRepoTechnologies(fullName) ?? uniqueTechnologies(current, ["Git", "GitHub"]);
 }
 
+/** True for the portfolio repository, under its current or its former name. */
+export function isPortfolioRepositoryUrl(githubUrl: string | null | undefined) {
+  return PORTFOLIO_FULL_NAMES.has(githubUrlToFullName(githubUrl ?? "").toLowerCase());
+}
+
 /** Prefer the reviewed stack over stale or vendored-language database tags. */
 export function projectTechnologiesForDisplay(
   githubUrl: string,
@@ -228,7 +239,7 @@ export function projectTechnologiesForDisplay(
     technology.trim().toLowerCase() === "tailwind" ? "Tailwind CSS" : technology,
   );
 
-  if (fullName.toLowerCase() === `${GITHUB_OWNER.toLowerCase()}/portfolio-`) {
+  if (isPortfolioRepositoryUrl(githubUrl)) {
     return [...MANUAL_PORTFOLIO_TECHNOLOGIES];
   }
 

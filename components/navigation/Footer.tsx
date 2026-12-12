@@ -5,7 +5,8 @@ import MouazPremiumLogo from "@/components/brand/MouazPremiumLogo";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localizedPath, stripLocaleFromPathname } from "@/lib/i18n/config";
 
-const COPYRIGHT_YEAR = 2026;
+// The year the page was rendered, so the notice never goes stale.
+const COPYRIGHT_YEAR = new Date().getFullYear();
 const OWNER = "Mouaz Naji";
 
 // Phones have no room beside the copyright (Swedish already fills the row),
@@ -49,7 +50,7 @@ export default function Footer({ className = "" }: Props) {
           "text-[var(--fg-70)] min-[676px]:text-[14px]",
         ].join(" ")}
       >
-        © {COPYRIGHT_YEAR} {OWNER}. {dictionary.footer.rights}
+        <span suppressHydrationWarning>© {COPYRIGHT_YEAR}</span> {OWNER}. {dictionary.footer.rights}
         <span aria-hidden="true" className="hidden min-[676px]:inline ms-2">·</span>
         <Link
           href={localizedPath("/privacy", locale)}

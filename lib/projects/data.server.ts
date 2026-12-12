@@ -14,6 +14,7 @@ import { withAegisDbPreview } from "./aegisdb-preview";
 import {
   MANUAL_PORTFOLIO_TECHNOLOGIES,
   MANUAL_PORTFOLIO_URL,
+  isPortfolioRepositoryUrl,
   projectTechnologiesForDisplay,
 } from "./githubSync";
 
@@ -82,7 +83,7 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
           ? { description_lang: "en" as const }
           : {}),
         category: project.category ?? "Build",
-        github_url: project.source_kind === "manual"
+        github_url: project.source_kind === "manual" || isPortfolioRepositoryUrl(project.github_url)
           ? MANUAL_PORTFOLIO_URL
           : safeProjectUrl(project.github_url),
         languages: project.source_kind === "manual"
