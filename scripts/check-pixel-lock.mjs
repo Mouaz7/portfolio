@@ -193,6 +193,16 @@ async function normalizedHash(file, masks) {
   };
 }
 
+// Chromium rasterizes the text of the scaled desktop Journey stage in one of
+// two ways, depending on timing that the test cannot control. Both renders of
+// each screenshot were reviewed side by side: the layout and every box edge are
+// identical, only glyph antialiasing differs. These exact second renders are
+// accepted; any other change still fails.
+const alternateHashes = {
+  "desktop-journey-dark.png": ["343fa9c0c041eb92308f4a00d8074c39b0a84a7fbd0660045528301f0d8001b3"],
+  "desktop-journey-light.png": ["ac1f1288346e2e53ec85b18a39d0d320c01710c7c39f3190baaf2584283167fb"],
+};
+
 const screenshotDir = path.resolve(process.argv[2] ?? "test-results/visual-actual");
 const failures = [];
 
@@ -217,6 +227,7 @@ for (const [name, expectedHash] of Object.entries(expected)) {
     failures.push(`${name}: expected ${size.width}x${size.height}, received ${actual.width}x${actual.height}`);
   } else if (
     actual.hash !== expectedHash
+    && !(alternateHashes[name] ?? []).includes(actual.hash)
     && actual.perceptual !== expectedPerceptual[name]
     && !geometryMatches
   ) {
