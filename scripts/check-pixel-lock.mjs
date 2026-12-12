@@ -18,7 +18,7 @@ const expected = {
   "desktop-home-light.png": "e60745c3528f795cb8cfbe0f5e84fdf271c0e018c02490f5af9fed34c934bc86",
   "desktop-projects-page-dark.png": "d2281e724b9f2348ea25d29129d2467afe9c7ba7f0993a703c9ec0272d69726f",
   "desktop-projects-page-light.png": "5b2d4783cea59223f6996ebf0fa1089faa7d156835766656cc0e7a998251995e",
-  "desktop-journey-dark.png": "7f5f2180d4bd89fd86449c4b4ac30ff2afdafd814f825248eb99511c2a799d5b",
+  "desktop-journey-dark.png": "319e1c9bcbcd91fb1084177644c3d350d8eb4bf8e1758761050a1264b49dd9da",
   "desktop-journey-light.png": "811a102a55cd348c3ceeb17c6cc6a640ce3e706ad5449f81e77f37dbfae14221",
   "desktop-skills-page-dark.png": "14df99119b3e8e19d293d53eca594a7ce50dc6287bfc0a6a7b1c9f9af7bf4d0b",
   "desktop-skills-page-light.png": "0f3b7c77ce873c2cb4dc89793ef0c9897a05af122953d7b71a3eb428eae6ae2c",
@@ -52,7 +52,7 @@ const expectedPerceptual = {
   "desktop-contact-page-light.png": "d6cdfd3916983299b8e07bbc9e3b99e6f10b56388e67a3d9ef97a8ab56b0c685",
   "desktop-home-dark.png": "b8ff22c348e837405f626400dace617a80a24c1c5ddb01415a651f9e904e29cf",
   "desktop-home-light.png": "2fac2cf82104bd18fb9d66482906bd6c6b5d0b5fb63e463dc914a287f34760f1",
-  "desktop-journey-dark.png": "8e7e04f5f71343001900575346d29686603efe17346e1a4a8269ae67dee52f80",
+  "desktop-journey-dark.png": "25ac45fc161f4a8dc68c431b7940631cb085df7704f845aea6cdd8f2a7a2fc5a",
   "desktop-journey-light.png": "5d829b8317c3327ff7b5322304378018ac2f9ed894448154141b35c3ea997077",
   "desktop-projects-page-dark.png": "9339369511151ecf2d2fd66703e83f7fa9945316d879eafdd2c4eaa4393c19cd",
   "desktop-projects-page-light.png": "121a626f99724601695f11062e86a55092053236914cce418b3ff2a2d58ce23a",
@@ -193,16 +193,6 @@ async function normalizedHash(file, masks) {
   };
 }
 
-// Chromium rasterizes the text of the scaled desktop Journey stage in one of
-// two ways, depending on timing that the test cannot control. Both renders of
-// each screenshot were reviewed side by side: the layout and every box edge are
-// identical, only glyph antialiasing differs. These exact second renders are
-// accepted; any other change still fails.
-const alternateHashes = {
-  "desktop-journey-dark.png": ["343fa9c0c041eb92308f4a00d8074c39b0a84a7fbd0660045528301f0d8001b3"],
-  "desktop-journey-light.png": ["ac1f1288346e2e53ec85b18a39d0d320c01710c7c39f3190baaf2584283167fb"],
-};
-
 const screenshotDir = path.resolve(process.argv[2] ?? "test-results/visual-actual");
 const failures = [];
 
@@ -227,7 +217,6 @@ for (const [name, expectedHash] of Object.entries(expected)) {
     failures.push(`${name}: expected ${size.width}x${size.height}, received ${actual.width}x${actual.height}`);
   } else if (
     actual.hash !== expectedHash
-    && !(alternateHashes[name] ?? []).includes(actual.hash)
     && actual.perceptual !== expectedPerceptual[name]
     && !geometryMatches
   ) {
