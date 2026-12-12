@@ -54,7 +54,7 @@ function NavItem({ href, label, active = false, size = "md" }: NavItemProps) {
         "relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center",
         size === "md" ? "px-2.5 pt-2 pb-3" : "px-2 pt-1.5 pb-2.5",
         "appearance-none bg-transparent border-0",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cornflowerblue-100/70",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]",
         active ? "cursor-default" : "cursor-pointer group",
       ].join(" ")}
     >
@@ -184,7 +184,7 @@ const Header: NextPage<HeaderType> = ({
           className={[
             "inline-flex min-h-11 min-w-11 items-center justify-center",
             "rounded-xl p-2 focus-visible:outline-none",
-            "focus-visible:ring-2 focus-visible:ring-cornflowerblue-100/70",
+            "focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]",
           ].join(" ")}
           aria-label={labels.openMenu}
           aria-expanded={open}
@@ -235,7 +235,7 @@ const Header: NextPage<HeaderType> = ({
             aria-label={labels.closeMenu}
             className={[
               "min-h-11 min-w-11 rounded-xl p-2 focus-visible:outline-none",
-              "focus-visible:ring-2 focus-visible:ring-cornflowerblue-100/70",
+              "focus-visible:ring-2 focus-visible:ring-[var(--navigation-accent)]",
             ].join(" ")}
             onClick={() => setOpen(false)}
           >

@@ -282,6 +282,19 @@ describe("projects page layout guards", () => {
     });
     expect(container.querySelectorAll(".projects-project-row")).toHaveLength(1);
     expect(screen.getByText("E-Shop Management System")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Repositories shown: 1");
+
+    fireEvent.change(screen.getByLabelText("Search repositories"), {
+      target: { value: "no repository has this name" },
+    });
+    expect(container.querySelectorAll(".projects-project-row")).toHaveLength(0);
+    expect(screen.getByRole("status")).toHaveTextContent("Repositories shown: 0");
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByLabelText("Search repositories")).toHaveValue("");
+    expect(screen.getByLabelText("Repository type")).toHaveValue("all");
+    expect(container.querySelectorAll(".projects-project-row").length).toBeGreaterThan(1);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("renders category filters in fixed order and keeps one accent per category", async () => {

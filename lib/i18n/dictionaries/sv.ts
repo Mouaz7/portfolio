@@ -28,6 +28,7 @@ const sv: Dictionary = {
   theme: { dark: "Byt till mörkt läge", light: "Byt till ljust läge" },
   footer: { rights: "Alla rättigheter förbehållna.", privacy: "Integritet" },
   metadata: {
+    jobTitle: "Mjukvaruutvecklare",
     siteTitle: "Mouaz Naji – Portfolio",
     siteDescription: "Portfolio för Mouaz Naji, fullstackutvecklare i Sverige som läser masterprogrammet i programvaruteknik vid BTH. Projekt, kompetenser och erfarenhet.",
     skillsTitle: "Kompetenser – Mouaz Naji",
@@ -81,6 +82,9 @@ const sv: Dictionary = {
     portraitLabel: "Porträtt av Mouaz Naji",
   },
   skills: {
+    repoBranch: "main",
+    gitLog: "git log",
+    headLabel: "HEAD",
     title: "Kompetenser",
     loading: "Laddar kompetenser...",
     public: "Offentligt",
@@ -94,6 +98,9 @@ const sv: Dictionary = {
     emptyBody: "Listan med kompetenser är tom just nu. Titta in igen senare.",
   },
   projects: {
+    repositoriesShown: "Visade repon: {count}",
+    clearFilters: "Rensa filter",
+    linkContext: "för {name} (öppnas i en ny flik)",
     title: "Projekt",
     loading: "Laddar projekt...",
     loadError: "Projekten kunde inte laddas. Försök igen senare.",
@@ -131,8 +138,8 @@ const sv: Dictionary = {
     title: "Resa",
     contentLabel: "Innehåll för min resa",
     loading: "Laddar resan...",
-    commits: "commits",
-    branches: "branches",
+    commits: { zero: "commits", one: "commit", two: "commits", few: "commits", many: "commits", other: "commits" },
+    branches: { zero: "branches", one: "branch", two: "branches", few: "branches", many: "branches", other: "branches" },
     updated: "Uppdaterad {date}",
     noCommits: "Inga commits ännu.",
     verified: "Verifierad",
