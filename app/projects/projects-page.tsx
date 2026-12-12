@@ -663,29 +663,23 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                   )}
                                   {stats && (
                                     <>
-                                      <span
-                                        className="projects-repository-stat"
-                                        aria-label={format(copy.statCount, {
-                                          label: copy.stars,
-                                          count: stats.stars,
-                                        })}
-                                      >
+                                      <span className="projects-repository-stat">
                                         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                                           <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.193a.75.75 0 0 1-1.088.79L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.719-4.193-3.046-2.97a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.502a.75.75 0 0 1-.565.41l-3.098.45 2.242 2.186a.75.75 0 0 1 .216.664l-.529 3.085 2.77-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.529-3.085a.75.75 0 0 1 .216-.664l2.242-2.186-3.098-.45a.75.75 0 0 1-.565-.41L8 2.695Z" />
                                         </svg>
-                                        {stats.stars}
+                                        <span aria-hidden="true">{stats.stars}</span>
+                                        <span className="sr-only">
+                                          {format(copy.statCount, { label: copy.stars, count: stats.stars })}
+                                        </span>
                                       </span>
-                                      <span
-                                        className="projects-repository-stat"
-                                        aria-label={format(copy.statCount, {
-                                          label: copy.forks,
-                                          count: stats.forks,
-                                        })}
-                                      >
+                                      <span className="projects-repository-stat">
                                         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                                           <path d="M5 3.25a2.25 2.25 0 1 1-3 2.122v5.256a2.251 2.251 0 1 1 1.5 0V7.372A5.5 5.5 0 0 0 8.25 10.1v.528a2.251 2.251 0 1 1 1.5 0V10.1a5.5 5.5 0 0 0 4.75-2.728V5.372a2.25 2.25 0 1 1 1.5 0v2.172a7 7 0 0 1-6.25 4.045v-.961a2.251 2.251 0 0 1-1.5 0v.961A7 7 0 0 1 2 7.544V5.372A2.25 2.25 0 0 1 5 3.25Z" />
                                         </svg>
-                                        {stats.forks}
+                                        <span aria-hidden="true">{stats.forks}</span>
+                                        <span className="sr-only">
+                                          {format(copy.statCount, { label: copy.forks, count: stats.forks })}
+                                        </span>
                                       </span>
                                     </>
                                   )}

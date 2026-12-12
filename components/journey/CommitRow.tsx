@@ -40,7 +40,6 @@ function StatusBadge({ status }: { status: Commit["status"] }) {
     return (
       <span
         className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-[3px] text-[11px] font-semibold max-[675px]:h-5 max-[675px]:w-5 max-[675px]:justify-center max-[675px]:gap-0 max-[675px]:p-0"
-        aria-label={dictionary.journey.verified}
         title={dictionary.journey.verified}
         style={{
           fontFamily: MONO,

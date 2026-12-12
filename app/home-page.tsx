@@ -149,8 +149,13 @@ const HomePage: NextPage<HomePageProps> = ({ content }) => {
                 id="home-title"
                 className={`home-title ${styles.titleBlock}`}
                 data-home-title
-                  aria-label={`${content.introPrefix}${content.displayName} ${rolePhrases[0] ?? ""}`}
               >
+                {/* The full heading in the server HTML: the visible text types
+                    itself in and starts empty, which crawlers, link previews
+                    and screen readers would otherwise read as a blank title. */}
+                <span className="sr-only">
+                  {`${content.introPrefix}${content.displayName} ${rolePhrases[0] ?? ""}`}
+                </span>
                 <span
                   className={`home-name-mark ${styles.name}`}
                   aria-hidden="true"

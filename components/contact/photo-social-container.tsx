@@ -70,7 +70,7 @@ const PhotoSocialContainer: NextPage<PhotoSocialContainerType> = ({
       </div>
 
       <div className="contact-profile-details">
-        <div className="contact-profile-terminal" aria-label={copy.maintainerBio}>
+        <div className="contact-profile-terminal">
           <code><span>$</span> git config user.name &quot;Mouaz Naji&quot;</code>
           <p>{copy.maintainerBio}</p>
         </div>
@@ -84,7 +84,7 @@ const PhotoSocialContainer: NextPage<PhotoSocialContainerType> = ({
         </div>
 
         {links.length > 0 && (
-          <div className="contact-portrait-links" aria-label={copy.socialLinks}>
+          <div className="contact-portrait-links" role="group" aria-label={copy.socialLinks}>
             {links.map((link) => (
               <a
                 key={link.id}

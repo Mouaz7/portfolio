@@ -53,6 +53,32 @@ export function NavigationExperienceProvider({ children }: { children: ReactNode
 
   useEffect(() => () => window.cancelAnimationFrame(clearFrameRef.current), []);
 
+  // Next.js does not move focus on client-side navigation. The link that had
+  // focus belongs to the old page and is removed, so focus would fall back to
+  // <body> and keyboard and screen reader users would start over from the
+  // top. Move it to the new page's main landmark instead, without scrolling.
+  const firstPathnameRef = useRef(pathname);
+  useEffect(() => {
+    if (pathname === firstPathnameRef.current) return;
+    firstPathnameRef.current = pathname;
+    let frame = 0;
+    let attempts = 0;
+    const focusMain = () => {
+      const active = document.activeElement;
+      const focusLost = !active || active === document.body || !active.isConnected;
+      if (!focusLost) return;
+      const main = document.getElementById("main-content");
+      if (main) {
+        main.focus({ preventScroll: true });
+        return;
+      }
+      // The new page may still be streaming in; try for about a second.
+      if (attempts++ < 60) frame = window.requestAnimationFrame(focusMain);
+    };
+    frame = window.requestAnimationFrame(focusMain);
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
   const value = useMemo<NavigationExperience>(() => ({
     markInternalNavigation: (href: string) => {
       const target = pathnameFromHref(href);
