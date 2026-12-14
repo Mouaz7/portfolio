@@ -115,8 +115,8 @@ export async function getSkillCategories(locale: Locale): Promise<SkillCategoryD
         );
         return {
           key: category.name,
-          title: String(translated.title ?? category.title ?? category.name).trim(),
-          blurb: String(translated.blurb ?? category.blurb ?? "").trim(),
+          title: (translated.title ?? category.title ?? category.name).trim(),
+          blurb: (translated.blurb ?? category.blurb ?? "").trim(),
         };
       });
 

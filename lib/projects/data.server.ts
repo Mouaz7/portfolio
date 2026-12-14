@@ -74,8 +74,8 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
       const translated = translatedFields(translations, "project", project.id);
       return {
         id: project.id,
-        title: String(translated.title ?? project.title),
-        description: String(translated.description ?? project.description ?? ""),
+        title: translated.title ?? project.title,
+        description: translated.description ?? project.description ?? "",
         // Untranslated text keeps its own language, so screen readers on
         // /sv and /ar read the English fallback with an English voice.
         ...(locale !== "en" && translated.title == null ? { title_lang: "en" as const } : {}),

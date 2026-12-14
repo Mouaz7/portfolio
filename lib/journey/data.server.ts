@@ -84,7 +84,7 @@ export async function getJourney(locale: Locale): Promise<JourneyItem[]> {
     const mapped = (data ?? []).map((row) => {
       const translated = translatedFields(translations, "journey_item", row.id);
       const path = row.icon_path ?? "";
-      const title = String(translated.title ?? row.title);
+      const title = translated.title ?? row.title;
       const { org } = parseOrg(title);
       let icon: string | undefined;
 
@@ -110,11 +110,11 @@ export async function getJourney(locale: Locale): Promise<JourneyItem[]> {
       return {
         id: row.id,
         title,
-        description: String(translated.details ?? row.details ?? ""),
+        description: translated.details ?? row.details ?? "",
         icon,
         from: row.start_date,
         to: row.end_date ?? null,
-        topic: String(translated.icon_alt ?? row.icon_alt ?? "") || null,
+        topic: (translated.icon_alt ?? row.icon_alt) || null,
         brand,
         mono,
       };

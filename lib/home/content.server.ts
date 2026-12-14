@@ -46,7 +46,7 @@ async function loadHomeContent(locale: Locale): Promise<HomeContent> {
         // An untranslated role keeps its English label. Pairing it with the
         // static fallback list by position showed an unrelated word as soon
         // as a role was added or reordered.
-        return String(translated.label ?? role.label ?? "").trim();
+        return (translated.label ?? role.label ?? "").trim();
       })
       .filter(Boolean);
     const capabilities = (capabilityResult.data ?? [])
@@ -58,8 +58,8 @@ async function loadHomeContent(locale: Locale): Promise<HomeContent> {
         const localizedFallback = fallback.capabilities.find((item) => item.id === capability.id);
         return {
           id: String(capability.id),
-          title: String(translated.title ?? localizedFallback?.title ?? capability.title ?? "").trim(),
-          description: String(translated.description ?? localizedFallback?.description ?? capability.description ?? "").trim(),
+          title: (translated.title ?? localizedFallback?.title ?? capability.title ?? "").trim(),
+          description: (translated.description ?? localizedFallback?.description ?? capability.description ?? "").trim(),
           iconKey,
         };
       })
@@ -69,6 +69,8 @@ async function loadHomeContent(locale: Locale): Promise<HomeContent> {
 
     const translatedProfile = translatedFields(translations, "site_profile", profile?.id);
     const roleWords = withMasterProgrammeRole(locale, roles.length > 0 ? roles : fallback.roleWords);
+    // sv and ar store an empty role_prefix on purpose. A blank translation
+    // reads as missing, and those locales fall back to an empty prefix too.
     const configuredRolePrefix = String(
       translatedProfile.role_prefix
       ?? (locale === "en" ? profile?.role_prefix : fallback.rolePrefix)

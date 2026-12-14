@@ -3,8 +3,16 @@ import "server-only";
 import { supabase } from "@/lib/backend/supabaseClient";
 import type { Locale } from "./config";
 
-type TranslationFields = Record<string, unknown>;
-type ContentTranslationMap = Map<string, TranslationFields>;
+type StoredTranslationFields = Readonly<Record<string, unknown>>;
+type ContentTranslationMap = Map<string, StoredTranslationFields>;
+
+/**
+ * The translated fields of one row that can be shown: non-blank strings
+ * only. An empty "" or whitespace translation, a number or an object reads as
+ * missing, so `translated.title ?? fallback` falls back to the source text
+ * instead of rendering a blank or "[object Object]".
+ */
+export type TranslatedFields = Readonly<Partial<Record<string, string>>>;
 
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205"]);
 
@@ -46,6 +54,11 @@ export function translatedFields(
   translations: ContentTranslationMap,
   entityType: string,
   entityId: unknown,
-): TranslationFields {
-  return translations.get(translationKey(entityType, String(entityId))) ?? {};
+): TranslatedFields {
+  const fields = translations.get(translationKey(entityType, String(entityId))) ?? {};
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].trim() !== "",
+    ),
+  );
 }
