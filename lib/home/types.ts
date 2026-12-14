@@ -80,7 +80,7 @@ const SV_HOME_CONTENT: HomeContent = {
     { id: "ai", title: "AI-integrationer", description: "LLM:er, automation och intelligenta arbetsflöden", iconKey: "ai" },
     { id: "secure-web", title: "Säker webb", description: "Autentisering, validering och tillförlitliga system", iconKey: "secure-web" },
     { id: "cloud-devops", title: "Moln och DevOps", description: "CI/CD, containrar och stabila driftsättningar", iconKey: "cloud-devops" },
-    { id: "quality", title: "Kvalitetsteknik", description: "Testning, observerbarhet och systemtillförlitlighet", iconKey: "quality" },
+    { id: "quality", title: "Kvalitetssäkring", description: "Testning, observerbarhet och systemtillförlitlighet", iconKey: "quality" },
   ],
 };
 

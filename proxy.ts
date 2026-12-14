@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   defaultLocale,
   isLocale,
-  localeCookie,
   localizedPath,
   stripLocaleFromPathname,
 } from "@/lib/i18n/config";
@@ -53,12 +52,6 @@ export function proxy(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = stripLocaleFromPathname(pathname);
     const redirect = NextResponse.redirect(redirectUrl, 308);
-    redirect.cookies.set(localeCookie, defaultLocale, {
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365,
-      secure: process.env.NODE_ENV === "production",
-    });
     redirect.headers.set("Content-Security-Policy", contentSecurityPolicy);
     return redirect;
   }
@@ -78,14 +71,6 @@ export function proxy(request: NextRequest) {
     )
     : NextResponse.next({ request: { headers: requestHeaders } });
 
-  if (pathLocale) {
-    response.cookies.set(localeCookie, locale, {
-      path: "/",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365,
-      secure: process.env.NODE_ENV === "production",
-    });
-  }
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   return response;
 }

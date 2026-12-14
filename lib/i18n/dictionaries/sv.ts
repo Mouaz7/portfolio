@@ -56,10 +56,10 @@ const sv: Dictionary = {
   privacy: {
     eyebrow: "Integritet / verifierade dataflöden",
     title: "Integritet",
-    reviewed: "Senast kontrollerad mot källkoden och driftsättningsunderlaget: 7 november 2026.",
+    reviewed: "Senast kontrollerad mot källkoden och driftsättningsunderlaget: 14 december 2026.",
     intro: "Den här informationen beskriver verifierade dataflöden. Den lovar inte raderingstider som det nuvarande systemet inte kan garantera.",
     preferencesTitle: "Inställningar och säkerhet",
-    preferencesBody: "Ditt temaval sparas i webbläsaren tills du rensar det. Språkcookien gäller i upp till ett år. En signerad och HTTP-only säkerhetscookie kan gälla i upp till 24 timmar efter att du använder kontaktformuläret.",
+    preferencesBody: "Ditt temaval sparas i webbläsaren tills du rensar det. Språket ingår i adressen, så ingen cookie sparar det. En signerad och HTTP-only säkerhetscookie kan gälla i upp till 24 timmar efter att du använder kontaktformuläret.",
     contactTitle: "Kontaktmeddelanden",
     contactBody: "När du skickar ett meddelande behandlar tjänsten ditt namn, din e-postadress och ditt meddelande. Säkerhetslagret skapar också hashade sessions- och nätverksidentifierare för att motverka missbruk.",
     contactValidity: "En förberedd kontaktförfrågan kan slutföras i 15 minuter. Detta är en giltighetstid, inte en raderingsfrist.",

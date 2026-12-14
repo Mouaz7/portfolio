@@ -44,7 +44,8 @@ describe("locale proxy", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-rewrite")).toBe("https://portfolio.test/");
-    expect(response.cookies.get("portfolio-locale")?.value).toBe("ar");
+    // The language lives in the URL only; no cookie is written.
+    expect(response.cookies.get("portfolio-locale")).toBeUndefined();
   });
 
   it.each([

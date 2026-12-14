@@ -5,7 +5,6 @@ import { TranslateRegularIcon as TranslateIcon } from "@/components/icons/phosph
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import {
-  localeCookie,
   localeDirection,
   localeNames,
   locales,
@@ -48,11 +47,11 @@ export default function LanguageSwitcher() {
     };
   }, [open]);
 
+  // The URL alone carries the language, so nothing is stored about the choice.
   const rememberLocale = (
     event: MouseEvent<HTMLAnchorElement>,
     nextLocale: Locale,
   ) => {
-    document.cookie = `${localeCookie}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
     // Refresh the query string at click time in case it changed while open.
     event.currentTarget.href = localizedPath(pathname, nextLocale) + window.location.search;
     setOpen(false);

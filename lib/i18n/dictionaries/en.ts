@@ -54,10 +54,10 @@ const en = {
   privacy: {
     eyebrow: "Privacy / verified data flows",
     title: "Privacy",
-    reviewed: "Last verified against this codebase and deployment evidence: 7 November 2026.",
+    reviewed: "Last verified against this codebase and deployment evidence: 14 December 2026.",
     intro: "This notice describes verified data flows. It does not promise deletion deadlines that the current system cannot enforce.",
     preferencesTitle: "Preferences and security",
-    preferencesBody: "Your theme choice stays in browser storage until you clear it. The language cookie lasts for up to one year. A signed, HTTP-only security cookie can last for up to 24 hours after you use a protected contact form.",
+    preferencesBody: "Your theme choice stays in browser storage until you clear it. The language is part of the address, so no cookie stores it. A signed, HTTP-only security cookie can last for up to 24 hours after you use a protected contact form.",
     contactTitle: "Contact messages",
     contactBody: "When you send a message, the service processes your name, email address and message. The security layer also derives hashed session and network identifiers for abuse prevention.",
     contactValidity: "A prepared submission can be completed for 15 minutes. This is a validity window, not a deletion deadline.",

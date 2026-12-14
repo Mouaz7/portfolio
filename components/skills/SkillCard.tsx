@@ -100,24 +100,18 @@ const LOCALIZED_SKILL_LABELS: Partial<Record<string, Record<string, string>>> = 
   },
 };
 
-const ARABIC_CATEGORY_COPY: Record<string, { repo: string; title?: string; blurb?: string }> = {
-  frontend: { repo: "الواجهات" },
-  mobile: { repo: "الجوال" },
-  backend: { repo: "الخلفية" },
-  storage: {
-    repo: "التخزين",
-    title: "واجهات البرمجة والتخزين",
-    blurb: "واجهات برمجة وقواعد بيانات وطبقات بيانات موثوقة.",
-  },
-  devops: {
-    repo: "العمليات",
-    title: "السحابة والعمليات",
-    blurb: "حاويات ومسارات تكامل ونشر موثوقة على السحابة.",
-  },
-  webdata: { repo: "الويب" },
-  ides: { repo: "التصميم" },
-  workflow: { repo: "العمل" },
-  ai: { repo: "الذكاء" },
+// Arabic repository names in the card header, like "Mouaz7 / المسيرة" on the
+// journey page. Titles and blurbs come from the database translations.
+const ARABIC_CATEGORY_REPO: Record<string, string> = {
+  frontend: "الواجهات",
+  mobile: "الجوال",
+  backend: "الخلفية",
+  storage: "التخزين",
+  devops: "العمليات",
+  webdata: "الويب",
+  ides: "التصميم",
+  workflow: "العمل",
+  ai: "الذكاء",
 };
 
 // Source logos have different intrinsic whitespace and silhouettes.
@@ -246,9 +240,9 @@ export const SkillCard = memo(function SkillCard({
   }, []);
   const copy = dictionary.skills;
   const isArabic = locale === "ar";
-  const arabicCategory = isArabic ? ARABIC_CATEGORY_COPY[categoryKey] : undefined;
-  const displayTitle = arabicCategory?.title ?? title;
-  const displayBlurb = arabicCategory?.blurb ?? blurb;
+  const arabicRepo = isArabic ? ARABIC_CATEGORY_REPO[categoryKey] : undefined;
+  const displayTitle = title;
+  const displayBlurb = blurb;
   // Determine grid layout based on item count
   const itemCount = items.length;
   let cols = itemCount > 0 && itemCount < 3 ? itemCount : 3;
@@ -303,7 +297,7 @@ export const SkillCard = memo(function SkillCard({
           <GithubLogo aria-hidden size={largeContent ? 18 : 16} />
           <span>Mouaz7</span>
           <span className={styles.slash}>/</span>
-          <strong>{arabicCategory?.repo ?? categoryKey}</strong>
+          <strong>{arabicRepo ?? categoryKey}</strong>
           <span className={styles.visibility}>{copy.public}</span>
         </div>
         <div className={styles.repoActions} aria-hidden="true">
