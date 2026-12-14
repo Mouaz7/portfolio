@@ -2,6 +2,9 @@ import type { Dictionary } from "../types";
 
 const sv: Dictionary = {
   common: {
+    errorId: "Fel-id",
+    copyErrorId: "Kopiera fel-id",
+    errorIdCopied: "Fel-id kopierat",
     receiving: "Tar emot {name}…",
     retry: "Försök igen",
     somethingWentWrong: "Något gick fel",
@@ -70,6 +73,8 @@ const sv: Dictionary = {
     title: "Sidan hittades inte",
     body: "Sidan du letar efter finns inte eller har flyttats.",
     home: "Tillbaka till startsidan",
+    didYouMean: "Menade du {page}?",
+    pages: "Sidor på webbplatsen",
   },
   home: {
     hello: "Hej!",

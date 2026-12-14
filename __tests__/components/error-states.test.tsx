@@ -100,6 +100,27 @@ describe("footer source link", () => {
   });
 });
 
+describe("route error boundary error id", () => {
+  beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => undefined));
+  afterEach(() => jest.restoreAllMocks());
+
+  it("shows the server digest with a copy button", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    const error = Object.assign(new Error("boom"), { digest: "1234567890" });
+    renderEn(<ErrorPage error={error} reset={() => undefined} />);
+    expect(screen.getByText("1234567890")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: en.common.copyErrorId }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("1234567890"));
+    expect(await screen.findByRole("button", { name: en.common.errorIdCopied })).toBeInTheDocument();
+  });
+
+  it("hides the id when there is no digest", () => {
+    renderEn(<ErrorPage error={new Error("boom")} reset={() => undefined} />);
+    expect(screen.queryByText(`${en.common.errorId}:`)).toBeNull();
+  });
+});
+
 describe("route error boundary", () => {
   let consoleError: jest.SpyInstance;
   beforeEach(() => {

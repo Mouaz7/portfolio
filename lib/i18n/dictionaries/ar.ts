@@ -2,6 +2,9 @@ import type { Dictionary } from "../types";
 
 const ar: Dictionary = {
   common: {
+    errorId: "معرّف الخطأ",
+    copyErrorId: "نسخ معرّف الخطأ",
+    errorIdCopied: "تم نسخ معرّف الخطأ",
     receiving: "جارٍ استلام {name}…",
     retry: "حاول مرة أخرى",
     somethingWentWrong: "حدث خطأ ما",
@@ -70,6 +73,8 @@ const ar: Dictionary = {
     title: "الصفحة غير موجودة",
     body: "الصفحة التي تبحث عنها غير موجودة أو نُقلت إلى عنوان آخر.",
     home: "العودة إلى الصفحة الرئيسية",
+    didYouMean: "هل تقصد {page}؟",
+    pages: "صفحات الموقع",
   },
   home: {
     hello: "مرحبًا!",

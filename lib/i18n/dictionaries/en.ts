@@ -1,5 +1,8 @@
 const en = {
   common: {
+    errorId: "Error ID",
+    copyErrorId: "Copy error ID",
+    errorIdCopied: "Error ID copied",
     receiving: "Receiving {name}…",
     retry: "Retry",
     somethingWentWrong: "Something went wrong",
@@ -68,6 +71,8 @@ const en = {
     title: "Page not found",
     body: "The page you are looking for does not exist or has been moved.",
     home: "Back to the home page",
+    didYouMean: "Did you mean {page}?",
+    pages: "Pages on this site",
   },
   home: {
     hello: "Hello!",
