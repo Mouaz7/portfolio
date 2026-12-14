@@ -29,15 +29,6 @@ const PRIVACY_LINK_CLASS = [
   "min-[676px]:relative min-[676px]:bottom-auto min-[676px]:start-auto min-[676px]:ms-2",
 ].join(" ");
 
-const SOURCE_URL = "https://github.com/Mouaz7/portfolio";
-
-const SOURCE_LINK_CLASS = [
-  "site-footer-source relative hidden min-[676px]:inline ms-2 whitespace-nowrap rounded-sm",
-  "text-inherit underline-offset-2 hover:underline focus-visible:underline",
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navigation-accent)]",
-  "after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-['']",
-].join(" ");
-
 type Props = {
   className?: string;
 };
@@ -73,16 +64,6 @@ export default function Footer({ className = "" }: Props) {
         >
           {dictionary.footer.privacy}
         </Link>
-        {/* Phones keep the row to the copyright and privacy link. */}
-        <span aria-hidden="true" className="hidden min-[676px]:inline ms-2">·</span>
-        <a
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={SOURCE_LINK_CLASS}
-        >
-          {dictionary.footer.source}
-        </a>
       </div>
 
       <MouazPremiumLogo size="sm" />

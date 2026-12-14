@@ -33,7 +33,7 @@ const en = {
     chooseLanguage: "Choose language",
   },
   theme: { dark: "Switch to dark mode", light: "Switch to light mode" },
-  footer: { rights: "All rights reserved.", privacy: "Privacy", source: "Source code" },
+  footer: { rights: "All rights reserved.", privacy: "Privacy" },
   metadata: {
     jobTitle: "Software Developer",
     siteTitle: "Mouaz Naji - Portfolio",

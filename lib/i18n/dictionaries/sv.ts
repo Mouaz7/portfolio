@@ -35,7 +35,7 @@ const sv: Dictionary = {
     chooseLanguage: "Välj språk",
   },
   theme: { dark: "Byt till mörkt läge", light: "Byt till ljust läge" },
-  footer: { rights: "Alla rättigheter förbehållna.", privacy: "Integritet", source: "Källkod" },
+  footer: { rights: "Alla rättigheter förbehållna.", privacy: "Integritet" },
   metadata: {
     jobTitle: "Mjukvaruutvecklare",
     siteTitle: "Mouaz Naji - Portfolio",

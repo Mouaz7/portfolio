@@ -90,13 +90,10 @@ describe("footer privacy link", () => {
   });
 });
 
-describe("footer source link", () => {
-  it.each(["en", "sv", "ar"] as const)("opens the repository in a new tab (%s)", (locale) => {
+describe("footer", () => {
+  it.each(["en", "sv", "ar"] as const)("has no source code link (%s)", (locale) => {
     renderIn(locale, <Footer />);
-    const link = screen.getByRole("link", { name: dictionaries[locale].footer.source });
-    expect(link).toHaveAttribute("href", "https://github.com/Mouaz7/portfolio");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.queryByRole("link", { name: /source|källkod|الشيفرة/i })).toBeNull();
   });
 });
 
