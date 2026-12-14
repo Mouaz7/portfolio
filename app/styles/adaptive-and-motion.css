@@ -1453,3 +1453,14 @@ html[data-performance-tier="low"] .animate-card {
   padding-left: max(12px, env(safe-area-inset-left));
   padding-right: max(12px, env(safe-area-inset-right));
 }
+
+/* Journey: a request that does not look like a phone gets the desktop stage
+   in its server HTML. In a narrow window that stage would be drawn and then
+   replaced by the phone stage after hydration (a large layout shift), so it
+   stays invisible there until the client switches. Phones get the phone
+   stage from the server and never match this rule. */
+@media (max-width: 675px) {
+  [data-journey-fit="desktop"] {
+    visibility: hidden;
+  }
+}

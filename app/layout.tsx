@@ -103,8 +103,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             // The layered copy beats Tailwind's layered [hidden] rule; the plain
             // one covers browsers without cascade layers.
             // The typed hero text and the Hello badge are shown in full, and the
-            // contact page explains that its form needs JavaScript.
-            __html: '<style>.page-loading-stage{display:none!important}div[hidden][id^="S:"]{display:contents!important}@layer base{div[hidden][id^="S:"]{display:contents!important}}[data-full-text]:empty::after{content:attr(data-full-text)}.home-hello-badge{opacity:1!important;transform:none!important}.contact-js-notice{display:block!important}</style>',
+            // contact page explains that its form needs JavaScript. The
+            // journey stage that waits for hydration in narrow windows shows.
+            __html: '<style>.page-loading-stage{display:none!important}div[hidden][id^="S:"]{display:contents!important}@layer base{div[hidden][id^="S:"]{display:contents!important}}[data-full-text]:empty::after{content:attr(data-full-text)}.home-hello-badge{opacity:1!important;transform:none!important}.contact-js-notice{display:block!important}[data-journey-fit]{visibility:visible!important}</style>',
           }}
         />
         {/* Same list and order as the CSP hashes in next.config.js. */}
