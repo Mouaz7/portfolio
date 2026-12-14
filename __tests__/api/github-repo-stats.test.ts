@@ -3,6 +3,7 @@
  */
 
 import { POST } from "@/app/api/github/repo-stats/route";
+import { resetRepositoryStatsState } from "@/lib/projects/repository-stats.server";
 
 describe("/api/github/repo-stats", () => {
   const originalGitHubToken = process.env.GITHUB_TOKEN;
@@ -10,6 +11,8 @@ describe("/api/github/repo-stats", () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     delete process.env.GITHUB_TOKEN;
+    resetRepositoryStatsState();
+    jest.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
   afterAll(() => {
@@ -204,5 +207,72 @@ describe("/api/github/repo-stats", () => {
         headers: expect.objectContaining({ Authorization: "Bearer server-token" }),
       }),
     );
+  });
+  describe("origin check", () => {
+    function statsRequest(headers: Record<string, string>) {
+      return new Request("https://mouazdev.vercel.app/api/github/repo-stats", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify({ repositories: ["Mouaz7/portfolio"] }),
+      });
+    }
+
+    it.each([
+      ["another site", "https://evil.example"],
+      ["a look-alike subdomain", "https://mouazdev.vercel.app.evil.example"],
+      ["another port", "https://mouazdev.vercel.app:8443"],
+      ["a sandboxed frame", "null"],
+      ["a malformed origin", "not an origin"],
+    ])("rejects a request from %s with 403 before calling GitHub", async (_label, origin) => {
+      const githubFetch = jest.spyOn(global, "fetch");
+
+      const response = await POST(statsRequest({ Origin: origin }));
+
+      expect(response.status).toBe(403);
+      await expect(response.json()).resolves.toEqual({ error: "forbidden" });
+      expect(githubFetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["the same origin", { Origin: "https://mouazdev.vercel.app" }],
+      ["the same host behind an http proxy", { Origin: "http://MOUAZDEV.vercel.app" }],
+      ["no Origin header (server tools)", {}],
+    ])("accepts a request from %s", async (_label, headers) => {
+      jest.spyOn(global, "fetch").mockResolvedValue(new Response("[]", { status: 200 }));
+
+      const response = await POST(statsRequest(headers));
+
+      expect(response.status).toBe(200);
+    });
+  });
+
+  it("serves the last successful stats when GitHub fails afterwards", async () => {
+    const githubFetch = jest.spyOn(global, "fetch").mockImplementation(async (input) => (
+      String(input).includes("/users/")
+        ? new Response(JSON.stringify([{
+          full_name: "Mouaz7/portfolio",
+          private: false,
+          stargazers_count: 3,
+          forks_count: 1,
+          language: "TypeScript",
+          fork: false,
+          archived: false,
+          updated_at: "2026-12-01T00:00:00Z",
+        }]), { status: 200 })
+        : new Response(JSON.stringify({ subscribers_count: 2 }), { status: 200 })
+    ));
+    const request = () => new Request("http://localhost/api/github/repo-stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repositories: ["Mouaz7/portfolio"] }),
+    });
+
+    const fresh = await (await POST(request())).json();
+    githubFetch.mockReset();
+    githubFetch.mockRejectedValue(new Error("network down"));
+    const fallback = await (await POST(request())).json();
+
+    expect(fallback).toEqual(fresh);
+    expect(fallback.stats["Mouaz7/portfolio"]).toMatchObject({ stars: 3, watchers: 2 });
   });
 });

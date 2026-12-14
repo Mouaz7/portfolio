@@ -188,7 +188,7 @@ In production, static assets under `brand`, `contact`, `home`, `journey`, `proje
 | `/api/skill-categories` | GET | Cached localized active categories. |
 | `/api/journey` | GET | Cached localized Journey loader. |
 | `/api/project` | GET | Cached localized public projects. |
-| `/api/github/repo-stats` | POST | Validated live statistics for allowlisted GitHub repositories. |
+| `/api/github/repo-stats` | POST | Validated live statistics for allowlisted GitHub repositories. Rejects a browser request from another origin with `403`. When GitHub fails, serves the last successful result and waits 60 seconds (or until the reported rate-limit reset) before asking GitHub again; a low `x-ratelimit-remaining` is logged once per window. |
 | `/api/contact` | GET | Cached public contact/social links. |
 | `/api/contact/prepare` | POST | Validate contact data/metadata, create pending rows, and issue signed upload targets. |
 | `/api/contact/send` | POST | Verify, claim, download, send, update status, and clean uploaded objects. |

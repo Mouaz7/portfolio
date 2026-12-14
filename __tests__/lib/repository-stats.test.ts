@@ -8,6 +8,7 @@ import {
   getPublicRepositories,
   githubApiOrigin,
   repositoryStatsFor,
+  resetRepositoryStatsState,
 } from "@/lib/projects/repository-stats.server";
 
 const LIST_URL_PREFIX = "https://api.github.com/users/Mouaz7/repos?";
@@ -28,10 +29,10 @@ function listEntry(fullName: string, overrides: Record<string, unknown> = {}) {
   };
 }
 
-function jsonResponse(body: unknown, status = 200) {
+function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...headers },
   });
 }
 
@@ -44,6 +45,8 @@ describe("repository stats", () => {
     fetchMock = jest.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
     delete process.env.GITHUB_TOKEN;
+    resetRepositoryStatsState();
+    jest.spyOn(console, "warn").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
@@ -51,6 +54,7 @@ describe("repository stats", () => {
     if (originalToken === undefined) delete process.env.GITHUB_TOKEN;
     else process.env.GITHUB_TOKEN = originalToken;
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   it("reads the real watcher count from each public repository", async () => {
@@ -159,6 +163,138 @@ describe("repository stats", () => {
 
     expect(repositoryStatsFor(["Mouaz7/alpha"], repositories)["Mouaz7/alpha"])
       .toMatchObject({ stars: 7, watchers: undefined });
+  });
+});
+
+describe("repository stats when GitHub fails", () => {
+  const originalFetch = global.fetch;
+  let fetchMock: jest.Mock;
+  let warn: jest.SpyInstance;
+  let now: number;
+
+  function succeed(subscribers = 5) {
+    fetchMock.mockImplementation(async (input: string) => (
+      input.startsWith(LIST_URL_PREFIX)
+        ? jsonResponse([listEntry("Mouaz7/alpha")])
+        : jsonResponse({ subscribers_count: subscribers })
+    ));
+  }
+
+  beforeEach(() => {
+    fetchMock = jest.fn();
+    global.fetch = fetchMock as unknown as typeof fetch;
+    resetRepositoryStatsState();
+    now = Date.parse("2026-12-14T12:00:00Z");
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it("serves the last successful result, watcher counts included", async () => {
+    succeed(5);
+    await getPublicRepositories(["Mouaz7/alpha"]);
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(new Error("network down"));
+
+    const repositories = await getPublicRepositories(["Mouaz7/alpha"]);
+
+    expect(repositoryStatsFor(["Mouaz7/alpha"], repositories)["Mouaz7/alpha"])
+      .toMatchObject({ stars: 7, watchers: 5 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(warn.mock.calls.at(-1)![0])).toMatchObject({
+      event: "github.repository_stats_unavailable",
+      kind: "last_successful",
+    });
+  });
+
+  it("does not call GitHub again until the failure cooldown has passed", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: "server error" }, 502));
+
+    await expect(getPublicRepositories(["Mouaz7/alpha"])).resolves.toEqual([]);
+    await expect(getPublicRepositories(["Mouaz7/alpha"])).resolves.toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    now += 60_000;
+    succeed();
+    const repositories = await getPublicRepositories(["Mouaz7/alpha"]);
+    expect(repositories).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("waits for the rate-limit reset GitHub reports", async () => {
+    const reset = Math.floor(now / 1000) + 600;
+    fetchMock.mockResolvedValue(jsonResponse({ message: "rate limited" }, 403, {
+      "x-ratelimit-remaining": "0",
+      "x-ratelimit-reset": String(reset),
+    }));
+
+    await getPublicRepositories();
+    now += 120_000;
+    await getPublicRepositories();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    now = reset * 1000;
+    succeed();
+    await getPublicRepositories();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one request between concurrent callers", async () => {
+    succeed();
+
+    const [first, second] = await Promise.all([
+      getPublicRepositories(["Mouaz7/alpha"]),
+      getPublicRepositories(["mouaz7/ALPHA"]),
+    ]);
+
+    expect(first).toEqual(second);
+    // One list request and one watcher lookup, not two of each.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the last known watcher count when only that lookup fails", async () => {
+    succeed(9);
+    await getPublicRepositories(["Mouaz7/alpha"]);
+    fetchMock.mockImplementation(async (input: string) => (
+      input.startsWith(LIST_URL_PREFIX)
+        ? jsonResponse([listEntry("Mouaz7/alpha", { stargazers_count: 8 })])
+        : jsonResponse({ message: "rate limited" }, 403)
+    ));
+
+    const repositories = await getPublicRepositories(["Mouaz7/alpha"]);
+
+    expect(repositoryStatsFor(["Mouaz7/alpha"], repositories)["Mouaz7/alpha"])
+      .toMatchObject({ stars: 8, watchers: 9 });
+  });
+
+  it("logs a low rate limit once per reset window", async () => {
+    const lowLimit = {
+      "x-ratelimit-remaining": "3",
+      "x-ratelimit-reset": "1765713600",
+    };
+    fetchMock.mockImplementation(async () => jsonResponse([], 200, lowLimit));
+
+    // The second response repeats the same window, as a cached response would.
+    await getPublicRepositories();
+    await getPublicRepositories();
+
+    const rateLimitLogs = warn.mock.calls
+      .map(([line]) => JSON.parse(line))
+      .filter((entry) => entry.event === "github.rate_limit_low");
+    expect(rateLimitLogs).toEqual([
+      expect.objectContaining({ code: "rate_limit_low", count: 3, provider: "github" }),
+    ]);
+
+    fetchMock.mockImplementation(async () => jsonResponse([], 200, {
+      "x-ratelimit-remaining": "4000",
+      "x-ratelimit-reset": "1765717200",
+    }));
+    await getPublicRepositories();
+    expect(warn.mock.calls.filter(([line]) => line.includes("rate_limit_low"))).toHaveLength(1);
   });
 });
 
