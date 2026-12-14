@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
+import type { Database } from "../lib/backend/database.types.ts";
+
 // The explicit .mts extension lets Node run this standalone ESM sync script cleanly.
 import {
   buildSyncPayload,
@@ -28,7 +30,7 @@ if (!/^https:\/\//i.test(canonicalSiteUrl)) {
 }
 const canonicalSiteOrigin = new URL(canonicalSiteUrl).origin;
 
-const supabase = createClient(supabaseUrl, supabaseKey, {
+const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
@@ -120,13 +122,6 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-type StoredProjectTechnologyRow = {
-  id: string;
-  github_full_name: string | null;
-  languages: string[] | null;
-  source_kind: "github" | "manual" | null;
-};
-
 async function refreshAuditedTechnologiesOnly() {
   const { data, error } = await supabase
     .from("project")
@@ -136,7 +131,7 @@ async function refreshAuditedTechnologiesOnly() {
     .eq("sync_enabled", true);
   if (error) throw error;
 
-  const rows = (data ?? []) as StoredProjectTechnologyRow[];
+  const rows = data ?? [];
   await mapWithConcurrency(rows, 5, async (row) => {
     const languages = row.source_kind === "manual"
       ? [...MANUAL_PORTFOLIO_TECHNOLOGIES]

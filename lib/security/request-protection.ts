@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
+import type { Json } from "@/lib/backend/database.types";
 import { clientAddress, clientNetwork } from "@/lib/security/client-address.server";
 import { securitySecret } from "@/lib/security/production-config";
 import { logServerError } from "@/lib/security/safe-logger.server";
@@ -47,10 +48,29 @@ type ProtectionResult =
   | { ok: false; response: NextResponse };
 
 type BudgetResult = {
-  allowed?: boolean;
-  lease_id?: string;
-  reason?: "captcha_required" | "rate_limited" | "busy";
+  allowed: boolean;
+  leaseId: string | null;
+  reason: "captcha_required" | "rate_limited" | "busy";
 };
+
+function isBudgetReason(value: unknown): value is BudgetResult["reason"] {
+  return value === "captcha_required" || value === "rate_limited" || value === "busy";
+}
+
+/**
+ * Reads the jsonb answer of acquire_request_budget. Anything unexpected is a
+ * refusal (rate_limited), so a changed database answer can never open the
+ * limiter.
+ */
+function parseBudget(data: Json | null): BudgetResult {
+  const value = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  const allowed = value.allowed === true;
+  return {
+    allowed,
+    leaseId: allowed && typeof value.lease_id === "string" ? value.lease_id : null,
+    reason: isBudgetReason(value.reason) ? value.reason : "rate_limited",
+  };
+}
 
 const SECURITY_STORE_TIMEOUT_MS = 5_000;
 const SECURITY_RELEASE_TIMEOUT_MS = 3_000;
@@ -222,7 +242,7 @@ export async function protectApiRequest(
     return { ok: false, response: securityError(400, "captcha_invalid", identity.sessionCookie) };
   }
 
-  let budgetResponse: Awaited<ReturnType<typeof supabaseAdmin.rpc>>;
+  let budgetResponse;
   try {
     budgetResponse = await withSecurityStoreTimeout(supabaseAdmin.rpc("acquire_request_budget", {
       p_action: policy.action,
@@ -252,7 +272,7 @@ export async function protectApiRequest(
     return { ok: false, response: securityError(503, "security_unavailable", identity.sessionCookie) };
   }
 
-  const budget = (data ?? {}) as BudgetResult;
+  const budget = parseBudget(data);
   if (!budget.allowed) {
     if (budget.reason === "captcha_required") {
       // A partially configured challenge must never send the browser into a
@@ -274,7 +294,7 @@ export async function protectApiRequest(
     context: {
       deadline: identity.deadline,
       ipHash: identity.ipHash,
-      leaseId: budget.lease_id ?? null,
+      leaseId: budget.leaseId,
       remoteIp: identity.remoteIp,
       sessionHash: identity.sessionHash,
       sessionCookie: identity.sessionCookie,

@@ -134,6 +134,22 @@ describe("API request protection", () => {
     expect(rpcMock).toHaveBeenLastCalledWith("release_request_lease", { p_lease_id: result.context.leaseId });
   });
 
+  it.each([
+    [null],
+    [[{ allowed: true }]],
+    ["allowed"],
+    [{ allowed: "true", lease_id: "11111111-1111-1111-1111-111111111111" }],
+    [{ allowed: false, reason: "unexpected" }],
+  ])("refuses an unexpected limiter answer %j", async (data) => {
+    rpcMock.mockResolvedValue({ data, error: null });
+    const result = await protectApiRequest(new Request("https://example.test"), policy);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.response.status).toBe(429);
+      await expect(result.response.json()).resolves.toMatchObject({ code: "rate_limited" });
+    }
+  });
+
   it("fails closed when the limiter database is unavailable", async () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
     rpcMock.mockResolvedValue({ data: null, error: { message: "offline" } });

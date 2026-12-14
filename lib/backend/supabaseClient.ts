@@ -1,6 +1,7 @@
 // lib/backend/supabaseClient.ts
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/backend/database.types";
 
 // Public reads must never hang a render or route: a stalled Supabase request
 // fails after 5 s so callers fall back instead of waiting indefinitely.
@@ -10,9 +11,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 // stalled read could take about 27 s.)
 const READ_TIMEOUT_MS = 5000;
 
-let client: SupabaseClient | undefined;
+type ReadClient = SupabaseClient<Database>;
 
-function readClient(): SupabaseClient {
+let client: ReadClient | undefined;
+
+function readClient(): ReadClient {
   if (client) return client;
 
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,7 +35,7 @@ function readClient(): SupabaseClient {
     );
   }
 
-  client = createClient(url, key, {
+  client = createClient<Database>(url, key, {
     auth: { persistSession: false },
     db: { timeout: READ_TIMEOUT_MS },
   });
@@ -45,7 +48,7 @@ function readClient(): SupabaseClient {
  * (for example `supabase.from(...)` in a loader), so its fallback content is
  * served instead of the whole module graph failing to load.
  */
-export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+export const supabase: ReadClient = new Proxy({} as ReadClient, {
   get(_target, property) {
     const instance = readClient();
     const value: unknown = Reflect.get(instance, property, instance);

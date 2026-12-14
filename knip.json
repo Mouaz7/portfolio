@@ -14,5 +14,8 @@
     "lib/**/*.{ts,tsx}!",
     "scripts/**/*.{ts,mts,mjs,cjs}"
   ],
-  "jest": false
+  "jest": false,
+  "ignore": [
+    "lib/backend/database.types.ts"
+  ]
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/backend/database.types";
 
 const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secretKey = process.env.SUPABASE_SECRET_KEY
@@ -13,6 +14,6 @@ if (!secretKey) {
   throw new Error("Missing SUPABASE_SECRET_KEY for an administrative operation.");
 }
 
-export const supabaseAdmin = createClient(url, secretKey, {
+export const supabaseAdmin = createClient<Database>(url, secretKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });

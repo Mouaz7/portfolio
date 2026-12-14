@@ -1,6 +1,7 @@
 import "server-only";
 
 import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
+import type { Tables } from "@/lib/backend/database.types";
 import {
   CONTACT_MAX_FILES,
   CONTACT_MAX_TOTAL_BYTES,
@@ -14,22 +15,17 @@ export const CONTACT_SUBMISSION_TABLE = "contact_submission";
 export const CONTACT_UPLOAD_TABLE = "contact_upload";
 export const CONTACT_UPLOADS_BUCKET = "contact-uploads";
 
-export type Submission = {
-  email: string;
-  id: string;
-  message: string;
-  name: string;
-};
+type Submission = Pick<
+  Tables<"contact_submission">,
+  "email" | "id" | "message" | "name"
+>;
 
-type UploadRow = {
-  declared_mime: string;
-  declared_size: number;
-  id: string;
-  object_path: string;
-  original_name: string;
-};
+type UploadRow = Pick<
+  Tables<"contact_upload">,
+  "declared_mime" | "declared_size" | "id" | "object_path" | "original_name"
+>;
 
-export type StorageObject = {
+type StorageObject = {
   metadata?: { size?: number } | null;
   name: string;
 };
@@ -98,11 +94,10 @@ export async function pendingSubmission(
     .gt("expires_at", new Date().toISOString())
     .maybeSingle();
   if (error) throw error;
-  const submission = data as Submission | null;
-  if (!submission) {
+  if (!data) {
     throw new ContactSubmissionError(404, "Submission not found.", "submission_not_found");
   }
-  return submission;
+  return data;
 }
 
 export async function submissionUploads(submissionId: string): Promise<UploadRow[]> {
@@ -111,7 +106,7 @@ export async function submissionUploads(submissionId: string): Promise<UploadRow
     .select("id,object_path,original_name,declared_mime,declared_size")
     .eq("submission_id", submissionId);
   if (error) throw error;
-  return (data ?? []) as UploadRow[];
+  return data ?? [];
 }
 
 export async function recordScanStatus(

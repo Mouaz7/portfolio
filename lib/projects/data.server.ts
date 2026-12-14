@@ -92,7 +92,7 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
             project.github_full_name
               ? `https://github.com/${project.github_full_name}`
               : project.github_url ?? "",
-            (project.languages as string[]) ?? [],
+            project.languages ?? [],
           ),
         cover_image_url: project.cover_image_href
           ? canonicalProjectIconHref(project.cover_image_href)

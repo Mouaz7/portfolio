@@ -34,8 +34,10 @@ export async function getContentTranslations(
 
   return new Map(
     (data ?? []).map((row) => [
-      translationKey(String(row.entity_type), String(row.entity_id)),
-      (row.fields && typeof row.fields === "object" ? row.fields : {}) as TranslationFields,
+      translationKey(row.entity_type, row.entity_id),
+      row.fields && typeof row.fields === "object" && !Array.isArray(row.fields)
+        ? row.fields
+        : {},
     ]),
   );
 }

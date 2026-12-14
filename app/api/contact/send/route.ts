@@ -17,8 +17,6 @@ import {
   recordScanStatus,
   submissionUploads,
   validateStorageManifest,
-  type StorageObject,
-  type Submission,
 } from "@/lib/contact/submissions.server";
 import {
   acquireConcurrency,
@@ -76,7 +74,7 @@ export async function POST(req: Request) {
     validateStorageManifest(
       submissionId,
       uploads,
-      (objectData ?? []) as StorageObject[],
+      objectData ?? [],
     );
 
     const { data: claimData, error: claimError } = await supabaseAdmin.rpc(
@@ -87,9 +85,7 @@ export async function POST(req: Request) {
       },
     );
     if (claimError) throw claimError;
-    const submission = Array.isArray(claimData)
-      ? claimData[0] as Submission | undefined
-      : undefined;
+    const submission = claimData?.[0];
     if (!submission) {
       throw new ContactSubmissionError(404, "Submission not found.");
     }
