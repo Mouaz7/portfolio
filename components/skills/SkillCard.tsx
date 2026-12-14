@@ -424,7 +424,7 @@ export const SkillCard = memo(function SkillCard({
                 <div
                   className={`skills-card-label ${styles.skillLabel} mt-0.5 font-semibold text-center truncate ${
                     largeContent
-                      ? "h-[18px] text-[14px] leading-[18px]"
+                      ? "h-[19px] text-[15px] leading-[19px]"
                       : "h-[16px] text-[12px] leading-[16px]"
                   }`}
                 >
