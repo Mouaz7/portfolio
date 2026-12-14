@@ -65,7 +65,9 @@ function detectErrorLocale(): Locale {
 /** Same rule as themeInitScript in lib/security/inline-scripts.cjs. */
 function detectErrorTheme(): Theme {
   try {
-    return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
     return 'light';
   }
