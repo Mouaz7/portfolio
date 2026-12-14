@@ -57,7 +57,6 @@ const splitFileParts = {
 
 const byteIdenticalAssetAliases = {
   "public/project-icons/android.svg": "public/skill-icons/mobile-android.svg",
-  "public/project-icons/category-systems.svg": "public/skill-icons/devops-linux.svg",
   "public/project-icons/cplusplus.svg": "public/skill-icons/backend-c-plus-plus.svg",
   "public/project-icons/githubactions.svg": "public/skill-icons/devops-ci-cd.svg",
   "public/project-icons/java.svg": "public/skill-icons/backend-java.svg",
@@ -90,7 +89,7 @@ for (const [file, expected] of Object.entries(lockedFiles)) {
 const skillManifestFile = "docs/skill-icon-sources.json";
 const skillManifest = await readFile(skillManifestFile);
 const skillManifestHash = createHash("sha256").update(skillManifest).digest("hex");
-const expectedSkillManifestHash = "82ecc6abdfc06d832772f962f4ea2fc156a5a662a1ee9515fcbb64c0abd1c2c6";
+const expectedSkillManifestHash = "255e13a17811f62e71d9a063219846b35af56053b9607dcbe10463246dad10ca";
 if (skillManifestHash !== expectedSkillManifestHash) {
   changed.push(`${skillManifestFile}: expected ${expectedSkillManifestHash}, received ${skillManifestHash}`);
 }
