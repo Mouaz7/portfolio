@@ -19,18 +19,24 @@ describe("locale proxy", () => {
     expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
   });
 
-  it("ignores an x-locale header sent by the client", () => {
-    const request = new NextRequest("https://portfolio.test/", {
-      headers: {
-        cookie: "portfolio-locale=sv",
-        "x-locale": "ar",
-      },
-    });
+  it("keeps the language from the first pass when a rewrite runs the proxy again", () => {
+    // /ar/journey is rewritten to /journey with x-locale=ar, and the proxy
+    // then runs on /journey. Dropping the header there rendered every Swedish
+    // and Arabic page in English.
+    const first = proxy(new NextRequest("https://portfolio.test/ar/journey"));
+    expect(first.headers.get("x-middleware-request-x-locale")).toBe("ar");
 
-    const response = proxy(request);
+    const second = proxy(new NextRequest("https://portfolio.test/journey", {
+      headers: { "x-locale": "ar" },
+    }));
+    expect(second.headers.get("x-middleware-request-x-locale")).toBe("ar");
+  });
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get("location")).toBeNull();
+  it("falls back to English for an x-locale value that is not a locale", () => {
+    const response = proxy(new NextRequest("https://portfolio.test/", {
+      headers: { "x-locale": "xx" },
+    }));
+
     expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
   });
 
