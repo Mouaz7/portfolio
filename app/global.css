@@ -77,11 +77,10 @@
   --skills-card-label: var(--page-text-muted);
   --skills-card-glow: rgba(var(--accent-rgb), 0.12);
   --skills-card-glow-edge: rgba(var(--accent-2-rgb), 0.1);
-  --skills-card-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.54),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --skills-icon-plain-filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.18));
-  --skills-icon-themed-filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
-  --skills-icon-mono-filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.16));
+  --skills-card-shadow: none;
+  --skills-icon-plain-filter: none;
+  --skills-icon-themed-filter: none;
+  --skills-icon-mono-filter: none;
 }
 
 html.light {
@@ -139,14 +138,10 @@ html.light {
   --skills-card-label: var(--page-text-muted);
   --skills-card-glow: rgba(var(--accent-rgb), 0.06);
   --skills-card-glow-edge: rgba(var(--accent-2-rgb), 0.07);
-  --skills-card-shadow: 0 18px 32px -28px rgba(0, 116, 124, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --skills-icon-plain-filter: contrast(1.08) saturate(1.05)
-    drop-shadow(0 6px 12px rgba(12, 13, 20, 0.12));
-  --skills-icon-themed-filter: contrast(1.02) saturate(1.02)
-    drop-shadow(0 6px 12px rgba(12, 13, 20, 0.1));
-  --skills-icon-mono-filter: invert(1) contrast(1.08)
-    drop-shadow(0 6px 12px rgba(12, 13, 20, 0.12));
+  --skills-card-shadow: none;
+  --skills-icon-plain-filter: contrast(1.08) saturate(1.05);
+  --skills-icon-themed-filter: contrast(1.02) saturate(1.02);
+  --skills-icon-mono-filter: invert(1) contrast(1.08);
 }
 
 /* Text-sized Journey accents need the darker member of the
