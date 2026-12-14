@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Header from "@/components/navigation/Header";
 import {
   NAVIGATION_END_EVENT,
@@ -14,7 +14,13 @@ import {
  * way; NavigationProgress, which stays in the page, also announces the wait
  * to screen readers when this fallback sends the start event.
  */
+const subscribeNever = () => () => {};
+
 export default function RouteLoading() {
+  // The header is drawn only for a client navigation, where it keeps the
+  // page frame in place. In the first server HTML the fallback is replaced
+  // at once, so a second header there would only cost bytes and hydration.
+  const afterHydration = useSyncExternalStore(subscribeNever, () => true, () => false);
   useEffect(() => {
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     return () => {
@@ -23,7 +29,7 @@ export default function RouteLoading() {
   }, []);
   return (
     <div data-route-loading className="route-loading">
-      <Header disableRouteTouch />
+      {afterHydration ? <Header disableRouteTouch /> : null}
     </div>
   );
 }
