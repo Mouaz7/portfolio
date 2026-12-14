@@ -608,14 +608,14 @@ html.light {
     gap: 0.18rem;
     white-space: nowrap;
     letter-spacing: 0.01em;
-    font-size: 0.58rem;
+    font-size: 0.625rem;
     line-height: 0.95;
   }
 
   .projects-filter-count {
     min-width: 0.74rem;
     padding-inline: 0.1rem;
-    font-size: 0.47rem;
+    font-size: 0.625rem;
     line-height: 1.1;
     background: rgba(var(--shell-accent-rgb), 0.2);
   }
@@ -827,7 +827,7 @@ html.light {
 
   .projects-mobile-category {
     overflow: hidden;
-    font-size: 0.55rem;
+    font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: 0.15em;
     line-height: 1;
@@ -854,7 +854,7 @@ html.light {
     background: rgba(var(--card-accent-rgb), 0.12);
     padding: 0.13rem 0.34rem;
     color: rgb(var(--card-accent-rgb));
-    font-size: 0.45rem;
+    font-size: 0.625rem;
     letter-spacing: 0.06em;
   }
 
@@ -1038,7 +1038,9 @@ html.light {
     padding-top: 0.3rem;
     color: var(--projects-muted-text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.46rem;
+    font-size: 0.625rem;
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
   }
 
   .projects-mobile-branch {

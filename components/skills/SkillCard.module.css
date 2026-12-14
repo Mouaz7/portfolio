@@ -419,7 +419,7 @@
 .headLabel {
   flex: 0 0 auto;
   color: var(--git-success);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
