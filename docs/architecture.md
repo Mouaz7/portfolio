@@ -192,7 +192,7 @@ In production, static assets under `brand`, `contact`, `home`, `journey`, `proje
 | `/api/contact` | GET | Cached public contact/social links. |
 | `/api/contact/prepare` | POST | Validate contact data/metadata, create pending rows, and issue signed upload targets. |
 | `/api/contact/send` | POST | Verify, claim, download, send, update status, and clean uploaded objects. |
-| `/api/cv` | GET | Validated private Storage PDF stream with HTTP validators. |
+| `/api/cv` | GET, HEAD | Validated private Storage PDF stream with HTTP validators. HEAD answers from Storage metadata without downloading the PDF; a stored file that is not a PDF gives `500`. |
 | `/api/health` | GET | Uncached shallow production-configuration health. |
 | `/api/client-report` | POST | Anonymous error reports from the site's own pages; validated, rate-limited in memory and written to the server log only. |
 

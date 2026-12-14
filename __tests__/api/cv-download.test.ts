@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import { GET } from "@/app/api/cv/route";
+import { GET, HEAD } from "@/app/api/cv/route";
 import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
 
 jest.mock("@/lib/backend/supabaseAdminClient", () => ({
@@ -133,7 +133,7 @@ describe("/api/cv", () => {
     expect(response.status).toBe(200);
   });
 
-  it("rejects a Storage object with a spoofed PDF body", async () => {
+  it("answers a Storage object with a spoofed PDF body with 500", async () => {
     download.mockResolvedValue({
       data: new Blob(["not a pdf"], { type: "application/pdf" }),
       error: null,
@@ -142,7 +142,7 @@ describe("/api/cv", () => {
 
     const response = await GET(cvRequest());
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(500);
     await expect(response.json()).resolves.toEqual({ error: "File is not a PDF" });
     consoleError.mockRestore();
   });
@@ -154,5 +154,73 @@ describe("/api/cv", () => {
 
     expect(response.status).toBe(404);
     expect(download).not.toHaveBeenCalled();
+  });
+  it("answers 500 when the listed object cannot be downloaded or read", async () => {
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
+
+    download.mockResolvedValueOnce({ data: null, error: null });
+    expect((await GET(cvRequest())).status).toBe(500);
+
+    download.mockResolvedValueOnce({ data: null, error: { name: "StorageUnknownError" } });
+    expect((await GET(cvRequest())).status).toBe(500);
+
+    download.mockResolvedValueOnce({
+      data: { arrayBuffer: () => Promise.reject(new Error("stream aborted")) },
+      error: null,
+    });
+    const unreadable = await GET(cvRequest());
+    expect(unreadable.status).toBe(500);
+    await expect(unreadable.json()).resolves.toEqual({ error: "Failed to fetch CV from storage" });
+
+    consoleError.mockRestore();
+  });
+
+  describe("HEAD", () => {
+    function headRequest(headers?: HeadersInit) {
+      return new Request("https://portfolio.test/api/cv", { method: "HEAD", headers });
+    }
+
+    it("answers from Storage metadata without downloading the PDF", async () => {
+      const response = await HEAD(headRequest());
+
+      expect(response.status).toBe(200);
+      expect(list).toHaveBeenCalledTimes(1);
+      expect(download).not.toHaveBeenCalled();
+      expect(response.body).toBeNull();
+      expect(response.headers.get("Content-Type")).toBe("application/pdf");
+      expect(response.headers.get("ETag")).toMatch(/^"[A-Za-z0-9_-]{43}"$/);
+      expect(response.headers.get("Last-Modified")).toBe(new Date(UPDATED_AT).toUTCString());
+    });
+
+    it("uses the same validator as GET", async () => {
+      const etag = (await GET(cvRequest())).headers.get("ETag")!;
+      download.mockClear();
+
+      expect((await HEAD(headRequest())).headers.get("ETag")).toBe(etag);
+      const notModified = await HEAD(headRequest({ "If-None-Match": etag }));
+      expect(notModified.status).toBe(304);
+      expect(download).not.toHaveBeenCalled();
+    });
+
+    it("returns 404 without a body when the CV is missing", async () => {
+      list.mockResolvedValue({ data: [], error: null });
+
+      const response = await HEAD(headRequest());
+
+      expect(response.status).toBe(404);
+      expect(response.body).toBeNull();
+      expect(download).not.toHaveBeenCalled();
+    });
+
+    it("returns 500 without a body when Storage fails", async () => {
+      list.mockResolvedValue({ data: null, error: { name: "StorageApiError", status: 500 } });
+      const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
+
+      const response = await HEAD(headRequest());
+
+      expect(response.status).toBe(500);
+      expect(response.body).toBeNull();
+      consoleError.mockRestore();
+    });
   });
 });

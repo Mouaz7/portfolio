@@ -73,58 +73,86 @@ function responseHeaders(etag: string, lastModified: Date) {
   };
 }
 
+type ResolvedCv = {
+  storage: ReturnType<typeof supabaseAdmin.storage.from>;
+  objectPath: string;
+  headers: ReturnType<typeof responseHeaders>;
+};
+
+/**
+ * Looks the CV up with Storage list() and answers what metadata alone can:
+ * 404 when it is missing and 304 when the client's validators still match.
+ * Otherwise returns what GET needs to download the object.
+ */
+async function resolveCv(request: Request): Promise<NextResponse | ResolvedCv> {
+  const { bucket, objectPath } = storageLocation();
+  const separator = objectPath.lastIndexOf("/");
+  const directory = separator >= 0 ? objectPath.slice(0, separator) : "";
+  const filename = separator >= 0
+    ? objectPath.slice(separator + 1)
+    : objectPath;
+  const storage = supabaseAdmin.storage.from(bucket);
+  const { data: objects, error: listError } = await storage.list(directory, {
+    limit: 2,
+    search: filename,
+  });
+  if (listError) throw listError;
+  const metadata = objects?.find((object) => object.name === filename);
+  if (!metadata?.updated_at) {
+    return NextResponse.json({ error: "CV file not found" }, { status: 404 });
+  }
+
+  const lastModified = new Date(metadata.updated_at);
+  if (!Number.isFinite(lastModified.getTime())) {
+    throw new Error("CV storage metadata has an invalid updated_at value");
+  }
+  const etag = metadataEtag(objectPath, {
+    updated_at: metadata.updated_at,
+    metadata: metadata.metadata,
+  });
+  const headers = responseHeaders(etag, lastModified);
+  const ifNoneMatch = request.headers.get("if-none-match");
+  const isNotModified = matchesEtag(ifNoneMatch, etag)
+    || (!ifNoneMatch
+      && notModifiedSince(
+        request.headers.get("if-modified-since"),
+        lastModified,
+      ));
+  if (isNotModified) {
+    return new NextResponse(null, { status: 304, headers });
+  }
+
+  return { storage, objectPath, headers };
+}
+
+function storageFailure(error: unknown) {
+  logServerError("api.cv.storage_failed", error, { route: "/api/cv" });
+  return NextResponse.json(
+    { error: "Failed to fetch CV from storage" },
+    { status: 500 },
+  );
+}
+
 export async function GET(request: Request) {
   try {
-    const { bucket, objectPath } = storageLocation();
-    const separator = objectPath.lastIndexOf("/");
-    const directory = separator >= 0 ? objectPath.slice(0, separator) : "";
-    const filename = separator >= 0
-      ? objectPath.slice(separator + 1)
-      : objectPath;
-    const storage = supabaseAdmin.storage.from(bucket);
-    const { data: objects, error: listError } = await storage.list(directory, {
-      limit: 2,
-      search: filename,
-    });
-    if (listError) throw listError;
-    const metadata = objects?.find((object) => object.name === filename);
-    if (!metadata?.updated_at) {
-      return NextResponse.json({ error: "CV file not found" }, { status: 404 });
-    }
-
-    const lastModified = new Date(metadata.updated_at);
-    if (!Number.isFinite(lastModified.getTime())) {
-      throw new Error("CV storage metadata has an invalid updated_at value");
-    }
-    const etag = metadataEtag(objectPath, {
-      updated_at: metadata.updated_at,
-      metadata: metadata.metadata,
-    });
-    const headers = responseHeaders(etag, lastModified);
-    const ifNoneMatch = request.headers.get("if-none-match");
-    const isNotModified = matchesEtag(ifNoneMatch, etag)
-      || (!ifNoneMatch
-        && notModifiedSince(
-          request.headers.get("if-modified-since"),
-          lastModified,
-        ));
-    if (isNotModified) {
-      return new NextResponse(null, { status: 304, headers });
-    }
+    const resolved = await resolveCv(request);
+    if (resolved instanceof NextResponse) return resolved;
+    const { storage, objectPath, headers } = resolved;
 
     const { data, error } = await storage.download(objectPath);
     if (error) throw error;
-    if (!data) {
-      return NextResponse.json({ error: "CV file not found" }, { status: 404 });
-    }
+    // list() found the object, so a download without a body is a storage
+    // fault, not a missing file.
+    if (!data) throw new Error("CV download returned no data");
 
     const buffer = Buffer.from(await data.arrayBuffer());
     if (!hasPdfSignature(buffer)) {
+      // The stored file is broken; the request itself was fine.
       safeLog("error", "api.cv.invalid_signature", {
         code: "invalid_pdf_signature",
         route: "/api/cv",
       });
-      return NextResponse.json({ error: "File is not a PDF" }, { status: 400 });
+      return NextResponse.json({ error: "File is not a PDF" }, { status: 500 });
     }
 
     const body = buffer.buffer.slice(
@@ -139,16 +167,23 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    logServerError("api.cv.storage_failed", error, { route: "/api/cv" });
-    return NextResponse.json(
-      { error: "Failed to fetch CV from storage" },
-      { status: 500 },
-    );
+    return storageFailure(error);
   }
 }
 
-/** The CV button checks availability with HEAD before an in-app browser navigates. */
+/**
+ * The CV button checks availability with HEAD before an in-app browser
+ * navigates. The Storage metadata answers that, so the PDF is not downloaded.
+ */
 export async function HEAD(request: Request) {
-  const response = await GET(request);
-  return new NextResponse(null, { status: response.status, headers: response.headers });
+  try {
+    const resolved = await resolveCv(request);
+    if (resolved instanceof NextResponse) {
+      return new NextResponse(null, { status: resolved.status, headers: resolved.headers });
+    }
+    return new NextResponse(null, { status: 200, headers: resolved.headers });
+  } catch (error) {
+    const response = storageFailure(error);
+    return new NextResponse(null, { status: response.status, headers: response.headers });
+  }
 }
