@@ -1,0 +1,480 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Weekly run of the security job only, so advisories in development
+  # dependencies are still watched (they do not block pull requests).
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+# A newer push to a pull request supersedes its running checks. Runs on main
+# always finish so every merged commit keeps a complete result.
+concurrency:
+  # Pull requests share a group (a new push cancels the old run); on main
+  # every commit gets its own group, so each one gets its own result. The
+  # weekly scheduled run never waits for, or delays, a push to main.
+  group: quality-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.event_name, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22.x"
+
+jobs:
+  database:
+    name: Isolated migrations and pgTAP
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.111.0
+
+      - name: Prepare isolated Supabase configuration
+        run: node scripts/prepare-supabase-ci.mjs
+
+      - name: Apply all migrations and test database policies
+        run: |
+          supabase start --workdir "$SUPABASE_CI_WORKDIR"
+          supabase db reset --local --workdir "$SUPABASE_CI_WORKDIR"
+          # Hosted Docker cleanup can occasionally fail after tests pass.
+          # A genuine test failure still fails after the second attempt.
+          for attempt in 1 2; do
+            if supabase test db --local --workdir "$SUPABASE_CI_WORKDIR"; then
+              exit 0
+            fi
+
+            if [ "$attempt" -eq 2 ]; then
+              exit 1
+            fi
+
+            echo "Supabase test runner cleanup failed; retrying once..."
+            sleep 5
+          done
+
+      - name: Stop isolated Supabase stack
+        if: always() && env.SUPABASE_CI_WORKDIR != ''
+        continue-on-error: true
+        run: supabase stop --no-backup --workdir "$SUPABASE_CI_WORKDIR"
+
+  static:
+    name: Lint, types, dead code, design lock and unit tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so the whitespace check can diff against the PR base
+          # or the previous push head.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies once
+        run: npm ci
+
+      - name: Reject whitespace errors in the change
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "No base commit for this event (new branch or manual run); skipping."
+            exit 0
+          fi
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "::warning::Base commit $BASE_SHA is not in the fetched history (force push?); skipping whitespace check."
+            exit 0
+          fi
+          git diff --check "$BASE_SHA" HEAD
+
+      - name: Lint (no warnings allowed)
+        run: npm run lint -- --max-warnings=0
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Dead code
+        run: npm run check:dead
+
+      - name: Design lock
+        run: npm run test:design-lock
+
+      - name: Unit tests with coverage
+        run: npm run test:ci
+
+  security:
+    name: Dependency audits, secret scans and licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies once
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      # Development tools never reach the deployed app, so their advisories
+      # warn on pull requests and pushes instead of blocking them. The weekly
+      # scheduled run fails on them, which notifies the owner.
+      - name: Audit complete dependency tree
+        id: full_audit
+        continue-on-error: ${{ github.event_name != 'schedule' }}
+        run: npm audit --audit-level=high
+
+      - name: Report development dependency advisories
+        if: steps.full_audit.outcome == 'failure'
+        run: |
+          echo "::warning title=Development dependency audit::npm audit found high or critical advisories outside the production tree. They do not block this change; see the step log above and the weekly scheduled run."
+          {
+            echo "## Development dependency audit"
+            echo
+            echo "\`npm audit --audit-level=high\` found advisories outside the production tree. They do not block this change."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan the complete Git history with Gitleaks
+        run: npm run test:secrets:gitleaks
+
+      - name: Scan project-specific history patterns
+        run: npm run test:secrets
+
+      - name: Inventory dependency licenses
+        run: npm run test:licenses
+
+
+  # The four jobs below each run their own isolated Supabase stack and
+  # production build (.github/actions/app-setup), so they start at once and
+  # run in parallel instead of one long serial job.
+  e2e:
+    name: Browser tests (chromium ${{ matrix.shard }}/3)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      # Every shard finishes, so one run shows every failing test.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install, start the test database and build
+        uses: ./.github/actions/app-setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          browsers: chromium
+
+      - name: Chromium browser tests (shard ${{ matrix.shard }} of 3)
+        run: npx playwright test --project=chromium --shard=${{ matrix.shard }}/3
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-chromium-${{ matrix.shard }}
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Stop isolated Supabase stack
+        if: always() && env.SUPABASE_CI_WORKDIR != ''
+        continue-on-error: true
+        run: supabase stop --no-backup --workdir "$SUPABASE_CI_WORKDIR"
+
+  cross-browser:
+    name: Firefox and WebKit compatibility
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install, start the test database and build
+        uses: ./.github/actions/app-setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          browsers: firefox webkit
+
+      - name: Firefox and WebKit browser tests
+        run: npx playwright test --project=firefox --project=webkit
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-cross-browser
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Stop isolated Supabase stack
+        if: always() && env.SUPABASE_CI_WORKDIR != ''
+        continue-on-error: true
+        run: supabase stop --no-backup --workdir "$SUPABASE_CI_WORKDIR"
+
+  visual:
+    name: Accessibility and visual capture
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install, start the test database and build
+        uses: ./.github/actions/app-setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          browsers: chromium
+
+      # The axe checks in accessibility.spec.ts block; the screenshots they
+      # write feed the advisory pixel lock below.
+      - name: Accessibility checks and screenshots
+        run: npx playwright test --project=visual
+
+      # Advisory: every intended visual change and every parallel pull
+      # request would otherwise fail here by design. It reports the changed
+      # screenshots and warns, but never fails the workflow. The hash table
+      # in scripts/check-pixel-lock.mjs stays the approved reference.
+      - name: Pixel comparison against the approved references (advisory)
+        if: success() || failure()
+        env:
+          PIXEL_LOCK_LOG: ${{ runner.temp }}/pixel-lock.log
+        run: |
+          set +e
+          npm run --silent test:pixel-lock > "$PIXEL_LOCK_LOG" 2>&1
+          status=$?
+          set -e
+          cat "$PIXEL_LOCK_LOG"
+
+          if [ "$status" -eq 0 ]; then
+            {
+              echo "## Pixel lock"
+              echo
+              echo "Every locked screenshot matches its approved reference."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          changed="$(grep -c '^- ' "$PIXEL_LOCK_LOG" || true)"
+          {
+            echo "## Pixel lock (advisory)"
+            echo
+            if [ "$changed" -gt 0 ]; then
+              echo "$changed screenshot(s) differ from the approved references. This does not fail the workflow."
+              echo "Review them in the \`visual-verification\` artifact. If the change is intended, update the hashes in \`scripts/check-pixel-lock.mjs\`."
+              echo
+              echo "| Screenshot | Difference |"
+              echo "| --- | --- |"
+              grep '^- ' "$PIXEL_LOCK_LOG" | while IFS= read -r line; do
+                entry="${line#- }"
+                name="${entry%%:*}"
+                detail="${entry#*: }"
+                case "$detail" in
+                  "screenshot is missing") reason="missing" ;;
+                  "expected hash "*) reason="pixels changed" ;;
+                  *) reason="$detail" ;;
+                esac
+                echo "| \`$name\` | $reason |"
+              done
+            else
+              echo "The pixel lock did not finish (exit code $status). See the step log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$changed" -gt 0 ]; then
+            echo "::warning title=Pixel lock::$changed screenshot(s) differ from the approved references. Review the visual-verification artifact; this check is advisory."
+          else
+            echo "::warning title=Pixel lock::The pixel lock did not finish (exit code $status); this check is advisory."
+          fi
+
+      - name: Upload visual verification images
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-verification
+          path: test-results/visual-actual/
+          retention-days: 7
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-visual
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Stop isolated Supabase stack
+        if: always() && env.SUPABASE_CI_WORKDIR != ''
+        continue-on-error: true
+        run: supabase stop --no-backup --workdir "$SUPABASE_CI_WORKDIR"
+
+  # Blocking: performance must never regress. Lighthouse and the motion
+  # comparison run on separate runners so neither waits for the other; the
+  # motion baseline and candidate still share one runner, as before.
+  performance:
+    name: Performance (${{ matrix.suite }})
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [lighthouse, motion]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The motion baseline of a push is the parent commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install, start the test database and build
+        uses: ./.github/actions/app-setup
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          browsers: chromium
+
+      - name: Lighthouse CI
+        if: matrix.suite == 'lighthouse'
+        run: npm run test:lighthouse
+
+      # CPU-throttled timing test, kept off the busy e2e shards.
+      - name: Weak-device background test
+        if: matrix.suite == 'motion'
+        run: npx playwright test --project=performance
+
+      - name: Resolve motion comparison baseline
+        id: motion_baseline
+        if: matrix.suite == 'motion'
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          baseline_ref="${PR_BASE_SHA:-}"
+          if [ -z "$baseline_ref" ]; then
+            baseline_ref="$(git rev-parse --verify HEAD^ 2>/dev/null || true)"
+          fi
+          echo "ref=$baseline_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout motion comparison baseline
+        if: matrix.suite == 'motion' && steps.motion_baseline.outputs.ref != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.motion_baseline.outputs.ref }}
+          path: .motion-baseline
+          persist-credentials: false
+
+      - name: Build and measure unchanged baseline on the same runner
+        if: matrix.suite == 'motion' && steps.motion_baseline.outputs.ref != ''
+        run: |
+          npm ci --prefix .motion-baseline
+          PERF_SERVER_ROOT=.motion-baseline node scripts/run-motion-ci.mjs --build
+          PERF_RECORD_BASELINE=1 PERF_SERVER_ROOT=.motion-baseline PERF_OUTPUT=.performance-results/baseline.json node scripts/run-motion-ci.mjs
+
+      - name: Motion-enabled constrained-device regression gate
+        if: matrix.suite == 'motion'
+        env:
+          PERF_BASELINE: ${{ steps.motion_baseline.outputs.ref != '' && '.performance-results/baseline.json' || '' }}
+        run: node scripts/run-motion-ci.mjs
+
+      - name: Upload Playwright report
+        if: always() && matrix.suite == 'motion' && hashFiles('playwright-report/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-performance
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload motion performance measurements
+        if: always() && matrix.suite == 'motion' && hashFiles('.performance-results/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: motion-performance
+          path: .performance-results/
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Upload Lighthouse reports
+        if: always() && matrix.suite == 'lighthouse' && hashFiles('.lighthouseci/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-results
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Stop isolated Supabase stack
+        if: always() && env.SUPABASE_CI_WORKDIR != ''
+        continue-on-error: true
+        run: supabase stop --no-backup --workdir "$SUPABASE_CI_WORKDIR"
+
+  # One stable check name for branch protection. It fails when any job
+  # above failed or was cancelled, so matrix legs can change without
+  # touching the repository settings.
+  required:
+    name: All required checks
+    if: always() && github.event_name != 'schedule'
+    needs: [database, static, security, e2e, cross-browser, visual, performance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Confirm every required job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required job finished with '$result'."
+              exit 1
+            fi
+          done

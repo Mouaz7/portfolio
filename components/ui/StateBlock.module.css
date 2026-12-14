@@ -1,0 +1,79 @@
+/* GitHub's "blankslate": one bordered, centred block for every empty and
+   error state, in the theme's own colours. No shadow. */
+.block {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  padding: 2rem 1.5rem;
+  color: var(--fg-70);
+  text-align: center;
+}
+
+/* Inside a list (no search matches): the list's own width and a dashed edge. */
+.block[data-compact="true"] {
+  max-width: none;
+  border-style: dashed;
+  background: transparent;
+  padding: 1.25rem 1rem;
+}
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.25rem;
+  color: var(--fg-50);
+}
+
+.block[data-compact="true"] .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-bottom: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.block[data-compact="true"] .title {
+  font-size: 0.875rem;
+}
+
+.body {
+  max-width: 42ch;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.action {
+  min-height: 2rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  padding: 0.3rem 1rem;
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.action:hover {
+  border-color: var(--fg-50);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--navigation-accent);
+  outline-offset: 2px;
+}

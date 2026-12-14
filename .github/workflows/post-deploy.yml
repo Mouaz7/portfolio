@@ -1,0 +1,101 @@
+name: Post-deploy smoke
+
+# Vercel reports each deployment to GitHub. When a Production deployment is
+# ready, this checks the live site: /api/health and the five main pages.
+# A failure here means the new production deployment is broken: roll back
+# with Vercel Instant Rollback (see docs/deployment.md).
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.x"
+
+jobs:
+  smoke:
+    name: Production smoke test
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout the deployed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The deployment's own URL is behind Vercel Deployment Protection. It is
+      # tested when the VERCEL_AUTOMATION_BYPASS_SECRET repository secret
+      # holds Vercel's "Protection Bypass for Automation" secret; otherwise
+      # the public production domain is tested instead.
+      - name: Choose the URL to test
+        env:
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://mouazdev.vercel.app' }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ] && [ -n "$DEPLOYMENT_URL" ]; then
+            url="$DEPLOYMENT_URL"
+            use_bypass=1
+          else
+            url="$PRODUCTION_URL"
+            use_bypass=0
+            echo "::notice title=Post-deploy smoke::No protection bypass secret; testing the production domain $url instead of the deployment URL."
+          fi
+          {
+            echo "PLAYWRIGHT_BASE_URL=${url%/}"
+            echo "USE_PROTECTION_BYPASS=$use_bypass"
+          } >> "$GITHUB_ENV"
+          echo "Testing ${url%/}"
+
+      - name: Request /api/health
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          headers=()
+          if [ "$USE_PROTECTION_BYPASS" = "1" ]; then
+            headers=(-H "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET")
+          fi
+          for attempt in 1 2 3 4 5; do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "${headers[@]}" "$PLAYWRIGHT_BASE_URL/api/health" || true)"
+            if [ "$status" = "200" ]; then
+              echo "/api/health answered 200 on attempt $attempt."
+              exit 0
+            fi
+            echo "Attempt $attempt: /api/health answered HTTP $status."
+            sleep 15
+          done
+          echo "::error title=Post-deploy smoke::/api/health did not answer 200 after 5 attempts."
+          exit 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies once
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Smoke test the main pages
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          # The bypass secret is only needed for the protected deployment URL.
+          if [ "$USE_PROTECTION_BYPASS" != "1" ]; then
+            unset VERCEL_AUTOMATION_BYPASS_SECRET
+          fi
+          npx playwright test -c tests/smoke/playwright.config.ts
+
+      - name: Upload smoke test traces
+        if: failure() && hashFiles('test-results/smoke/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: post-deploy-smoke
+          path: test-results/smoke/
+          retention-days: 7

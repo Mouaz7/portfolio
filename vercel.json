@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "regions": [
+    "dub1"
+  ],
+  "crons": [
+    {
+      "path": "/api/internal/contact-cleanup",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
