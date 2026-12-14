@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { REVALIDATE_SECONDS, sharedCacheHeaders } from "@/lib/cache";
+import { dynamicApiCacheHeaders } from "@/lib/cache";
 import { localeFromQuery } from "@/lib/i18n/config";
 import {
   getProjects,
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const locale = localeFromQuery(req.url);
 
     return NextResponse.json(await getProjects(locale), {
-      headers: sharedCacheHeaders(REVALIDATE_SECONDS.projects),
+      headers: dynamicApiCacheHeaders(),
     });
   } catch (error) {
     if (error instanceof ProjectDatabaseError) {

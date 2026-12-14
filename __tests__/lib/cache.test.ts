@@ -3,7 +3,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { CACHE_TAGS, REVALIDATE_SECONDS } from "@/lib/cache";
+import { CACHE_TAGS, dynamicApiCacheHeaders, REVALIDATE_SECONDS } from "@/lib/cache";
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -54,6 +54,20 @@ describe("cache configuration", () => {
         .flatMap((match) => [...match[1].matchAll(/["']([^"']+)["']/g)].map((tag) => tag[1]));
     });
     expect(literalTags.filter((tag) => !knownTags.has(tag))).toEqual([]);
+  });
+
+  it("keeps dynamic routes that serve tag-cached content short on the CDN", () => {
+    expect(dynamicApiCacheHeaders()).toEqual({
+      "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+    });
+    // revalidateTag does not purge a CDN copy of a dynamic response, so these
+    // routes must not send the long shared headers.
+    for (const route of ["app/api/project/route.ts", "app/api/journey/route.ts", "app/api/skill-categories/route.ts"]) {
+      const source = readFileSync(path.join(ROOT, route), "utf8");
+      expect(source).toMatch(/^export const dynamic = "force-dynamic";$/m);
+      expect(source).toContain("dynamicApiCacheHeaders()");
+      expect(source).not.toContain("sharedCacheHeaders");
+    }
   });
 
   it("keeps cache tags unique", () => {

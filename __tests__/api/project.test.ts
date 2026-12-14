@@ -65,7 +65,7 @@ describe("/api/project", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=1800, s-maxage=1800, stale-while-revalidate=1800",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
     );
     await expect(response.json()).resolves.toEqual([
       {

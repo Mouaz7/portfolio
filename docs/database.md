@@ -159,3 +159,5 @@ Scripts and manual calls can still send a list of tags:
 ```
 
 These keep stale-while-revalidate (`revalidateTag(tag, "max")`): the first visitor after the call still gets the cached page while it refreshes in the background. That suits the project sync, which is not time critical. The endpoint accepts only these tags and tables and rejects every request without the secret.
+
+The locale-aware JSON routes (`/api/project`, `/api/journey`, `/api/skill-categories`) are dynamic, and revalidating a tag does not purge their copies on the Vercel CDN. They are therefore cached for only a minute (`public, max-age=60, s-maxage=60, stale-while-revalidate=300`), so an edit reaches them within about a minute of the next request.

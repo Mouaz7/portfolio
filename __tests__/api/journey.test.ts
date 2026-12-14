@@ -82,7 +82,7 @@ describe("/api/journey", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=7200, s-maxage=7200, stale-while-revalidate=7200",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
     );
     await expect(response.json()).resolves.toEqual([
       {

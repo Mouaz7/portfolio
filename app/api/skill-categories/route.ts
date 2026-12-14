@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { REVALIDATE_SECONDS, sharedCacheHeaders } from "@/lib/cache";
+import { dynamicApiCacheHeaders } from "@/lib/cache";
 import { localeFromQuery } from "@/lib/i18n/config";
 import {
   getSkillCategories,
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   try {
     const locale = localeFromQuery(request.url);
     const categories = await getSkillCategories(locale);
-    return NextResponse.json(categories, { headers: sharedCacheHeaders(REVALIDATE_SECONDS.skills) });
+    return NextResponse.json(categories, { headers: dynamicApiCacheHeaders() });
   } catch (error) {
     logServerError("api.skill_categories.database_failed", error, {
       route: "/api/skill-categories",

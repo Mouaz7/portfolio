@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { REVALIDATE_SECONDS, sharedCacheHeaders } from "@/lib/cache";
+import { dynamicApiCacheHeaders } from "@/lib/cache";
 import { localeFromQuery } from "@/lib/i18n/config";
 import {
   getJourney,
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   try {
     const locale = localeFromQuery(request.url);
     return NextResponse.json(await getJourney(locale), {
-      headers: sharedCacheHeaders(REVALIDATE_SECONDS.journey),
+      headers: dynamicApiCacheHeaders(),
     });
   } catch (error) {
     logServerError("api.journey.database_failed", error, {
