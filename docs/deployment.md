@@ -49,7 +49,10 @@ The four security/automation secrets (`RATE_LIMIT_PEPPER`,
 independently generated, unique, non-placeholder values of at least 32 UTF-8
 bytes (`openssl rand -hex 32`). `lib/security/production-config.ts` refuses to
 start sensitive server modules otherwise; its errors name variables, never
-values. Turnstile keys are optional. Contact attachments stay off unless
+values. Turnstile keys are optional, but without them the contact form accepts
+only half of its global daily budget (25 messages): from there on the budget
+asks for a captcha, and the form answers `rate_limited` when no captcha can be
+shown. Contact attachments stay off unless
 `CONTACT_ATTACHMENTS_ENABLED=true` and a scanner are configured (see
 [Security](security.md#contact-attachments)).
 
