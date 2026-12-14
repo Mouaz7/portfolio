@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sharedCacheHeaders } from "@/lib/cache";
+import { REVALIDATE_SECONDS, sharedCacheHeaders } from "@/lib/cache";
 import { localeFromQuery } from "@/lib/i18n/config";
 import {
   getProjects,
@@ -7,7 +7,8 @@ import {
 } from "@/lib/projects/data.server";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
-export const revalidate = 1800;
+// The locale comes from the query string, so the handler runs per request;
+// the data itself is cached per locale for REVALIDATE_SECONDS.projects.
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
     const locale = localeFromQuery(req.url);
 
     return NextResponse.json(await getProjects(locale), {
-      headers: sharedCacheHeaders(revalidate),
+      headers: sharedCacheHeaders(REVALIDATE_SECONDS.projects),
     });
   } catch (error) {
     if (error instanceof ProjectDatabaseError) {
