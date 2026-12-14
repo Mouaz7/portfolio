@@ -10,7 +10,7 @@ import type { Project } from "@/lib/projects/types";
 // GitHub stats are cached for 30 minutes, so this is normally instant. If the
 // GitHub API is slow, do not hold the page back: the browser fetches the stats
 // after load instead.
-const SERVER_STATS_BUDGET_MS = 1_500;
+const SERVER_STATS_BUDGET_MS = 800;
 
 type Options = {
   budgetMs?: number;

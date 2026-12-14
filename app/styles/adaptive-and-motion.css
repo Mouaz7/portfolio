@@ -71,16 +71,15 @@
     box-shadow: none;
   }
 
+  /* On larger screens the two calls to action stand on their own; the pill
+     tray is only needed over the portrait on phones. */
   .home-hero-actions {
-    gap: 6px;
+    gap: 10px;
     margin-top: clamp(14px, 2dvh, 22px);
-    padding: 4px;
-    border: 1px solid var(--adaptive-border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 54%, transparent);
+    padding: 0;
+    border: 0;
+    background: none;
     box-shadow: none;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
   }
 
   .home-projects-cta,
@@ -424,8 +423,8 @@
 
   .home-hero-actions {
     margin-top: 12px;
-    gap: 5px;
-    padding: 4px;
+    gap: 8px;
+    padding: 0;
   }
 
   .journey-main {
@@ -850,10 +849,10 @@ html.light .contact-page {
 
 
 @keyframes cardBounceFadeIn {
-  0% { opacity: 0; transform: translateY(22px) scale(0.965); filter: blur(2px); }
-  55% { opacity: 1; transform: translateY(-4px) scale(1.02); filter: blur(0.4px); }
-  82% { transform: translateY(1px) scale(0.998); filter: blur(0); }
-  100% { transform: translateY(0) scale(1); filter: none; }
+  0% { opacity: 0; transform: translateY(22px) scale(0.965); }
+  55% { opacity: 1; transform: translateY(-4px) scale(1.02); }
+  82% { transform: translateY(1px) scale(0.998); }
+  100% { transform: translateY(0) scale(1); }
 }
 
 .animate-card { animation: cardBounceFadeIn 900ms cubic-bezier(.2, .7, .2, 1) both; will-change: transform; }
@@ -1077,7 +1076,7 @@ html[data-performance-tier="low"] .animate-card {
   .projects-repository-title {
     color: var(--projects-filter-idle-text);
     font-size: 1.15rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 2rem;
   }
 
@@ -1281,9 +1280,9 @@ html[data-performance-tier="low"] .animate-card {
   }
 
   .projects-tech-chip {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
+    min-height: 1.3rem;
+    padding: 0 0.5rem;
+    font-size: 0.7rem;
   }
 
   .projects-repo-metadata {
@@ -1328,8 +1327,9 @@ html[data-performance-tier="low"] .animate-card {
   }
 
   .projects-tech-chip {
-    padding-inline: 0.35rem;
-    font-size: 0.55rem;
+    min-height: 1.2rem;
+    padding-inline: 0.42rem;
+    font-size: 0.66rem;
   }
 }
 

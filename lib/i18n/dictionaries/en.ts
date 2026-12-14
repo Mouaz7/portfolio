@@ -1,5 +1,8 @@
 const en = {
   common: {
+    errorId: "Error ID",
+    copyErrorId: "Copy error ID",
+    errorIdCopied: "Error ID copied",
     receiving: "Receiving {name}…",
     retry: "Retry",
     somethingWentWrong: "Something went wrong",
@@ -24,7 +27,7 @@ const en = {
     chooseLanguage: "Choose language",
   },
   theme: { dark: "Switch to dark mode", light: "Switch to light mode" },
-  footer: { rights: "All rights reserved.", privacy: "Privacy" },
+  footer: { rights: "All rights reserved.", privacy: "Privacy", source: "Source code" },
   metadata: {
     jobTitle: "Software Developer",
     siteTitle: "Mouaz Naji - Portfolio",
@@ -68,6 +71,8 @@ const en = {
     title: "Page not found",
     body: "The page you are looking for does not exist or has been moved.",
     home: "Back to the home page",
+    didYouMean: "Did you mean {page}?",
+    pages: "Pages on this site",
   },
   home: {
     hello: "Hello!",
@@ -129,6 +134,7 @@ const en = {
     endOfHistory: "End of history",
     repositoryCount: "{count} repository",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} more technologies: {names}",
     repositoryStats: "Stars: {stars}; Watching: {watchers}; Forks: {forks}",
     categories: { "Full-Stack": "Full-Stack", Build: "Build", Mobile: "Mobile", Systems: "Systems" },
   },
@@ -165,6 +171,8 @@ const en = {
     maintainer: "Maintainer",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "Full-stack developer based in Sweden.",
+    copyEmail: "Copy email address",
+    emailCopied: "Email address copied",
     profileVerified: "Verified profile",
     write: "Write",
     preview: "Preview",

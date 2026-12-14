@@ -58,7 +58,7 @@ html.light {
   background: transparent;
   border: 0;
   box-shadow: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .projects-shell > * {
@@ -140,7 +140,7 @@ html.light {
 .projects-filter-chip-label {
   text-transform: none;
   letter-spacing: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .projects-filter-chip:hover::before,
@@ -229,21 +229,6 @@ html.light {
   overflow: visible;
 }
 
-.rail-dot::before {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  content: "";
-}
-
-.rail-dot::before {
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.86) 0 18%, transparent 46%),
-    radial-gradient(circle at 68% 78%, color-mix(in srgb, var(--rail-color) 76%, white 24%), transparent 58%);
-  opacity: 0.62;
-  mix-blend-mode: screen;
-}
 
 
 @keyframes rail-flow {
@@ -380,9 +365,9 @@ html.light {
 .projects-project-title {
   min-width: 0;
   color: var(--projects-title-text);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
   font-size: clamp(0.96rem, 0.9rem + 0.22vw, 1.18rem);
 }
 
@@ -400,14 +385,35 @@ html.light {
   min-width: 0;
 }
 
-.projects-tech-chip {
+/* GitHub topic labels: sentence case, the site font and a readable size. */
+.projects-tech-chip,
+.projects-mobile-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: var(--projects-tag-bg);
-  border-color: transparent;
   color: var(--projects-tag-text);
+  font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.projects-tech-chip {
+  min-height: 1.45rem;
+  padding: 0 0.6rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+/* The "+N" summary reads as secondary to the technologies themselves. */
+.projects-tech-chip.projects-tech-more,
+.projects-mobile-tech-chip.projects-tech-more {
+  border-color: var(--projects-row-border);
+  background: transparent;
+  color: var(--projects-muted-text);
+  cursor: default;
 }
 
 .projects-repo-metadata {
@@ -874,9 +880,8 @@ html.light {
   .projects-mobile-tech-chip {
     max-width: 100%;
     overflow: hidden;
-    padding: 0.12rem 0.32rem;
-    font-size: 0.46rem;
-    letter-spacing: 0.055em;
+    padding: 0.14rem 0.42rem;
+    font-size: 0.6rem;
     line-height: 1.1;
     text-overflow: ellipsis;
     white-space: nowrap;

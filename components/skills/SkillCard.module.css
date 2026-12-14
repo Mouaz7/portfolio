@@ -25,8 +25,6 @@
   box-shadow: none !important;
   color: var(--git-fg);
   isolation: isolate;
-  backdrop-filter: blur(18px) saturate(1.05) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.05) !important;
 }
 
 .card[data-large-content="true"] {
@@ -87,7 +85,7 @@
   border-bottom: 1px solid var(--git-border-muted);
   background: var(--git-canvas-subtle);
   color: var(--git-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -138,7 +136,7 @@
   border: 1px solid var(--git-border);
   border-radius: 999px;
   color: var(--git-fg-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -146,7 +144,7 @@
   flex: 0 0 auto;
   gap: 8px;
   color: var(--git-fg-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .repoActions span {
@@ -198,7 +196,7 @@
   border-block: 1px solid var(--git-border-muted);
   background: color-mix(in srgb, var(--git-canvas-subtle) 70%, transparent);
   color: var(--git-fg-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .branchPill {
@@ -302,7 +300,7 @@
 }
 
 .card :global(.skills-icon-interaction) {
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate(0, 0) scale(1);
   transform-origin: center;
   transition: transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: auto;
@@ -322,13 +320,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .skillEntry :global(.skills-icon-interaction:hover) {
-    transform: translate3d(0, -2px, 0) scale(1.08);
+    transform: translate(0, -2px) scale(1.08);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
   .skillEntry :global(.skills-icon-interaction[data-touch-pressed="true"]) {
-    transform: translate3d(0, -2px, 0) scale(1.08);
+    transform: translate(0, -2px) scale(1.08);
     transition-duration: 70ms;
   }
 }
@@ -349,7 +347,7 @@
   border-top: 1px solid var(--git-border-muted);
   background: var(--git-canvas-subtle);
   color: var(--git-fg-muted);
-  font-size: 9px;
+  font-size: 10.5px;
 }
 
 .logLabel {
@@ -381,7 +379,7 @@
 .headLabel {
   flex: 0 0 auto;
   color: var(--git-success);
-  font-size: 8px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }

@@ -17,6 +17,11 @@ html[dir="rtl"] .contact-main {
   direction: ltr;
 }
 
+/* The menu panel keeps its side, but Arabic rows read from the right. */
+html[dir="rtl"] .site-header-mobile-panel nav {
+  direction: rtl;
+}
+
 html[dir="rtl"] .site-header-nav-label,
 html[dir="rtl"] .home-hero-copy,
 html[dir="rtl"] .contact-form {

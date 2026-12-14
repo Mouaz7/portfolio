@@ -2,6 +2,9 @@ import type { Dictionary } from "../types";
 
 const ar: Dictionary = {
   common: {
+    errorId: "معرّف الخطأ",
+    copyErrorId: "نسخ معرّف الخطأ",
+    errorIdCopied: "تم نسخ معرّف الخطأ",
     receiving: "جارٍ استلام {name}…",
     retry: "حاول مرة أخرى",
     somethingWentWrong: "حدث خطأ ما",
@@ -26,7 +29,7 @@ const ar: Dictionary = {
     chooseLanguage: "اختر اللغة",
   },
   theme: { dark: "التبديل إلى الوضع الداكن", light: "التبديل إلى الوضع الفاتح" },
-  footer: { rights: "جميع الحقوق محفوظة.", privacy: "الخصوصية" },
+  footer: { rights: "جميع الحقوق محفوظة.", privacy: "الخصوصية", source: "الشيفرة المصدرية" },
   metadata: {
     jobTitle: "مطور برمجيات",
     siteTitle: "معاذ ناجي - الملف الشخصي",
@@ -70,6 +73,8 @@ const ar: Dictionary = {
     title: "الصفحة غير موجودة",
     body: "الصفحة التي تبحث عنها غير موجودة أو نُقلت إلى عنوان آخر.",
     home: "العودة إلى الصفحة الرئيسية",
+    didYouMean: "هل تقصد {page}؟",
+    pages: "صفحات الموقع",
   },
   home: {
     hello: "مرحبًا!",
@@ -132,6 +137,7 @@ const ar: Dictionary = {
     endOfHistory: "نهاية السجل",
     repositoryCount: "{count} مستودع",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} تقنيات أخرى: {names}",
     repositoryStats: "النجوم: {stars}؛ المراقبون: {watchers}؛ التفرعات: {forks}",
     categories: { "Full-Stack": "تطوير متكامل", Build: "أدوات البناء", Mobile: "تطبيقات الجوال", Systems: "الأنظمة" },
   },
@@ -168,6 +174,8 @@ const ar: Dictionary = {
     maintainer: "المشرف",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "مطوّر Full-stack مقيم في السويد.",
+    copyEmail: "نسخ عنوان البريد الإلكتروني",
+    emailCopied: "تم نسخ عنوان البريد الإلكتروني",
     profileVerified: "ملف شخصي موثّق",
     write: "كتابة",
     preview: "معاينة",

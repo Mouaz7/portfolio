@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/components/i18n/I18nProvider';
 import { localizedPath } from '@/lib/i18n/config';
 import { reloadOnceAfterChunkError } from '@/lib/client/chunk-reload';
@@ -25,6 +25,19 @@ export default function Error({
   const { locale, dictionary } = useI18n();
 
   const mainRef = useRef<HTMLElement>(null);
+  const [idCopied, setIdCopied] = useState(false);
+  // Server errors carry a digest that matches the server log entry.
+  const errorId = typeof error?.digest === 'string' && error.digest ? error.digest : null;
+
+  async function copyErrorId() {
+    if (!errorId) return;
+    try {
+      await navigator.clipboard.writeText(errorId);
+      setIdCopied(true);
+    } catch {
+      // Clipboard access can be blocked; the id stays visible to select.
+    }
+  }
 
   useEffect(() => {
     console.error('Error boundary caught:', error);
@@ -55,6 +68,21 @@ export default function Error({
         <p className="mb-6 text-[var(--fg-70)]">
           {dictionary.common.unexpectedError}
         </p>
+        {errorId && (
+          <div className="mb-6 flex items-center justify-center gap-2 text-sm text-[var(--fg-70)]">
+            <span>{dictionary.common.errorId}:</span>
+            <code dir="ltr" className="select-all rounded-md border border-[var(--surface-border)] px-2 py-1 font-mono text-[var(--fg)]">
+              {errorId}
+            </code>
+            <button
+              type="button"
+              onClick={copyErrorId}
+              className="inline-flex min-h-9 items-center rounded-md border border-[var(--surface-border)] px-2.5 text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navigation-accent)]"
+            >
+              {idCopied ? dictionary.common.errorIdCopied : dictionary.common.copyErrorId}
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button type="button" onClick={retry ?? reset} className={ACCENT_BUTTON_CLASS}>
             {dictionary.common.retry}

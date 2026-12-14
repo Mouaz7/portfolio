@@ -75,7 +75,7 @@ function BranchChip({ commit, compact = false }: { commit: Commit; compact?: boo
     <span
       className={[
         "inline-flex max-w-full min-w-0 shrink-0 items-center rounded-full font-semibold",
-        compact ? "gap-0.5 px-1 py-px text-[9.5px]" : "gap-1.5 px-2.5 py-[2px]",
+        compact ? "gap-0.5 px-1 py-px text-[10.5px]" : "gap-1.5 px-2.5 py-[2px]",
       ].join(" ")}
       aria-label={format(dictionary.journey.branch, { name: commit.branch.ref })}
       title={commit.branch.ref}
@@ -195,7 +195,7 @@ export default function CommitRow({
                   style={{ textWrap: "pretty" }}
                 >
                   <span
-                    className="mr-1 text-[10px] font-semibold"
+                    className="mr-1 text-[11px] font-semibold"
                     style={{ fontFamily: MONO, color: "var(--accent)" }}
                   >
                     {commit.type}:
@@ -225,7 +225,7 @@ export default function CommitRow({
           {mobileStage ? (
             <>
               <div
-                className="commit-mobile-meta flex min-w-0 items-center gap-x-0.5 text-[9.5px] leading-none"
+                className="commit-mobile-meta flex min-w-0 items-center gap-x-0.5 text-[10.5px] leading-none"
                 style={{ fontFamily: MONO, color: "var(--fg-70)" }}
               >
                 <span

@@ -22,7 +22,7 @@ import PageLoadingStage from "@/components/ui/PageLoadingStage";
 import { useLayoutMeasured, useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag, localizedPath } from "@/lib/i18n/config";
-import { matchesProjectTechnology } from "@/lib/projects/technology-filter";
+import { matchesProjectTechnology, visibleProjectTechnologies } from "@/lib/projects/technology-filter";
 import {
   filterAndSortProjects,
   groupProjectsByCategory,
@@ -580,6 +580,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                           >
                             <ProjectCard
                               project={project}
+                              highlightTechnologies={[technologyFilter, searchQuery]}
                               index={idx}
                               branchName={branchName}
                               categoryColor={{ accent: tone.accent }}
@@ -601,6 +602,9 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                         );
                       }
 
+                      const technologies = visibleProjectTechnologies(project.languages, {
+                        highlight: [technologyFilter, searchQuery],
+                      });
                       const desktopRow = (
                         <div
                           className="projects-project-row rounded-[22px] p-3 sm:p-4 transition-[color,background-color,border-color,box-shadow,transform,opacity] duration-300"
@@ -644,14 +648,25 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                 </p>
 
                                 <div className="projects-tech-list">
-                                  {project.languages.map((lang) => (
-                                    <span
-                                      key={lang}
-                                      className="projects-tech-chip text-[10px] sm:text-xs px-2 py-0.5 border rounded-full"
-                                    >
+                                  {technologies.shown.map((lang) => (
+                                    <span key={lang} className="projects-tech-chip">
                                       {lang}
                                     </span>
                                   ))}
+                                  {technologies.hidden.length > 0 && (
+                                    <span
+                                      className="projects-tech-chip projects-tech-more"
+                                      title={technologies.hidden.join(", ")}
+                                    >
+                                      <span aria-hidden="true">+{technologies.hidden.length}</span>
+                                      <span className="sr-only">
+                                        {format(copy.moreTechnologies, {
+                                          count: technologies.hidden.length,
+                                          names: technologies.hidden.join(", "),
+                                        })}
+                                      </span>
+                                    </span>
+                                  )}
                                 </div>
 
                                 <div className="projects-repo-metadata">

@@ -2,6 +2,9 @@ import type { Dictionary } from "../types";
 
 const sv: Dictionary = {
   common: {
+    errorId: "Fel-id",
+    copyErrorId: "Kopiera fel-id",
+    errorIdCopied: "Fel-id kopierat",
     receiving: "Tar emot {name}…",
     retry: "Försök igen",
     somethingWentWrong: "Något gick fel",
@@ -26,7 +29,7 @@ const sv: Dictionary = {
     chooseLanguage: "Välj språk",
   },
   theme: { dark: "Byt till mörkt läge", light: "Byt till ljust läge" },
-  footer: { rights: "Alla rättigheter förbehållna.", privacy: "Integritet" },
+  footer: { rights: "Alla rättigheter förbehållna.", privacy: "Integritet", source: "Källkod" },
   metadata: {
     jobTitle: "Mjukvaruutvecklare",
     siteTitle: "Mouaz Naji – Portfolio",
@@ -70,6 +73,8 @@ const sv: Dictionary = {
     title: "Sidan hittades inte",
     body: "Sidan du letar efter finns inte eller har flyttats.",
     home: "Tillbaka till startsidan",
+    didYouMean: "Menade du {page}?",
+    pages: "Sidor på webbplatsen",
   },
   home: {
     hello: "Hej!",
@@ -131,6 +136,7 @@ const sv: Dictionary = {
     endOfHistory: "Slut på historiken",
     repositoryCount: "{count} kodarkiv",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} teknologier till: {names}",
     repositoryStats: "Stjärnor: {stars}; Bevakare: {watchers}; Forks: {forks}",
     categories: { "Full-Stack": "Fullstack", Build: "Byggverktyg", Mobile: "Mobil", Systems: "System" },
   },
@@ -167,6 +173,8 @@ const sv: Dictionary = {
     maintainer: "Ansvarig",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "Fullstackutvecklare baserad i Sverige.",
+    copyEmail: "Kopiera e-postadressen",
+    emailCopied: "E-postadressen kopierades",
     profileVerified: "Verifierad profil",
     write: "Skriv",
     preview: "Förhandsgranska",
