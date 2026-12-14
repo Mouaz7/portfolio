@@ -132,7 +132,7 @@ describe("skills card contrast pass", () => {
     const blurb = screen.getByText(
       "Interfaces, frameworks, and app experiences for the browser and mobile."
     );
-    const label = screen.getByText("React");
+    const label = screen.getByText("React").parentElement!;
 
     expect(card).toHaveStyle({ width: "360px", height: "270px" });
     expect(card.className).toContain("skills-card-surface");
@@ -184,6 +184,26 @@ describe("skills card contrast pass", () => {
     expect(screen.queryByRole("link", { name: "View projects using Next.js" })).not.toBeInTheDocument();
     expect(container.querySelector('[data-skill-project-unavailable="Next.js"]'))
       .toHaveAttribute("title", "No published projects using Next.js yet");
+  });
+
+  it("marks only the skills that open their projects", () => {
+    const { container } = render(
+      <SkillCard
+        categoryKey="frontend"
+        title="Frontend"
+        blurb="Browser interfaces."
+        items={sampleItems}
+        cardW={360}
+        cardRatio={4 / 3}
+        cardIndex={0}
+        projectSkillNames={new Set(["React"])}
+      />,
+    );
+
+    const markers = container.querySelectorAll("[data-skill-project-marker]");
+    expect(markers).toHaveLength(1);
+    expect(markers[0]).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("link", { name: "View projects using React" })).toContainElement(markers[0] as HTMLElement);
   });
 
   it("puts concept line icons on an accent chip and leaves product logos bare", () => {

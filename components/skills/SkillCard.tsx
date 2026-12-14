@@ -435,8 +435,27 @@ export const SkillCard = memo(function SkillCard({
                       ? "h-[18px] text-[14px] leading-[18px]"
                       : "h-[16px] text-[12px] leading-[16px]"
                   }`}
+                  data-has-projects={hasProjects ? "true" : undefined}
                 >
-                  {displayName}
+                  <span className={styles.skillLabelText}>{displayName}</span>
+                  {/* A link-coloured arrow follows the skills that open their
+                      projects (the link's name already says so). When it does
+                      not fit beside the name it wraps onto the clipped second
+                      line, so a long label never loses letters to it. */}
+                  {hasProjects && (
+                    <>
+                      {"\u200b"}
+                      <svg
+                        aria-hidden
+                        className={styles.projectMarker}
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        data-skill-project-marker
+                      >
+                        <path d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z" />
+                      </svg>
+                    </>
+                  )}
                 </div>
               </>
             );

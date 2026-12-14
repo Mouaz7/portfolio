@@ -352,6 +352,31 @@
   letter-spacing: -0.01em;
 }
 
+/* Linked labels may wrap, but only the arrow can reach the clipped second
+   line: the name itself stays on one line and still ends in an ellipsis. */
+.skillLabel[data-has-projects="true"] {
+  white-space: normal;
+}
+
+.skillLabelText {
+  white-space: nowrap;
+}
+
+.projectMarker {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-inline-start: 2px;
+  color: var(--git-accent);
+  opacity: 0.85;
+  vertical-align: -0.04em;
+}
+
+/* Arabic labels end on the left, so there the arrow points left. */
+:global(html[dir="rtl"]) .projectMarker {
+  transform: scaleX(-1);
+}
+
 .activityBar {
   position: relative;
   z-index: 1;
