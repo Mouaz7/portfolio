@@ -22,6 +22,7 @@ import { localeDirection } from "@/lib/i18n/config";
 import { NavigationExperienceProvider } from "@/components/navigation/NavigationExperienceProvider";
 import StructuredData from "@/components/seo/StructuredData";
 import KeyboardShortcuts from "@/components/navigation/KeyboardShortcuts";
+import NavigationProgress from "@/components/navigation/NavigationProgress";
 import { inlineHeadScripts } from "@/lib/security/inline-scripts.cjs";
 
 const siteUrl = getSiteUrl();
@@ -135,6 +136,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ErrorReporter />
             {children}
             <KeyboardShortcuts />
+            <NavigationProgress />
             {process.env.VERCEL === "1" && (
               <>
                 <Analytics />

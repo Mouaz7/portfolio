@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localizedPath } from "@/lib/i18n/config";
 import { GO_TO_ROUTES, isTypingTarget, SEQUENCE_TIMEOUT_MS } from "@/lib/navigation/shortcuts";
+import { NAVIGATION_START_EVENT } from "./NavigationProgress";
 
 /**
  * Keyboard shortcuts in GitHub style: "/" focuses the search field on the
@@ -29,7 +30,9 @@ export default function KeyboardShortcuts() {
         const route = GO_TO_ROUTES[event.key.toLowerCase()];
         if (route) {
           event.preventDefault();
-          router.push(localizedPath(route, locale));
+          const target = localizedPath(route, locale);
+          if (target !== window.location.pathname) window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
+          router.push(target);
         }
         return;
       }

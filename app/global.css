@@ -570,3 +570,62 @@ html .contact-page {
   --contact-box-border-focus: var(--navigation-accent);
   --contact-box-focus-ring: color-mix(in srgb, var(--navigation-accent) 30%, transparent);
 }
+
+/* GitHub-style navigation progress. Only transform and opacity animate, so
+   the line costs no layout or paint work on the main thread. */
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  background: var(--navigation-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--navigation-accent) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+html[dir="rtl"] .navigation-progress {
+  transform-origin: right center;
+}
+
+html[data-navigation="pending"] .navigation-progress {
+  animation: navigation-progress-trickle 10s cubic-bezier(0.08, 0.7, 0.2, 1) 120ms both;
+}
+
+html[data-navigation="done"] .navigation-progress {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 180ms ease-out, opacity 220ms ease-out 180ms;
+}
+
+@keyframes navigation-progress-trickle {
+  0% { opacity: 1; transform: scaleX(0.08); }
+  8% { transform: scaleX(0.45); }
+  30% { transform: scaleX(0.7); }
+  100% { opacity: 1; transform: scaleX(0.94); }
+}
+
+/* The fallback keeps the space under the header empty and calm. */
+.route-loading {
+  min-height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigation="pending"] .navigation-progress {
+    animation: none;
+    opacity: 1;
+    transform: scaleX(0.6);
+  }
+
+  html[data-navigation="done"] .navigation-progress {
+    transition: opacity 150ms linear;
+  }
+}
+
+@media print {
+  .navigation-progress {
+    display: none;
+  }
+}
