@@ -371,21 +371,8 @@
     padding-right: max(clamp(18px, 4vw, 60px), env(safe-area-inset-right));
   }
 
-  .root :global(.site-header-nav) {
-    display: flex !important;
-  }
-
-  .root :global(.site-header-mobile-controls) {
-    display: none !important;
-  }
-
-  .root :global(.site-header-mobile-backdrop) {
-    display: none !important;
-  }
-
-  .root :global(.site-header-mobile-panel) {
-    display: none !important;
-  }
+  /* The navigation follows the Header's own 900px breakpoint, as on every
+     other page: the menu button up to 899px, the inline links from 900px. */
 
   .root .mobileHello {
     position: absolute;
