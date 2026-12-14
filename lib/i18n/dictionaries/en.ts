@@ -109,6 +109,8 @@ const en = {
   },
   projects: {
     repositoriesShown: "Repositories shown: {count}",
+    /** Read out after a category is chosen. */
+    categoryRepositoriesShown: "{category}. Repositories shown: {count}",
     clearFilters: "Clear filters",
     linkContext: "for {name} (opens in a new tab)",
     title: "Projects",

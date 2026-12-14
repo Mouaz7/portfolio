@@ -111,6 +111,7 @@ const sv: Dictionary = {
   },
   projects: {
     repositoriesShown: "Visade kodarkiv: {count}",
+    categoryRepositoriesShown: "{category}. Visade kodarkiv: {count}",
     clearFilters: "Rensa filter",
     linkContext: "för {name} (öppnas i en ny flik)",
     title: "Projekt",

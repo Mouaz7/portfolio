@@ -112,6 +112,7 @@ const ar: Dictionary = {
   },
   projects: {
     repositoriesShown: "المستودعات المعروضة: {count}",
+    categoryRepositoriesShown: "{category}. المستودعات المعروضة: {count}",
     clearFilters: "مسح عوامل التصفية",
     linkContext: "الخاص بـ{name} (يُفتح في علامة تبويب جديدة)",
     title: "المشاريع",

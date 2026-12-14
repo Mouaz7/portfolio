@@ -253,6 +253,22 @@ describe("projects page layout guards", () => {
     expect(screen.queryByText("Concurrency Systems")).not.toBeInTheDocument();
   });
 
+  it("announces the repository count after a category is chosen", () => {
+    const { container } = render(
+      <ProjectsPage initialProjects={sampleProjects} initialRepositoryStats={{}} />,
+    );
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+
+    fireEvent.click(screen.getByRole("button", { name: /Systems/i }));
+    fireEvent.animationEnd(container.querySelector(".projects-category-content")!, {
+      animationName: "projectCategoryExit",
+    });
+    // The same region (outside the list that is rebuilt per category).
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status).toHaveTextContent(/^Systems\. Repositories shown: \d+$/);
+  });
+
   it("links the now-public AegisDB repository", () => {
     render(<ProjectsPage initialProjects={[aegisDbPreview("en")]} initialRepositoryStats={{}} />);
     expect(screen.getByRole("heading", { name: "AegisDB" })).toBeInTheDocument();

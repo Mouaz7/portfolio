@@ -130,6 +130,9 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
   );
   const [nextCategory, setNextCategory] = useState<string | null>(null);
   const [isCategoryExiting, setIsCategoryExiting] = useState(false);
+  // Set by the visitor's first category choice; the count is announced from
+  // then on, not on page load.
+  const [categoryChosen, setCategoryChosen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [repositoryType, setRepositoryType] =
     useState<RepositoryTypeFilter>("all");
@@ -296,6 +299,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
 
   const selectCategory = (category: string) => {
     if (category === activeCategory || isCategoryExiting) return;
+    setCategoryChosen(true);
     setLanguageFilter("all");
     if (prefersReducedMotion) {
       setOpenCategory(category);
@@ -507,6 +511,20 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                 <span className="projects-mobile-build-status">{copy.actionsPassed}</span>
               </div>
             )}
+
+            {/* Announces how many repositories the category, search and
+                filters leave. Outside the list, which is rebuilt for each
+                category, so the region stays and its new text is read. */}
+            <p role="status" className="sr-only" style={SCREEN_READER_ONLY}>
+              {categoryChosen && activeCategory && !isCategoryExiting
+                ? format(copy.categoryRepositoriesShown, {
+                  category: copy.categories[activeCategory as keyof typeof copy.categories] ?? activeCategory,
+                  count: displayedProjects.length,
+                })
+                : filtersActive
+                  ? format(copy.repositoriesShown, { count: displayedProjects.length })
+                  : ""}
+            </p>
 
             {/* Horizontal List Layout */}
             <div ref={scrollerRef} className="projects-shell-scroller flex-1 min-h-0 overflow-auto scrollbar-thin scrollbar-thumb-cornflowerblue-100/30 scrollbar-track-transparent">
@@ -743,10 +761,6 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                         <span>{format(copy.repositoryCount, { count: 1 })}</span>
                       </div>
                     )}
-                    {/* Announces how many repositories the search and filters leave. */}
-                    <p role="status" className="sr-only">
-                      {filtersActive ? format(copy.repositoriesShown, { count: displayedProjects.length }) : ""}
-                    </p>
                     {displayedProjects.length === 0 && (
                       <StateBlock
                         compact
