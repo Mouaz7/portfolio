@@ -7,6 +7,9 @@ import { logServerError } from "@/lib/security/safe-logger.server";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+// The database round trip must answer well inside a monitor's own timeout.
+const DATABASE_CHECK_TIMEOUT_MS = 3_000;
+
 export async function GET(request: Request) {
   if (!hasValidBearerSecret(request, [process.env.CRON_SECRET])) {
     return NextResponse.json(
@@ -17,10 +20,16 @@ export async function GET(request: Request) {
 
   try {
     assertProductionSecurityConfig();
-    const { error } = await supabase.from("site_profile").select("id").limit(1);
+    // A HEAD request for one public row: a real round trip through PostgREST
+    // and RLS that returns no data.
+    const { error } = await supabase
+      .from("site_profile")
+      .select("id", { head: true })
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(DATABASE_CHECK_TIMEOUT_MS));
     if (error) throw error;
     return NextResponse.json(
-      { ok: true },
+      { ok: true, status: "ok" },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -29,7 +38,7 @@ export async function GET(request: Request) {
       status: 503,
     });
     return NextResponse.json(
-      { ok: false },
+      { ok: false, status: "degraded" },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }

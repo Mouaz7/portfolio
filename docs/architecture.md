@@ -285,7 +285,7 @@ The proxy builds a per-request nonce CSP. Production also sends HSTS, `X-Frame-O
 
 | Route | Credential | Behavior |
 | --- | --- | --- |
-| `/api/internal/health` | `CRON_SECRET` | Uncached read-only Supabase connectivity check. |
+| `/api/internal/health` | `CRON_SECRET` | Uncached read-only Supabase round trip with a 3 s timeout; `503` with `status: "degraded"` when it fails. |
 | `/api/internal/revalidate` | `REVALIDATE_SECRET` | Revalidates allowlisted application cache tags. |
 | `/api/internal/contact-cleanup` | `CRON_SECRET` | Removes expired non-sending submissions and private upload objects. |
 
@@ -295,7 +295,7 @@ The proxy builds a per-request nonce CSP. Production also sends HSTS, `X-Frame-O
 
 Vercel Cron authenticates with `Authorization: Bearer <CRON_SECRET>`.
 
-`/api/health` is an uncached (`no-store`) shallow check and does not query the database, so the uptime workflow always sees the current state. `/api/internal/health` is authenticated, uncached, and performs the real read-only Supabase query.
+`/api/health` is an uncached (`no-store`) shallow check of the production settings (the Supabase URL and read key included) and does not query the database, so the uptime workflow always sees the current state. `/api/internal/health` is authenticated, uncached, and performs the real read-only Supabase query.
 
 ## GitHub synchronization
 
