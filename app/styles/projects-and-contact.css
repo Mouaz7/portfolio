@@ -229,21 +229,6 @@ html.light {
   overflow: visible;
 }
 
-.rail-dot::before {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  content: "";
-}
-
-.rail-dot::before {
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.86) 0 18%, transparent 46%),
-    radial-gradient(circle at 68% 78%, color-mix(in srgb, var(--rail-color) 76%, white 24%), transparent 58%);
-  opacity: 0.62;
-  mix-blend-mode: screen;
-}
 
 
 @keyframes rail-flow {
