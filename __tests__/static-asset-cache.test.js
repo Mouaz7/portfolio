@@ -3,12 +3,12 @@ const { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } = require("next/const
 const nextConfig = require("../next.config");
 
 const assetSources = [
-  "/brand/:path*",
-  "/contact/:path*",
-  "/home/:path*",
-  "/journey/:path*",
-  "/project-icons/:path*",
-  "/skill-icons/:path*",
+  "/brand/:path+",
+  "/contact/:path+",
+  "/home/:path+",
+  "/journey/:path+",
+  "/project-icons/:path+",
+  "/skill-icons/:path+",
 ];
 
 test("production caches public images for a day, revalidates them in the background, and does not cache API responses", async () => {

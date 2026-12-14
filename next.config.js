@@ -143,7 +143,9 @@ const nextConfig = (phase) => ({
         ],
       },
       ...STATIC_ASSET_DIRECTORIES.map((directory) => ({
-        source: `/${directory}/:path*`,
+        // :path+ needs at least one segment, so the rule covers files under
+        // /contact/ and /journey/ but never the /contact and /journey pages.
+        source: `/${directory}/:path+`,
         headers: [
           { key: "Content-Security-Policy", value: STATIC_ASSET_CSP },
           ...(phase === PHASE_DEVELOPMENT_SERVER

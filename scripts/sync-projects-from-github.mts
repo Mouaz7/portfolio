@@ -131,7 +131,9 @@ async function refreshAuditedTechnologiesOnly() {
   const { data, error } = await supabase
     .from("project")
     .select("id, github_full_name, languages, source_kind")
-    .eq("is_active", true);
+    .eq("is_active", true)
+    // Projects with sync turned off are curated by hand: leave them alone.
+    .eq("sync_enabled", true);
   if (error) throw error;
 
   const rows = (data ?? []) as StoredProjectTechnologyRow[];
@@ -231,6 +233,12 @@ async function syncProjects() {
   const seen = rows
     .filter((row) => row.source_kind === "github" && row.github_full_name)
     .map((row) => row.github_full_name!);
+  // An empty listing means GitHub answered oddly (renamed or flagged account),
+  // not that every repository was deleted. Syncing it would hide every
+  // project, and hidden projects are never touched again.
+  if (seen.length === 0) {
+    throw new Error("GitHub returned no repositories; refusing to hide every synced project.");
+  }
 
   const { data, error } = await supabase.rpc("sync_github_projects", {
     p_rows: rows,

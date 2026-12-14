@@ -41,13 +41,12 @@ async function loadHomeContent(locale: Locale): Promise<HomeContent> {
 
     const profile = profileResult.data;
     const roles = (roleResult.data ?? [])
-      .map((role, index) => {
+      .map((role) => {
         const translated = translatedFields(translations, "home_role", role.id);
-        return String(
-          translated.label
-          ?? (locale === "en" ? role.label : fallback.roleWords[index])
-          ?? "",
-        ).trim();
+        // An untranslated role keeps its English label. Pairing it with the
+        // static fallback list by position showed an unrelated word as soon
+        // as a role was added or reordered.
+        return String(translated.label ?? role.label ?? "").trim();
       })
       .filter(Boolean);
     const capabilities = (capabilityResult.data ?? [])
