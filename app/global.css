@@ -559,26 +559,86 @@ html[data-legacy="js"] .contact-js-notice {
    around small controls so each reaches at least 44px on touch screens. */
 .header-control::after,
 .projects-mobile-repo-links a::after,
-.contact-field-action::after {
+.projects-mobile-card-title a::after,
+.contact-field-action::after,
+.contact-editor-tabs button::after,
+.contact-page .contact-send-button button::after,
+.contact-page .contact-mobile-social-link::after,
+.journey-copy-hash::after {
   content: "";
   position: absolute;
 }
 
+/* Insets count from the padding box, so a 1px border needs 1px more. */
 .header-control::after {
-  inset: -4px;
+  inset: -5px;
 }
 
 .projects-mobile-repo-links a,
-.contact-field-action {
+.projects-mobile-card-title a,
+.contact-field-action,
+.contact-page .contact-mobile-social-link,
+.journey-copy-hash {
   position: relative;
 }
 
+/* The card packs two rows of links into little height: the stats take the
+   gap above them (and the edge of the technology chips, which are not
+   links), the repository links the room below them. Neither area reaches
+   another link's visible box. */
 .projects-mobile-repo-links a::after {
-  inset: -16px -4px;
+  inset-block: -8px -25px;
+  inset-inline: -2px;
+}
+
+.projects-mobile-repo-links a:first-of-type::after {
+  inset-inline-start: -8px;
+}
+
+.projects-mobile-repo-links a:last-of-type::after {
+  inset-inline-end: -8px;
+}
+
+.projects-mobile-card-title a::after {
+  inset-block: -14.5px;
+  inset-inline: 0;
 }
 
 .contact-field-action::after {
   inset: -14px -6px;
+}
+
+.contact-editor-tabs button::after {
+  inset: -14px 0 -4px;
+}
+
+.contact-page .contact-send-button button::after,
+.contact-page .contact-mobile-social-link::after {
+  inset: -3px;
+}
+
+.journey-copy-hash::after {
+  inset-block: -16px;
+  inset-inline: 0;
+}
+
+/* The message box no longer clips (the tabs' touch areas reach above it),
+   so its first and last rows round their own corners. */
+.contact-page .contact-message-field {
+  overflow: visible;
+}
+
+.contact-editor-tabs {
+  border-radius: 5px 5px 0 0;
+}
+
+.contact-changed-files,
+.contact-page .contact-attachment-toolbar {
+  border-radius: 0 0 5px 5px;
+}
+
+.contact-page .contact-send-button button {
+  overflow: visible;
 }
 
 /* Focus on contact fields uses the text-safe accent, which keeps at least

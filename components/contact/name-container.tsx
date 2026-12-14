@@ -24,11 +24,16 @@ const NameContainer: NextPage<Props> = ({
   const showReq = required && !valueForRequired.trim();
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 w-full ">
+    // Relative: the label's touch area below spans the whole field.
+    <div className="relative flex min-w-0 flex-col gap-2 w-full ">
       {!!titlePlaceholder && (
+        // The label's invisible ::after covers the label, the gap and the
+        // field plus 4px around it, so a tap near the field still focuses it
+        // (44px+ target). The field itself sits above it and keeps its own
+        // taps, caret placement included.
         <label
           htmlFor={id}
-          className="relative inline-flex items-center gap-2 cursor-pointer select-none"
+          className="inline-flex items-center gap-2 cursor-pointer select-none after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
         >
           <b className="relative">{titlePlaceholder}</b>
           {showReq && (

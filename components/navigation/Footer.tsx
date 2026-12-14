@@ -18,8 +18,8 @@ const PRIVACY_LINK_CLASS = [
   "text-inherit underline-offset-2 hover:underline focus-visible:underline",
   // --navigation-accent keeps the focus ring at ≥3:1 in the light theme too.
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navigation-accent)]",
-  // An invisible larger tap area around the small text.
-  "after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-['']",
+  // An invisible tap area around the small text, 44px tall.
+  "after:absolute after:-inset-x-1.5 after:-inset-y-3.5 after:content-['']",
   // Relative (not static) so the tap area stays around the link itself.
   "min-[676px]:relative min-[676px]:bottom-auto min-[676px]:start-auto min-[676px]:ms-2",
 ].join(" ");

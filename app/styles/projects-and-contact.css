@@ -110,7 +110,6 @@ html.light {
 .projects-filter-chip {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   background: var(--projects-filter-idle-bg);
   border-color: var(--projects-row-border);
   color: var(--projects-filter-idle-text);
@@ -118,8 +117,11 @@ html.light {
   border-radius: 6px;
 }
 
+/* No drawing, only a touch area: 44px tall around the 36px chip. */
 .projects-filter-chip::before {
-  content: none;
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 
 .projects-filter-chip::after {
@@ -597,10 +599,6 @@ html.light {
     box-shadow: none;
   }
 
-  .projects-filter-chip::before {
-    content: none;
-  }
-
   .projects-filter-chip::after {
     opacity: 1;
     transform: scaleX(0.72);
@@ -688,6 +686,13 @@ html.light {
     border-radius: 6px;
     background: var(--projects-row-bg) !important;
     box-shadow: var(--projects-row-shadow) !important;
+  }
+
+  /* Every layer rounds its own corners, so the card needs no clipping,
+     which would cut the links' touch areas off at its edge. */
+  .projects-mobile-card-row,
+  .projects-mobile-card-inner {
+    overflow: visible;
   }
 
   .projects-mobile-card-inner {
@@ -886,7 +891,11 @@ html.light {
     align-self: center;
   }
 
+  /* The title truncates, which clips its link; padding that the margin
+     takes back gives the link's touch area room without moving anything. */
   .projects-mobile-card-title {
+    margin-block: -15px;
+    padding-block: 15px;
     font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: -0.025em;
@@ -942,9 +951,12 @@ html.light {
     transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   }
 
+  /* Touch area (44px): the gap above the row and the lower edge of the
+     technology chips, which are not links; the repository links below
+     take the space under the row (app/global.css). */
   .projects-mobile-repo-stat::before {
     position: absolute;
-    inset: -2px 0;
+    inset: -16.5px 0 -4.5px;
     content: "";
   }
 
@@ -1081,7 +1093,6 @@ html.light {
     min-width: 0;
     align-items: center;
     gap: 0.32rem;
-    overflow: hidden;
   }
 
   .projects-mobile-repo-links::before {
@@ -1099,12 +1110,6 @@ html.light {
     color: var(--projects-success-text);
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .projects-mobile-repo-links a::before {
-    position: absolute;
-    inset: -7px -3px;
-    content: "";
   }
 
   .projects-mobile-repo-links a:hover,
