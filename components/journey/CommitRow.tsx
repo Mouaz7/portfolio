@@ -196,7 +196,10 @@ export default function CommitRow({
                   className="line-clamp-2 min-w-0 text-[12px] font-semibold leading-[1.18] text-white"
                   style={{ textWrap: "pretty" }}
                 >
+                  {/* The commit-type prefix is decoration here: the heading
+                      should read as its subject alone. */}
                   <span
+                    aria-hidden
                     className="mr-1 text-[11px] font-semibold"
                     style={{ fontFamily: MONO, color: "var(--accent)" }}
                   >

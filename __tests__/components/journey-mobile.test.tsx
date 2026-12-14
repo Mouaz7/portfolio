@@ -144,6 +144,13 @@ describe("journey mobile layout", () => {
     });
   });
 
+  it("names mobile commit headings by their subject, without the type prefix", () => {
+    render(<GitGraph items={sampleItems} mobileStage />);
+    const heading = screen.getByRole("heading", { name: "Student Mentor" });
+    // Still drawn, only hidden from assistive technology.
+    expect(heading).toHaveTextContent(/^(edu|feat):\s*Student Mentor$/);
+  });
+
   it("uses known org logos instead of the fallback avatar in mobile mode", () => {
     const { container } = render(<GitGraph items={sampleItems} mobileStage />);
 
