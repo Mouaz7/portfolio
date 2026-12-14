@@ -166,6 +166,8 @@ const en = {
     maintainer: "Maintainer",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "Full-stack developer based in Sweden.",
+    copyEmail: "Copy email address",
+    emailCopied: "Email address copied",
     profileVerified: "Verified profile",
     write: "Write",
     preview: "Preview",

@@ -19,6 +19,38 @@ import {
   validContactFileMetadata,
 } from "@/lib/contact/file-policy";
 
+const CONTACT_DRAFT_KEY = "contact-draft";
+
+type ContactDraft = { name: string; email: string; message: string };
+
+function readContactDraft(): ContactDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(CONTACT_DRAFT_KEY);
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const field = (key: keyof ContactDraft, max: number) => {
+      const entry = (value as Record<string, unknown>)[key];
+      return typeof entry === "string" ? entry.slice(0, max) : "";
+    };
+    return { name: field("name", NAME_MAX), email: field("email", EMAIL_MAX), message: field("message", MESSAGE_MAX) };
+  } catch {
+    return null;
+  }
+}
+
+function writeContactDraft(draft: ContactDraft) {
+  try {
+    if (!draft.name && !draft.email && !draft.message) {
+      window.sessionStorage.removeItem(CONTACT_DRAFT_KEY);
+    } else {
+      window.sessionStorage.setItem(CONTACT_DRAFT_KEY, JSON.stringify(draft));
+    }
+  } catch {
+    // Storage can be full or disabled (private mode); the form still works.
+  }
+}
+
 // The same limit the server enforces (lib/contact/file-policy.ts), in MB.
 const maxTotalMb = CONTACT_MAX_TOTAL_BYTES / (1024 * 1024);
 
@@ -173,6 +205,23 @@ const EmailForm: NextPage<Props> = ({
   useEffect(() => () => {
     if (sentTimerRef.current !== null) clearTimeout(sentTimerRef.current);
   }, []);
+
+  // Keep an unsent draft for this tab, so a reload or a visit to another
+  // page does not throw the message away. Attachments are not kept.
+  const draftRestoredRef = useRef(false);
+  useEffect(() => {
+    const draft = readContactDraft();
+    draftRestoredRef.current = true;
+    if (!draft) return;
+    setName((current) => current || draft.name);
+    setEmail((current) => current || draft.email);
+    setMessage((current) => current || draft.message);
+  }, []);
+
+  useEffect(() => {
+    if (!draftRestoredRef.current) return;
+    writeContactDraft({ name, email, message });
+  }, [name, email, message]);
 
   const { files, totalBytes, totalOk, addFiles, removeFile, clearFiles, fileKey } = useContactFiles(
     maxTotalMb,

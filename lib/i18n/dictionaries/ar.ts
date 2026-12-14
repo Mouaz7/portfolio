@@ -169,6 +169,8 @@ const ar: Dictionary = {
     maintainer: "المشرف",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "مطوّر Full-stack مقيم في السويد.",
+    copyEmail: "نسخ عنوان البريد الإلكتروني",
+    emailCopied: "تم نسخ عنوان البريد الإلكتروني",
     profileVerified: "ملف شخصي موثّق",
     write: "كتابة",
     preview: "معاينة",

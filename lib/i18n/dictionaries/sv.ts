@@ -168,6 +168,8 @@ const sv: Dictionary = {
     maintainer: "Ansvarig",
     maintainerHandle: "@Mouaz7",
     maintainerBio: "Fullstackutvecklare baserad i Sverige.",
+    copyEmail: "Kopiera e-postadressen",
+    emailCopied: "E-postadressen kopierades",
     profileVerified: "Verifierad profil",
     write: "Skriv",
     preview: "Förhandsgranska",

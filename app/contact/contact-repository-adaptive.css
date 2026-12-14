@@ -97,7 +97,7 @@
   }
 
   .contact-page .contact-profile-column {
-    border-right: 1px solid var(--contact-gh-border);
+    border-inline-end: 1px solid var(--contact-gh-border);
     background: var(--contact-gh-surface-muted);
     padding: 14px 18px 12px;
   }
@@ -398,13 +398,14 @@
     min-height: 35px;
   }
 
+  /* 40px keeps the icon row and the send button on one touch-friendly line. */
   .contact-page .contact-mobile-send button {
-    min-height: 37px;
+    min-height: 40px;
   }
 
   .contact-page .contact-mobile-social-link {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
   }
 
   .contact-page .contact-command-strip {

@@ -658,9 +658,9 @@ html.light .contact-page {
 }
 
 .contact-changed-files-heading > span small {
-  border-left: 1px solid var(--contact-gh-border);
-  margin-left: 2px;
-  padding-left: 8px;
+  border-inline-start: 1px solid var(--contact-gh-border);
+  margin-inline-start: 2px;
+  padding-inline-start: 8px;
   color: var(--contact-gh-orange);
   font: 600 0.58rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -781,7 +781,7 @@ html.light .contact-page {
 
 .contact-form-error {
   margin-top: 5px;
-  border-left: 2px solid var(--contact-gh-danger);
+  border-inline-start: 2px solid var(--contact-gh-danger);
   border-radius: 2px;
   background: color-mix(in srgb, var(--contact-gh-danger) 9%, transparent);
   padding: 5px 7px;
@@ -959,6 +959,45 @@ html.light .contact-page {
   color: var(--contact-gh-green);
 }
 
+.contact-profile-email {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.contact-profile-email code {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.contact-profile-copy {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--contact-gh-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--contact-gh-muted);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.contact-profile-copy svg {
+  width: 13px;
+  height: 13px;
+}
+
+.contact-profile-copy:hover,
+.contact-profile-copy:focus-visible {
+  border-color: var(--contact-gh-blue);
+  background: rgba(var(--contact-gh-blue-rgb), 0.07);
+  color: var(--contact-gh-blue);
+}
+
 .contact-profile-terminal p {
   margin-top: 4px;
   color: var(--contact-gh-subtle);
@@ -1053,7 +1092,7 @@ html.light .contact-page {
   .contact-page .contact-profile-column {
     display: grid;
     min-height: 0;
-    border-right: 1px solid var(--contact-gh-border);
+    border-inline-end: 1px solid var(--contact-gh-border);
     border-radius: 0;
     background: color-mix(in srgb, var(--contact-gh-surface-muted) 78%, transparent);
     padding: 13px;
@@ -1345,8 +1384,8 @@ html.light .contact-page {
 
   .contact-page .contact-mobile-social-link {
     display: inline-grid;
-    width: 31px;
-    height: 31px;
+    width: 40px;
+    height: 40px;
     flex: 0 0 auto;
     place-items: center;
     border-radius: 6px;
@@ -1469,13 +1508,13 @@ html.light .contact-page {
 
 .contact-page .contact-profile-details .contact-portrait-links a {
   border: 0;
-  border-right: 1px solid var(--contact-gh-border);
+  border-inline-end: 1px solid var(--contact-gh-border);
   border-radius: 0;
   background: var(--contact-gh-surface);
 }
 
 .contact-page .contact-profile-details .contact-portrait-links a:last-child {
-  border-right: 0;
+  border-inline-end: 0;
 }
 
 @media (min-width: 1200px) {
