@@ -1,5 +1,5 @@
 begin;
-select plan(40);
+select plan(42);
 
 select ok((select relrowsecurity from pg_class where oid = 'public.project'::regclass), 'project has RLS');
 select ok(to_regclass('public.site_cv') is null and to_regclass('public.profile') is null, 'unused CV and profile tables are removed');
@@ -43,7 +43,27 @@ values
   ('home_capability', 'pgtap-active-parent', 'sv', '{"title":"Synlig"}'::jsonb),
   ('home_capability', 'pgtap-inactive-parent', 'sv', '{"title":"Dold"}'::jsonb);
 
+insert into public.project (id, title, category, github_url, is_active, visibility)
+values
+  ('00000000-0000-4000-8000-00000000f001', 'Public test', 'Systems', 'https://github.com/Mouaz7/pgtap-public', true, 'public'),
+  ('00000000-0000-4000-8000-00000000f002', 'Private test', 'Systems', 'https://github.com/Mouaz7/pgtap-private', true, 'private');
+
+insert into public.content_translation (entity_type, entity_id, locale, fields)
+values
+  ('project', '00000000-0000-4000-8000-00000000f001', 'sv', '{"title":"Publik"}'::jsonb),
+  ('project', '00000000-0000-4000-8000-00000000f002', 'sv', '{"title":"Privat"}'::jsonb);
+
 set local role anon;
+select is(
+  (select count(*) from public.content_translation where entity_id = '00000000-0000-4000-8000-00000000f001'),
+  1::bigint,
+  'anon can read the translation of a public project'
+);
+select is(
+  (select count(*) from public.content_translation where entity_id = '00000000-0000-4000-8000-00000000f002'),
+  0::bigint,
+  'translations of a private project do not leak to anon'
+);
 select is(
   (select count(*) from public.content_translation where entity_id = 'pgtap-active-parent'),
   1::bigint,
