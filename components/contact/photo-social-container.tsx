@@ -1,9 +1,8 @@
 "use client";
 
 import type { NextPage } from "next";
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 import SocialIcon from "./SocialIcon";
 import { useContactLinks } from "./use-contact-links";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -17,19 +16,6 @@ type PhotoSocialContainerType = {
   className?: string;
   initialLinks?: ContactSocialLink[];
 };
-
-// Phones (<676px) never show the portrait (the profile column is hidden).
-const PORTRAIT_MEDIA = "(min-width: 676px)";
-const PHONE_MEDIA = "(max-width: 675px)";
-// A 1x1 transparent GIF: what a phone picks for the hidden portrait, so it
-// downloads nothing.
-const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const { props: portraitProps } = getImageProps({
-  src: "/home/portfolio-cutout-1600.webp",
-  alt: "Mouaz Naji",
-  fill: true,
-  sizes: "(min-width: 1200px) 310px, (min-width: 900px) 270px, 230px",
-});
 
 /** The GitHub profile link shows the handle instead of its title. */
 function isGitHubProfile(href: string) {
@@ -45,14 +31,6 @@ const PhotoSocialContainer: NextPage<PhotoSocialContainerType> = ({
   className = "",
   initialLinks,
 }) => {
-  // A preload in the server HTML, for wider screens only (the media query).
-  preload(portraitProps.src, {
-    as: "image",
-    imageSrcSet: portraitProps.srcSet,
-    imageSizes: portraitProps.sizes,
-    fetchPriority: "high",
-    media: PORTRAIT_MEDIA,
-  });
   const { dictionary } = useI18n();
   const copy = dictionary.contact;
   const links = useContactLinks(true, initialLinks);
@@ -108,19 +86,16 @@ const PhotoSocialContainer: NextPage<PhotoSocialContainerType> = ({
       <div className="contact-profile-portrait-row">
         <div className="contact-portrait-frame relative overflow-hidden">
           <div className="contact-portrait-aura" aria-hidden="true" />
-          {/* The portrait is the largest image on wider screens, so it loads
-              first there (preload and high priority); phones pick the empty
-              source and load nothing. */}
-          <picture>
-            <source media={PHONE_MEDIA} srcSet={EMPTY_IMAGE} />
-            <img
-              {...portraitProps}
-              alt={portraitProps.alt}
-              loading="eager"
-              fetchPriority="high"
-              className="relative z-[2] object-contain object-bottom"
-            />
-          </picture>
+          <Image
+            src="/home/portfolio-cutout-1600.webp"
+            alt="Mouaz Naji"
+            fill
+            priority
+            // Phones (<676px) never show this portrait, so they request the
+            // smallest variant instead of preloading a hidden 640–1080w image.
+            sizes="(max-width: 675px) 1px, (min-width: 1200px) 310px, (min-width: 900px) 270px, (min-width: 676px) 230px, 80vw"
+            className="relative z-[2] object-contain object-bottom"
+          />
         </div>
       </div>
 
