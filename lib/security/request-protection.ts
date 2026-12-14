@@ -35,6 +35,10 @@ export const PROTECTION_POLICIES: Record<ProtectedAction, ProtectionPolicy> = {
 };
 
 export type ProtectionContext = {
+  /**
+   * After this time (ms since epoch) a route starts no new slow step. A
+   * route that holds a lease past it must size the lease for one more step.
+   */
   deadline: number;
   ipHash: string;
   leaseId: string | null;
@@ -73,6 +77,7 @@ function parseBudget(data: Json | null): BudgetResult {
 }
 
 const SECURITY_STORE_TIMEOUT_MS = 5_000;
+const REQUEST_WORK_DEADLINE_MS = 40_000;
 const SECURITY_RELEASE_TIMEOUT_MS = 3_000;
 
 async function withSecurityStoreTimeout<T>(
@@ -209,7 +214,7 @@ export function identifyApiRequest(req: Request): ProtectionContext {
   const session = sessionIdentity(req);
   const remoteIp = clientAddress(req);
   return {
-    deadline: Date.now() + 40_000,
+    deadline: Date.now() + REQUEST_WORK_DEADLINE_MS,
     // Hash the network, not the address: an IPv6 /64 is one visitor.
     ipHash: hashIdentity(remoteIp ? clientNetwork(remoteIp) : `session:${session.id}`),
     leaseId: null,
@@ -306,13 +311,14 @@ export async function acquireConcurrency(
   context: ProtectionContext,
   action: string,
   limit: number,
+  leaseSeconds: number,
 ): Promise<boolean> {
   if (process.env.NODE_ENV === "test" && process.env.ENABLE_SECURITY_TESTS !== "1") return true;
   const { data, error } = await withSecurityStoreTimeout(
     supabaseAdmin.rpc("acquire_concurrency_lease", {
       p_action: action,
       p_concurrency_limit: limit,
-      p_lease_seconds: 45,
+      p_lease_seconds: leaseSeconds,
       p_session_hash: context.sessionHash,
     }),
   );

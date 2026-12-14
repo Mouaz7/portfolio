@@ -171,12 +171,15 @@ describe("API request protection", () => {
   it("acquires a dedicated concurrency lease and handles exhaustion", async () => {
     const context = identifyApiRequest(new Request("https://example.test"));
     rpcMock.mockResolvedValueOnce({ data: "22222222-2222-2222-2222-222222222222", error: null });
-    await expect(acquireConcurrency(context, "contact_send", 2)).resolves.toBe(true);
+    await expect(acquireConcurrency(context, "contact_send", 2, 120)).resolves.toBe(true);
     expect(context.leaseId).toBe("22222222-2222-2222-2222-222222222222");
+    expect(rpcMock).toHaveBeenLastCalledWith("acquire_concurrency_lease", expect.objectContaining({
+      p_lease_seconds: 120,
+    }));
     rpcMock.mockResolvedValueOnce({ data: null, error: null });
-    await expect(acquireConcurrency(context, "contact_send", 2)).resolves.toBe(false);
+    await expect(acquireConcurrency(context, "contact_send", 2, 120)).resolves.toBe(false);
     rpcMock.mockResolvedValueOnce({ data: null, error: new Error("db") });
-    await expect(acquireConcurrency(context, "contact_send", 2)).rejects.toThrow("db");
+    await expect(acquireConcurrency(context, "contact_send", 2, 120)).rejects.toThrow("db");
   });
 
   it("rejects media type, announced length, streamed overflow and malformed JSON before parsing", async () => {

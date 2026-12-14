@@ -331,6 +331,28 @@ describe("/api/contact/send", () => {
     consoleError.mockRestore();
   });
 
+  it("starts no SMTP delivery after the request deadline and fails the claim", async () => {
+    const start = Date.now();
+    const clock = jest.spyOn(Date, "now");
+    // The scan finishes after the 40 s request deadline.
+    scanMock.mockImplementation(async () => {
+      clock.mockReturnValue(start + 41_000);
+      return { status: "clean" };
+    });
+
+    try {
+      const response = await POST(sendRequest({ submissionId: token }));
+
+      expect(response.status).toBe(503);
+      await expect(response.json()).resolves.toMatchObject({ code: "send_timeout" });
+      expect(mailMock).not.toHaveBeenCalled();
+      expect(statusUpdateResult).toHaveBeenCalledWith("id", ID);
+      expect(remove).toHaveBeenCalledWith([`${ID}/brief.pdf`]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("rejects malformed request media before database work", async () => {
     const response = await POST(sendRequest(
       { submissionId: token },

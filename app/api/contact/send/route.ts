@@ -30,6 +30,24 @@ import {
 import { isCrossSiteRequest } from "@/lib/security/fetch-site";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
+// The send lease must outlive the request, or a third send could start while
+// two are still running. No slow step starts after the request deadline (40 s),
+// so the longest run is the deadline plus one step: an attachment (download
+// and status update 10 s each with the admin client timeout, scan at most
+// 15 s) or SMTP (about 40 s), then the status update, cleanup and release.
+// That is under 110 s; the lease adds a margin.
+const SEND_LEASE_SECONDS = 120;
+
+class SendDeadlineError extends ContactSubmissionError {
+  constructor() {
+    super(503, "The message could not be sent in time.", "send_timeout");
+  }
+}
+
+function ensureBeforeDeadline(deadline: number) {
+  if (Date.now() > deadline) throw new SendDeadlineError();
+}
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -59,7 +77,7 @@ export async function POST(req: Request) {
 
     // Take the lease before any database or storage work, so a burst of
     // requests is turned away before it costs queries.
-    if (!(await acquireConcurrency(securityContext, "contact_send", 2))) {
+    if (!(await acquireConcurrency(securityContext, "contact_send", 2, SEND_LEASE_SECONDS))) {
       return secureResponse(
         NextResponse.json(
           { ok: false, error: "Service is busy.", code: "busy" },
@@ -101,6 +119,7 @@ export async function POST(req: Request) {
     const attachments: Array<{ data: Buffer; name: string; type: string }> = [];
     let downloadedTotal = 0;
     for (const upload of uploads) {
+      ensureBeforeDeadline(securityContext.deadline);
       const { data, error } = await storage.download(upload.object_path);
       if (error || !data) throw error ?? new Error("Attachment missing");
       const buffer = Buffer.from(await data.arrayBuffer());
@@ -146,6 +165,7 @@ export async function POST(req: Request) {
       });
     }
 
+    ensureBeforeDeadline(securityContext.deadline);
     await sendContactMail({
       attachments,
       email: submission.email,
