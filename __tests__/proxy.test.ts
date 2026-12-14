@@ -19,11 +19,16 @@ describe("locale proxy", () => {
     expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
   });
 
-  it("keeps the path locale when an internal home rewrite sees an older cookie", () => {
-    const request = new NextRequest("https://portfolio.test/", {
+  it.each([
+    ["/", "ar", "en"],
+    ["/projects", "sv", "en"],
+    ["/sv/projects", "ar", "sv"],
+    ["/", "not-a-locale", "en"],
+  ])("ignores a client-sent x-locale header on %s", (path, sent, expected) => {
+    const request = new NextRequest(`https://portfolio.test${path}`, {
       headers: {
         cookie: "portfolio-locale=sv",
-        "x-locale": "ar",
+        "x-locale": sent,
       },
     });
 
@@ -31,7 +36,7 @@ describe("locale proxy", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
-    expect(response.headers.get("x-middleware-request-x-locale")).toBe("ar");
+    expect(response.headers.get("x-middleware-request-x-locale")).toBe(expected);
   });
 
   it("sets Arabic before rewriting an Arabic URL over a Swedish cookie", () => {
