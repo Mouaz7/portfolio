@@ -9,10 +9,25 @@ const githubFixtureURL = `http://127.0.0.1:${githubFixturePort}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,
+  // One retry absorbs a rare infrastructure hiccup; a test that needs more
+  // than that is flaky and must be fixed, not retried into a pass.
+  retries: process.env.CI ? 1 : 0,
+  // Hosted runners have four cores; two workers leave room for the server.
+  workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [["html", { open: "never" }], ["github"]] : "list",
+  // Without --project every project runs, so a local `npm run test:e2e`
+  // still covers everything. CI runs each project in its own job.
   projects: [
-    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "chromium",
+      testIgnore: ["accessibility.spec.ts", "weak-device.spec.ts"],
+      use: { browserName: "chromium" },
+    },
+    // Axe checks plus the screenshots that the pixel lock compares.
+    { name: "visual", testMatch: ["accessibility.spec.ts"], use: { browserName: "chromium" } },
+    // CPU-throttled timing measurements. They run alone, next to Lighthouse
+    // and the motion gate, so a busy shard cannot skew them.
+    { name: "performance", testMatch: ["weak-device.spec.ts"], use: { browserName: "chromium" } },
     { name: "firefox", testMatch: ["browser-compatibility.spec.ts", "skills-first-paint.spec.ts", "legacy-mode.spec.ts"], use: { browserName: "firefox" } },
     { name: "webkit", testMatch: ["browser-compatibility.spec.ts", "skills-first-paint.spec.ts", "legacy-mode.spec.ts"], use: { browserName: "webkit" } },
   ],
