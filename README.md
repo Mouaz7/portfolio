@@ -175,9 +175,9 @@ flowchart LR
 - **The contact form** goes through `/api/contact/prepare` and
   `/api/contact/send`: a short-lived session, optional Turnstile, rate limits
   and size checks run before anything is stored or sent.
-- **Content edits** in Supabase reach the site at once: a database webhook
-  calls `/api/internal/revalidate`, which clears only the cached data for the
-  table that changed.
+- **Content edits** in Supabase reach the site at once: a database trigger
+  calls `/api/internal/revalidate` through `pg_net`, which clears only the
+  cached data for the table that changed.
 
 The full picture, with data flow and every API route, is in the
 [architecture guide](docs/architecture.md).
@@ -289,7 +289,7 @@ Open **[localhost:3000](http://localhost:3000)** once the terminal prints
 | **Hosting** | Vercel, in the Dublin region next to the database |
 | **Production** | Every merge into `main` |
 | **Previews** | One per pull request |
-| **Content** | A Supabase database webhook refreshes the cached pages when content changes |
+| **Content** | A Supabase database trigger refreshes the cached pages when content changes |
 | **Checks** | The [quality gates](#-quality-gates) on every pull request and every push to `main` |
 | **Updates** | Dependabot proposes dependency updates every week |
 

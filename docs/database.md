@@ -135,7 +135,16 @@ How to refresh the site afterwards is described in [Deployment and CI](deploymen
 
 ## Cache updates after Studio edits
 
-Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. To publish a Supabase Studio edit immediately, create a Supabase Database Webhook (Database > Webhooks) for `INSERT`, `UPDATE` and `DELETE` on the content tables that sends a `POST` request to `https://your-domain/api/internal/revalidate` with the headers `Content-Type: application/json` and `Authorization: Bearer <REVALIDATE_SECRET>`. The endpoint reads the standard webhook body (`{ type, table, schema, record, old_record }`) and maps the table to a cache tag:
+Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. Studio edits are published at once by the migration `20261214150000_revalidate_content_webhook.sql`. After `INSERT`, `UPDATE` or `DELETE` on a content table, a trigger uses `pg_net` to `POST` the standard webhook body (`{ type, table, schema, record, old_record }`) to `/api/internal/revalidate` with `Authorization: Bearer <REVALIDATE_SECRET>`. Plain content tables fire once per statement; `content_translation` fires per row, because the route needs each row's `entity_type`.
+
+The address and the secret live in Supabase Vault, never in the repository. Create them once per project, with the same secret as `REVALIDATE_SECRET` in Vercel:
+
+```sql
+select vault.create_secret('https://your-domain/api/internal/revalidate', 'revalidate_url');
+select vault.create_secret('<REVALIDATE_SECRET>', 'revalidate_secret');
+```
+
+When you rotate the secret, update it in both places (`vault.update_secret` and the Vercel variable), then redeploy. Without the two Vault secrets (local stacks and CI) the trigger does nothing. Calls are logged in `net._http_response`. The endpoint maps the table to a cache tag:
 
 | Table | Cache tag |
 | --- | --- |
