@@ -162,6 +162,43 @@ describe("projects page layout guards", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it("shows when each repository was last updated, measured from the server render time", () => {
+    const renderedAt = Date.parse("2026-06-23T12:00:00Z");
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({
+          ...project,
+          visibility: "public" as const,
+        }))}
+        initialRepositoryStats={{
+          ...sampleRepositoryStats,
+          // The last push wins over GitHub's metadata update time.
+          "Mouaz7/portfolio": { ...sampleRepositoryStats["Mouaz7/portfolio"], pushedAt: "2026-06-22T09:00:00Z" },
+        }}
+        renderedAt={renderedAt}
+      />,
+    );
+
+    const updated = Array.from(container.querySelectorAll(".projects-repository-updated"));
+    expect(updated.map((element) => element.textContent)).toEqual([
+      "Updated last week",
+      "Updated yesterday",
+      "Updated last month",
+    ]);
+    expect(updated[1]).toHaveAttribute("dateTime", "2026-06-22T09:00:00Z");
+    expect(updated[1]).toHaveAttribute("title", "Jun 22, 2026");
+  });
+
+  it("leaves out the update time without a server render time", () => {
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={sampleRepositoryStats}
+      />,
+    );
+    expect(container.querySelector(".projects-repository-updated")).toBeNull();
+  });
+
   it("opens matching projects across categories from a skill link", () => {
     const pythonSystemsProject = {
       ...sampleProjects[5],

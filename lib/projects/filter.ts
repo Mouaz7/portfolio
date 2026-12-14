@@ -15,6 +15,14 @@ export function groupProjectsByCategory(projects: readonly Project[]): Record<st
   }, {} as Record<string, Project[]>);
 }
 
+/**
+ * When the repository last changed: the last push, like GitHub's "Updated"
+ * label, or the metadata update time when the push time is unknown.
+ */
+export function lastActivityAt(stats: RepositoryStats | undefined): string | undefined {
+  return stats?.pushedAt ?? stats?.updatedAt;
+}
+
 export type ProjectListOptions = {
   search: string;
   language: string;
@@ -70,7 +78,7 @@ export function filterAndSortProjects(projects: readonly Project[], options: Pro
         case "forks":
           return (rightStats?.forks ?? -1) - (leftStats?.forks ?? -1);
         case "updated":
-          return Date.parse(rightStats?.updatedAt ?? "1970-01-01") - Date.parse(leftStats?.updatedAt ?? "1970-01-01");
+          return Date.parse(lastActivityAt(rightStats) ?? "1970-01-01") - Date.parse(lastActivityAt(leftStats) ?? "1970-01-01");
         default:
           return 0;
       }

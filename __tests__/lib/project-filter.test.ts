@@ -70,4 +70,14 @@ describe("project list rules", () => {
     expect(ids("forks")).toEqual(["gamma", "alpha", "beta"]);
     expect(ids("updated")).toEqual(["gamma", "alpha", "beta"]);
   });
+
+  it("sorts by the last push when GitHub reports one", () => {
+    const pushed = {
+      ...repoStats,
+      "owner/beta": stats({ updatedAt: "2026-01-01T00:00:00Z", pushedAt: "2026-06-01T00:00:00Z" }),
+    };
+    expect(
+      filterAndSortProjects(projects, { ...base, sort: "updated", stats: pushed }).map((p) => p.id),
+    ).toEqual(["beta", "gamma", "alpha"]);
+  });
 });

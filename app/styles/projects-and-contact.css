@@ -425,6 +425,13 @@ html.light {
   font-size: 0.7rem;
 }
 
+.projects-repository-updated {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .projects-primary-language {
   display: inline-flex;
   min-width: 0;
@@ -1038,6 +1045,13 @@ html.light {
   .projects-mobile-branch svg {
     width: 0.52rem;
     height: 0.52rem;
+  }
+
+  .projects-mobile-updated {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .projects-mobile-repo-links {

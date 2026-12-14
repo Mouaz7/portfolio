@@ -6,6 +6,7 @@ import { iconPathToKey } from "@/lib/projects/githubSync";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { RepositoryStats } from "@/lib/projects/repository-stats.server";
 import { visibleProjectTechnologies } from "@/lib/projects/technology-filter";
+import RepositoryUpdated from "./RepositoryUpdated";
 
 interface ProjectCardProps {
   project: Project;
@@ -13,6 +14,8 @@ interface ProjectCardProps {
   branchName: string;
   categoryColor: { accent: string };
   repositoryStats?: RepositoryStats;
+  /** Server render time that "Updated … ago" is measured from. */
+  renderedAt?: number;
   /** Active technology filter and search, shown first among the chips. */
   highlightTechnologies?: readonly string[];
 }
@@ -23,6 +26,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   branchName,
   categoryColor,
   repositoryStats,
+  renderedAt,
   highlightTechnologies = [],
 }) => {
   const { dictionary, format } = useI18n();
@@ -185,6 +189,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 </>
               ) : <span>{copy.comingSoon}</span>}
             </span>
+            <RepositoryUpdated
+              stats={repositoryStats}
+              renderedAt={renderedAt}
+              className="projects-mobile-updated"
+            />
           </div>
         </div>
       </article>

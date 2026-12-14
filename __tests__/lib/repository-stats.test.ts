@@ -63,7 +63,7 @@ describe("repository stats", () => {
       if (input.startsWith(LIST_URL_PREFIX)) {
         return jsonResponse([
           listEntry("Mouaz7/alpha"),
-          listEntry("Mouaz7/beta"),
+          listEntry("Mouaz7/beta", { pushed_at: "2026-11-02T08:00:00Z" }),
           listEntry("Mouaz7/secret", { private: true }),
           listEntry("someone-else/alpha"),
         ]);
@@ -90,6 +90,7 @@ describe("repository stats", () => {
       updatedAt: "2026-10-01T00:00:00Z",
     });
     expect(stats["Mouaz7/beta"].watchers).toBe(1);
+    expect(stats["Mouaz7/beta"].pushedAt).toBe("2026-11-02T08:00:00Z");
     // One list request plus one lookup per requested repository owned by the user.
     expect(fetchMock).toHaveBeenCalledTimes(3);
     for (const [url, init] of fetchMock.mock.calls as Array<[string, RequestInit & { next?: unknown }]>) {

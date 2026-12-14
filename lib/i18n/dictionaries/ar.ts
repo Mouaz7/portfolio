@@ -137,6 +137,7 @@ const ar: Dictionary = {
     activity: "النشاط",
     actionsPassed: "الإجراءات ✓",
     recentlyUpdated: "المحدّثة مؤخرًا",
+    updated: "آخر تحديث {time}",
     noMatches: "لا توجد مستودعات تطابق عوامل التصفية الحالية.",
     showingTechnology: "مشاريع تستخدم {name}",
     clearTechnology: "عرض جميع المشاريع",

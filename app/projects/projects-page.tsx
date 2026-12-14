@@ -17,6 +17,7 @@ import {
   type ProjectCategory,
 } from "@/lib/projects/githubSync";
 import ProjectCard from "@/components/project/ProjectCard";
+import RepositoryUpdated from "@/components/project/RepositoryUpdated";
 import MobileGitGraph from "@/components/project/MobileGitGraph";
 import PageLoadingStage from "@/components/ui/PageLoadingStage";
 import { useLayoutMeasured, useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
@@ -100,6 +101,8 @@ type ProjectsPageProps = {
   initialProjects?: Project[];
   initialRepositoryStats?: Record<string, RepositoryStats>;
   initialTechnology?: string | null;
+  /** Server render time (ms) that "Updated … ago" is measured from. */
+  renderedAt?: number;
 };
 
 const ProjectsPageClient: FC<ProjectsPageProps> = ({
@@ -107,6 +110,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
   initialProjects,
   initialRepositoryStats,
   initialTechnology = null,
+  renderedAt,
 }) => {
   const { locale, dictionary, format } = useI18n();
   const routeEntrance = useRouteEntrance();
@@ -585,6 +589,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                               branchName={branchName}
                               categoryColor={{ accent: tone.accent }}
                               repositoryStats={stats}
+                              renderedAt={renderedAt}
                             />
                           </div>
                         );
@@ -701,6 +706,11 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                       </span>
                                     </>
                                   )}
+                                  <RepositoryUpdated
+                                    stats={stats}
+                                    renderedAt={renderedAt}
+                                    className="projects-repository-updated"
+                                  />
                                 </div>
                               </div>
                             </div>

@@ -134,6 +134,7 @@ const en = {
     activity: "Activity",
     actionsPassed: "Actions ✓",
     recentlyUpdated: "Recently updated",
+    updated: "Updated {time}",
     noMatches: "No repositories match current filters.",
     showingTechnology: "Projects using {name}",
     clearTechnology: "Show all projects",

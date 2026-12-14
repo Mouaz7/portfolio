@@ -136,6 +136,7 @@ const sv: Dictionary = {
     activity: "Aktivitet",
     actionsPassed: "Åtgärder ✓",
     recentlyUpdated: "Senast uppdaterade",
+    updated: "Uppdaterad {time}",
     noMatches: "Inga kodarkiv matchar de valda filtren.",
     showingTechnology: "Projekt med {name}",
     clearTechnology: "Visa alla projekt",

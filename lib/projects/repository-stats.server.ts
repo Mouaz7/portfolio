@@ -39,6 +39,8 @@ interface GitHubRepositoryResponse {
   fork: boolean;
   archived: boolean;
   updated_at: string;
+  /** Last push to any branch; absent in older fixtures. */
+  pushed_at?: string | null;
 }
 
 export interface RepositoryStats {
@@ -50,6 +52,8 @@ export interface RepositoryStats {
   isFork: boolean;
   isArchived: boolean;
   updatedAt: string;
+  /** Last push, from the same list response. Undefined when GitHub omits it. */
+  pushedAt?: string;
 }
 
 export function normalizeRepositories(value: unknown): string[] {
@@ -298,6 +302,7 @@ export function repositoryStatsFor(
       isFork: data.fork,
       isArchived: data.archived,
       updatedAt: data.updated_at,
+      ...(typeof data.pushed_at === "string" ? { pushedAt: data.pushed_at } : {}),
     } satisfies RepositoryStats] as const];
   }));
 }
