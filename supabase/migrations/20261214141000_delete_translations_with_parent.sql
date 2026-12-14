@@ -46,23 +46,8 @@ drop trigger if exists delete_translations on public.site_profile;
 create trigger delete_translations after delete on public.site_profile
 for each row execute function public.delete_entity_translations('site_profile', 'id');
 
--- Remove translations whose parent is already gone. They are invisible to the
--- public (the read policy requires the parent) and only clutter Studio.
-delete from public.content_translation as translation
-where not case translation.entity_type
-  when 'project' then exists (
-    select 1 from public.project as parent where parent.id::text = translation.entity_id)
-  when 'skill_category' then exists (
-    select 1 from public.skill_category as parent where parent.name = translation.entity_id)
-  when 'journey_item' then exists (
-    select 1 from public.journey_item as parent where parent.id::text = translation.entity_id)
-  when 'home_role' then exists (
-    select 1 from public.home_role as parent where parent.id::text = translation.entity_id)
-  when 'home_capability' then exists (
-    select 1 from public.home_capability as parent where parent.id = translation.entity_id)
-  when 'site_profile' then exists (
-    select 1 from public.site_profile as parent where parent.id::text = translation.entity_id)
-  else true
-end;
+-- Existing orphaned translations are not swept here: in a fresh database the
+-- projects arrive from seed.sql after every migration has run, so a sweep at
+-- this point would delete every project translation.
 
 commit;
