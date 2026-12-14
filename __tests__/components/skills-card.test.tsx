@@ -42,14 +42,14 @@ const sampleItems = [
 const linkedSkills = new Set(sampleItems.map((item) => item.name));
 
 describe("skills card contrast pass", () => {
-  it("releases temporary hints after completion and cancellation without changing the stagger", () => {
+  it("releases temporary hints after completion and cancellation and keeps a 70 ms stagger", () => {
     render(<SkillCard categoryKey="frontend" title="Frontend" blurb="Browser interfaces."
       items={sampleItems} cardW={360} cardRatio={4 / 3} cardIndex={2}
       projectSkillNames={linkedSkills} />);
     const card = screen.getByRole("heading", { name: "Frontend" }).closest<HTMLElement>("[data-skills-category]")!;
-    expect(card).toHaveStyle({ animationDelay: "240ms" });
+    expect(card).toHaveStyle({ animationDelay: "140ms" });
     fireEvent.animationStart(card);
-    expect(card).toHaveStyle({ willChange: "transform, opacity, filter" });
+    expect(card).toHaveStyle({ willChange: "transform, opacity" });
     fireEvent.animationEnd(card);
     expect(card).toHaveStyle({ willChange: "transform" });
     fireEvent.animationStart(card);

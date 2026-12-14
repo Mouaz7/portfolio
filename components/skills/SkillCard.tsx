@@ -306,7 +306,7 @@ export const SkillCard = memo(function SkillCard({
   const cardStyle = {
     width: cardW,
     height: cardW / cardRatio,
-    animationDelay: `${cardIndex * 120}ms`,
+    animationDelay: `${cardIndex * 70}ms`,
     animationFillMode: "both",
     "--skills-card-accent": palette.accent,
     "--skills-card-local-border": palette.border,
@@ -321,7 +321,7 @@ export const SkillCard = memo(function SkillCard({
       ref={cardRef}
       style={cardStyle}
       onAnimationStart={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.style.willChange = "transform, opacity, filter";
+        if (event.target === event.currentTarget) event.currentTarget.style.willChange = "transform, opacity";
       }}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.style.willChange = "transform";

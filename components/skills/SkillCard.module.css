@@ -25,8 +25,6 @@
   box-shadow: none !important;
   color: var(--git-fg);
   isolation: isolate;
-  backdrop-filter: blur(18px) saturate(1.05) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(1.05) !important;
 }
 
 .card[data-large-content="true"] {
@@ -302,7 +300,7 @@
 }
 
 .card :global(.skills-icon-interaction) {
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate(0, 0) scale(1);
   transform-origin: center;
   transition: transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: auto;
@@ -322,13 +320,13 @@
 
 @media (hover: hover) and (pointer: fine) {
   .skillEntry :global(.skills-icon-interaction:hover) {
-    transform: translate3d(0, -2px, 0) scale(1.08);
+    transform: translate(0, -2px) scale(1.08);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
   .skillEntry :global(.skills-icon-interaction[data-touch-pressed="true"]) {
-    transform: translate3d(0, -2px, 0) scale(1.08);
+    transform: translate(0, -2px) scale(1.08);
     transition-duration: 70ms;
   }
 }
