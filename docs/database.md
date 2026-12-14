@@ -57,7 +57,7 @@ values (
   '{"title":"Projekttitel","description":"Projektbeskrivning"}'::jsonb
 )
 on conflict (entity_type, entity_id, locale) do update
-set fields = excluded.fields, updated_at = timezone('utc', now());
+set fields = excluded.fields, updated_at = now();
 ```
 
 Allowed entity types are `site_profile`, `home_role`, `home_capability`, `skill_category`, `project`, and `journey_item`. Public clients have read-only access through RLS; only the service role or a trusted database editor can write translations. Deleting a parent row also deletes its translations (trigger `delete_translations`, added in `20261214141000_delete_translations_with_parent.sql`). `entity_id` holds the parent key as text: `id::text` for uuid ids, `home_capability.id` and `skill_category.name` as they are.
