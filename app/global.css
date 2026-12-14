@@ -284,6 +284,34 @@ main[tabindex="-1"]:focus {
   font-weight: 800;
 }
 
+/* Mobile menu: full-width rows, the current page marked by a side bar. */
+.site-header-mobile-panel nav .site-header-nav-item {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 8px;
+  padding-inline: 14px;
+  transition: background-color 150ms ease;
+}
+
+.site-header-mobile-panel nav .site-header-nav-item:not([aria-current="page"]):hover {
+  background: color-mix(in srgb, var(--navigation-accent) 6%, transparent);
+}
+
+.site-header-mobile-panel nav .site-header-nav-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--navigation-accent) 11%, transparent);
+}
+
+.site-header-mobile-panel nav .site-header-nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--navigation-accent);
+}
+
 .site-header-nav > .site-header-nav-item[aria-current="page"]::after {
   content: "";
   position: absolute;

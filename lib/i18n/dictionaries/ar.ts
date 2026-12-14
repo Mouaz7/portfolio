@@ -26,7 +26,7 @@ const ar: Dictionary = {
     chooseLanguage: "اختر اللغة",
   },
   theme: { dark: "التبديل إلى الوضع الداكن", light: "التبديل إلى الوضع الفاتح" },
-  footer: { rights: "جميع الحقوق محفوظة.", privacy: "الخصوصية" },
+  footer: { rights: "جميع الحقوق محفوظة.", privacy: "الخصوصية", source: "الشيفرة المصدرية" },
   metadata: {
     jobTitle: "مطور برمجيات",
     siteTitle: "معاذ ناجي - الملف الشخصي",

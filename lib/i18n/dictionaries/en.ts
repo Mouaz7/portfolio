@@ -24,7 +24,7 @@ const en = {
     chooseLanguage: "Choose language",
   },
   theme: { dark: "Switch to dark mode", light: "Switch to light mode" },
-  footer: { rights: "All rights reserved.", privacy: "Privacy" },
+  footer: { rights: "All rights reserved.", privacy: "Privacy", source: "Source code" },
   metadata: {
     jobTitle: "Software Developer",
     siteTitle: "Mouaz Naji - Portfolio",
