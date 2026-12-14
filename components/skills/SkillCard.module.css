@@ -273,21 +273,6 @@
   overflow: hidden;
 }
 
-/* Concept line icons sit on a quiet accent chip, so they hold their own next
-   to the full-colour logos without pretending to be one. */
-.skillIconScale[data-skill-concept="true"] {
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: 24%;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-/* The line icon shrinks inside the chip instead of padding the canvas, so the
-   chip keeps the exact size of a logo. */
-.skillIconScale[data-skill-concept="true"] .skillLogoCorrection {
-  transform: scale(calc(var(--skill-logo-scale, 1) * 0.66));
-  transform-origin: 50% 50%;
-}
-
 .skillLogoCorrection {
   width: 100%;
   height: 100%;

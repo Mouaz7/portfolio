@@ -206,7 +206,7 @@ describe("skills card contrast pass", () => {
     expect(screen.getByRole("link", { name: "View projects using React" })).toContainElement(markers[0] as HTMLElement);
   });
 
-  it("puts concept line icons on an accent chip and leaves product logos bare", () => {
+  it("renders concept icons bare at full logo size, like product logos", () => {
     const { container } = render(
       <SkillCard
         categoryKey="ai"
@@ -228,8 +228,8 @@ describe("skills card contrast pass", () => {
       .querySelector(`[data-skill-logo="${name}"]`)
       ?.closest("[data-skill-canvas]")
       ?.getAttribute("data-skill-concept");
-    expect(concept("LLM Integration")).toBe("true");
-    expect(concept("CI/CD")).toBe("true");
+    expect(concept("LLM Integration")).toBeNull();
+    expect(concept("CI/CD")).toBeNull();
     expect(concept("Next.js")).toBeNull();
   });
 

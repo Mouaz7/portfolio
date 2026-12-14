@@ -213,10 +213,6 @@ const SKILL_LOGO_SCALE: Record<string, number> = {
   SQL: 0.909,
 };
 
-// Concepts drawn as single-colour line icons rather than product logos. A
-// tinted accent chip gives them the same visual weight as the coloured logos.
-const CONCEPT_SKILLS = new Set(["LLM Integration", "Function Calling", "Prompt Design", "CI/CD"]);
-
 // Minimal shape used by this component
 type UISkill = {
   id: string;
@@ -416,7 +412,6 @@ export const SkillCard = memo(function SkillCard({
                   <div
                     className={styles.skillIconScale}
                     data-skill-canvas
-                    data-skill-concept={CONCEPT_SKILLS.has(s.name) ? "true" : undefined}
                   >
                     <div
                       className={styles.skillLogoCorrection}
