@@ -20,7 +20,7 @@ describe("Premium home redesign", () => {
     expect(container.querySelector("[data-home-portrait]")).toBeInTheDocument();
 
     expect(
-      screen.getByRole("heading", { name: "I’m Mouaz M.Sc. Software Engineering" }),
+      screen.getByRole("heading", { name: "I’m Mouaz, M.Sc. Software Engineering" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Mouaz Naji" }),
@@ -127,7 +127,7 @@ describe("Premium home redesign", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "I’m Mouaz Software Architect" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "I’m Mouaz, Software Architect" })).toBeInTheDocument();
     expect(screen.getByText("Dynamic Backend")).toBeInTheDocument();
     expect(screen.getByText("Managed from Supabase.")).toBeInTheDocument();
     expect(container.querySelector("[data-home-role-sequence]")).toHaveAttribute(

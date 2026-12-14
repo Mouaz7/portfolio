@@ -154,7 +154,9 @@ const HomePage: NextPage<HomePageProps> = ({ content }) => {
                     itself in and starts empty, which crawlers, link previews
                     and screen readers would otherwise read as a blank title. */}
                 <span className="sr-only">
-                  {`${content.introPrefix}${content.displayName} ${rolePhrases[0] ?? ""}`}
+                  {rolePhrases[0]
+                    ? `${content.introPrefix}${content.displayName}${locale === "ar" ? "، " : ", "}${rolePhrases[0]}`
+                    : `${content.introPrefix}${content.displayName}`}
                 </span>
                 <span
                   className={`home-name-mark ${styles.name}`}
