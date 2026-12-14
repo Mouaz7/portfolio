@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { type Project } from "@/lib/projects/types";
 import { iconPathToKey } from "@/lib/projects/githubSync";
@@ -36,6 +36,21 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     limit: 8,
   });
   const iconKey = project.cover_image_url ? iconPathToKey(project.cover_image_url) : "";
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+  // An image that failed before hydration never fires React's onError, so
+  // check once after mount as well. decode() rather than naturalWidth: an
+  // SVG without its own size can report 0 and still be fine.
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image?.complete || image.naturalWidth > 0 || typeof image.decode !== "function") return;
+    let active = true;
+    image.decode().catch(() => {
+      if (active) setImageFailed(true);
+    });
+    return () => { active = false; };
+  }, []);
+  const showImage = Boolean(project.cover_image_url) && !imageFailed;
   const randomDelay = index * 0.08;
   const accentColor = categoryColor.accent;
   // "—" when GitHub's numbers are unknown, rather than a misleading 0.
@@ -77,8 +92,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               className="projects-mobile-card-media flex items-center justify-center overflow-hidden p-1"
               data-icon-key={iconKey}
             >
-              {project.cover_image_url ? (
+              {showImage && project.cover_image_url ? (
                 <Image
+                  ref={imageRef}
+                  onError={() => setImageFailed(true)}
                   src={project.cover_image_url}
                   alt=""
                   width={96}

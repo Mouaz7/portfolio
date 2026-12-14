@@ -419,6 +419,29 @@ describe("projects page layout guards", () => {
     ]);
   });
 
+  it("falls back to the placeholder when a project image fails to load", () => {
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: query === "(max-width: 540px)",
+      media: query,
+      onchange: null,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{}}
+      />,
+    );
+
+    const images = container.querySelectorAll(".projects-mobile-card-media img");
+    expect(images).toHaveLength(3);
+    fireEvent.error(images[0]);
+    expect(container.querySelectorAll(".projects-mobile-card-media img")).toHaveLength(2);
+    expect(screen.getByText("No icon")).toBeInTheDocument();
+  });
+
   it("offers to clear the filters when a search matches nothing", () => {
     render(
       <ProjectsPage
