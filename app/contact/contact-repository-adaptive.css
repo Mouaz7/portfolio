@@ -175,7 +175,7 @@
     min-width: 0;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
-    column-gap: 7px;
+    gap: 3px 7px;
   }
 
   .contact-page .contact-profile-heading .contact-profile-role {
@@ -196,7 +196,7 @@
   }
 
   .contact-page .contact-profile-heading h2 {
-    margin: 1px 0 0;
+    margin: 0;
     font-size: 0.94rem;
     line-height: 1;
   }
