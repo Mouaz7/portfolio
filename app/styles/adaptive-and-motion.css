@@ -71,16 +71,15 @@
     box-shadow: none;
   }
 
+  /* On larger screens the two calls to action stand on their own; the pill
+     tray is only needed over the portrait on phones. */
   .home-hero-actions {
-    gap: 6px;
+    gap: 10px;
     margin-top: clamp(14px, 2dvh, 22px);
-    padding: 4px;
-    border: 1px solid var(--adaptive-border);
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 54%, transparent);
+    padding: 0;
+    border: 0;
+    background: none;
     box-shadow: none;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
   }
 
   .home-projects-cta,
@@ -424,8 +423,8 @@
 
   .home-hero-actions {
     margin-top: 12px;
-    gap: 5px;
-    padding: 4px;
+    gap: 8px;
+    padding: 0;
   }
 
   .journey-main {
