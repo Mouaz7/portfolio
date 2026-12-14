@@ -129,6 +129,7 @@ const en = {
     endOfHistory: "End of history",
     repositoryCount: "{count} repository",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} more technologies: {names}",
     repositoryStats: "Stars: {stars}; Watching: {watchers}; Forks: {forks}",
     categories: { "Full-Stack": "Full-Stack", Build: "Build", Mobile: "Mobile", Systems: "Systems" },
   },

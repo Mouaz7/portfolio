@@ -1077,7 +1077,7 @@ html[data-performance-tier="low"] .animate-card {
   .projects-repository-title {
     color: var(--projects-filter-idle-text);
     font-size: 1.15rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 2rem;
   }
 
@@ -1281,9 +1281,9 @@ html[data-performance-tier="low"] .animate-card {
   }
 
   .projects-tech-chip {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
+    min-height: 1.3rem;
+    padding: 0 0.5rem;
+    font-size: 0.7rem;
   }
 
   .projects-repo-metadata {
@@ -1328,8 +1328,9 @@ html[data-performance-tier="low"] .animate-card {
   }
 
   .projects-tech-chip {
-    padding-inline: 0.35rem;
-    font-size: 0.55rem;
+    min-height: 1.2rem;
+    padding-inline: 0.42rem;
+    font-size: 0.66rem;
   }
 }
 

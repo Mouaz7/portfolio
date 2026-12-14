@@ -131,6 +131,7 @@ const sv: Dictionary = {
     endOfHistory: "Slut på historiken",
     repositoryCount: "{count} kodarkiv",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} teknologier till: {names}",
     repositoryStats: "Stjärnor: {stars}; Bevakare: {watchers}; Forks: {forks}",
     categories: { "Full-Stack": "Fullstack", Build: "Byggverktyg", Mobile: "Mobil", Systems: "System" },
   },

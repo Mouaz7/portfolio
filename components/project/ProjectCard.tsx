@@ -5,6 +5,7 @@ import { type Project } from "@/lib/projects/types";
 import { iconPathToKey } from "@/lib/projects/githubSync";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { RepositoryStats } from "@/lib/projects/repository-stats.server";
+import { visibleProjectTechnologies } from "@/lib/projects/technology-filter";
 
 interface ProjectCardProps {
   project: Project;
@@ -12,6 +13,8 @@ interface ProjectCardProps {
   branchName: string;
   categoryColor: { accent: string };
   repositoryStats?: RepositoryStats;
+  /** Active technology filter and search, shown first among the chips. */
+  highlightTechnologies?: readonly string[];
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -20,10 +23,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   branchName,
   categoryColor,
   repositoryStats,
+  highlightTechnologies = [],
 }) => {
   const { dictionary, format } = useI18n();
   const copy = dictionary.projects;
-  const displayLanguages = project.languages;
+  const technologies = visibleProjectTechnologies(project.languages, {
+    highlight: highlightTechnologies,
+    limit: 8,
+  });
   const iconKey = project.cover_image_url ? iconPathToKey(project.cover_image_url) : "";
   const randomDelay = index * 0.08;
   const accentColor = categoryColor.accent;
@@ -101,20 +108,27 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 {project.description}
               </p>
 
-              {displayLanguages.length > 0 && (
+              {technologies.shown.length > 0 && (
                 <div className="projects-mobile-tech-list flex flex-wrap">
-                  {displayLanguages.map((lang) => (
-                    <span
-                      key={lang}
-                      className="projects-mobile-tech-chip rounded border font-medium uppercase text-[color:var(--projects-tag-text)]"
-                      style={{
-                        backgroundColor: "var(--projects-tag-bg)",
-                        borderColor: "transparent",
-                      }}
-                    >
+                  {technologies.shown.map((lang) => (
+                    <span key={lang} className="projects-mobile-tech-chip">
                       {lang}
                     </span>
                   ))}
+                  {technologies.hidden.length > 0 && (
+                    <span
+                      className="projects-mobile-tech-chip projects-tech-more"
+                      title={technologies.hidden.join(", ")}
+                    >
+                      <span aria-hidden="true">+{technologies.hidden.length}</span>
+                      <span className="sr-only">
+                        {format(copy.moreTechnologies, {
+                          count: technologies.hidden.length,
+                          names: technologies.hidden.join(", "),
+                        })}
+                      </span>
+                    </span>
+                  )}
                 </div>
               )}
             </div>

@@ -132,6 +132,7 @@ const ar: Dictionary = {
     endOfHistory: "نهاية السجل",
     repositoryCount: "{count} مستودع",
     statCount: "{label}: {count}",
+    moreTechnologies: "{count} تقنيات أخرى: {names}",
     repositoryStats: "النجوم: {stars}؛ المراقبون: {watchers}؛ التفرعات: {forks}",
     categories: { "Full-Stack": "تطوير متكامل", Build: "أدوات البناء", Mobile: "تطبيقات الجوال", Systems: "الأنظمة" },
   },
