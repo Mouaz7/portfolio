@@ -32,7 +32,8 @@ export default defineConfig({
     },
     {
       command: `npm start -- -H 127.0.0.1 -p ${port}`,
-      env: { PORTFOLIO_GITHUB_API_URL: githubFixtureURL },
+      // A fixed clock keeps the relative "Updated" times in the snapshot stable.
+      env: { PORTFOLIO_GITHUB_API_URL: githubFixtureURL, PORTFOLIO_FIXED_NOW: "2026-12-16T00:00:00Z" },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
       url: baseURL,

@@ -7,6 +7,7 @@ import { fmtRange } from "@/lib/journey/deriveGitGraph";
 import RailCell, { type RailGeometry } from "./GraphRail";
 import { JOURNEY_MOBILE_STAGE } from "./constants";
 import OrgAvatar from "./OrgAvatar";
+import CopyHash from "./CopyHash";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag } from "@/lib/i18n/config";
 
@@ -123,7 +124,7 @@ export default function CommitRow({
   geo: RailGeometry;
   mobileStage?: boolean;
 }) {
-  const { locale, dictionary, format } = useI18n();
+  const { locale, dictionary } = useI18n();
   const dateLocale = localeTag(locale);
   const range = fmtRange(commit.from, commit.to, dateLocale, dictionary.journey.present);
   const mobileRange = compactRange(commit.from, commit.to, dateLocale, dictionary.journey.present);
@@ -228,14 +229,7 @@ export default function CommitRow({
                 className="commit-mobile-meta flex min-w-0 items-center gap-x-0.5 text-[10.5px] leading-none"
                 style={{ fontFamily: MONO, color: "var(--fg-70)" }}
               >
-                <span
-                  className="shrink-0 rounded-[6px] px-0.5 py-[1px]"
-                  style={{ background: "var(--surface-2)", color: "var(--fg-70)" }}
-                  title={format(dictionary.journey.commit, { hash: commit.hash })}
-                  aria-label={format(dictionary.journey.commit, { hash: commit.hash })}
-                >
-                  {commit.hash.slice(0, 6)}
-                </span>
+                <CopyHash hash={commit.hash} label={commit.hash.slice(0, 6)} compact />
                 <span className="shrink-0" aria-hidden style={{ color: "var(--fg-50)" }}>
                   ·
                 </span>
@@ -262,13 +256,7 @@ export default function CommitRow({
                 className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px]"
                 style={{ fontFamily: MONO, color: "var(--fg-70)" }}
               >
-                <span
-                  className="rounded-[6px] px-1.5 py-[1px]"
-                  style={{ background: "var(--surface-2)", color: "var(--fg-70)" }}
-                  title={format(dictionary.journey.commit, { hash: commit.hash })}
-                >
-                  {commit.hash}
-                </span>
+                <CopyHash hash={commit.hash} />
                 {range && (
                   <>
                     <span aria-hidden style={{ color: "var(--fg-50)" }}>·</span>

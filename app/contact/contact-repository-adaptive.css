@@ -184,7 +184,7 @@
     gap: 4px;
     grid-column: 1 / -1;
     color: var(--contact-gh-muted);
-    font-size: 0.58rem;
+    font-size: 0.625rem;
     font-weight: 650;
     letter-spacing: 0.035em;
     line-height: 1;
@@ -481,7 +481,7 @@
 
   .contact-page .contact-message-control > label span {
     overflow: visible;
-    font-size: 0.54rem;
+    font-size: 0.625rem;
     text-align: end;
     text-overflow: clip;
     white-space: normal;

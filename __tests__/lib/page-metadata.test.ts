@@ -39,6 +39,12 @@ describe("localizedPageMetadata social tags", () => {
   ] as const)("keeps site name, locale and the 1200x630 image for %s", async (locale, ogLocale, alternates, url) => {
     mockLocale = locale;
     const metadata = await localizedPageMetadata("skills", "/skills");
+    const skillsImage = {
+      url: "/skills/opengraph-image",
+      width: 1200,
+      height: 630,
+      alt: `Mouaz Naji: ${metadata.title}`,
+    };
 
     expect(metadata.openGraph).toMatchObject({
       type: "website",
@@ -46,13 +52,19 @@ describe("localizedPageMetadata social tags", () => {
       locale: ogLocale,
       alternateLocale: alternates,
       url,
-      images: [SOCIAL_IMAGE],
+      images: [skillsImage],
     });
     expect(metadata.openGraph?.title).toEqual(metadata.title);
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
-      images: [SOCIAL_IMAGE],
+      images: [skillsImage],
     });
+  });
+
+  it("keeps the site-wide share image for pages without their own card", async () => {
+    mockLocale = "en";
+    const metadata = await localizedPageMetadata("privacy", "/privacy");
+    expect(metadata.openGraph).toMatchObject({ images: [SOCIAL_IMAGE] });
   });
 
   it("uses the shared site name", () => {

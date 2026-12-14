@@ -424,3 +424,149 @@ html[data-legacy="js"] .home-hello-badge {
 html[data-legacy="js"] .contact-js-notice {
   display: block !important;
 }
+
+/* Route changes: a short crossfade of the page while the header stays put.
+   Pages keep their own entrance animations for the content itself. */
+::view-transition-old(root) {
+  animation-duration: 140ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Keyboard shortcut help ("?"), GitHub-style. */
+.keyboard-shortcuts {
+  width: min(92vw, 420px);
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0;
+}
+
+.keyboard-shortcuts::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.keyboard-shortcuts-body {
+  padding: 16px 18px 18px;
+}
+
+.keyboard-shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 10px;
+}
+
+.keyboard-shortcuts-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.keyboard-shortcuts-head button {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--fg-70);
+  cursor: pointer;
+}
+
+.keyboard-shortcuts-head button:hover,
+.keyboard-shortcuts-head button:focus-visible {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg);
+  outline: none;
+}
+
+.keyboard-shortcuts-head svg {
+  width: 16px;
+  height: 16px;
+}
+
+.keyboard-shortcuts dl {
+  margin: 0;
+}
+
+.keyboard-shortcuts dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 7px;
+  border-block-start: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.keyboard-shortcuts dt {
+  font-size: 0.9rem;
+}
+
+.keyboard-shortcuts dd {
+  margin: 0;
+  color: var(--fg-70);
+  font-size: 0.75rem;
+}
+
+.keyboard-shortcuts kbd {
+  display: inline-block;
+  min-width: 22px;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-block-end-width: 2px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--fg);
+  font: 600 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+
+/* Larger touch targets without changing what is drawn: an invisible area
+   around small controls so each reaches at least 44px on touch screens. */
+.header-control::after,
+.projects-mobile-repo-links a::after,
+.contact-field-action::after {
+  content: "";
+  position: absolute;
+}
+
+.header-control::after {
+  inset: -4px;
+}
+
+.projects-mobile-repo-links a,
+.contact-field-action {
+  position: relative;
+}
+
+.projects-mobile-repo-links a::after {
+  inset: -16px -4px;
+}
+
+.contact-field-action::after {
+  inset: -14px -6px;
+}
+
+/* Focus on contact fields uses the text-safe accent, which keeps at least
+   3:1 against the field in the light theme too. */
+html .contact-page {
+  --contact-box-border-focus: var(--navigation-accent);
+  --contact-box-focus-ring: color-mix(in srgb, var(--navigation-accent) 30%, transparent);
+}

@@ -13,6 +13,7 @@ import type {
   SkillData,
 } from "@/lib/skills/data.server";
 import { fetchJson, reportFetchFailure } from "@/lib/client/fetch-json";
+import StateBlock from "@/components/ui/StateBlock";
 
 const BASE = { cardW: 360, gap: 24, cardRatio: 6 / 5, padY: 40 };
 type Spec = {
@@ -277,18 +278,11 @@ export default function SkillsGrid({
         className="flex min-h-[calc(100dvh-54px)] items-center justify-center p-4"
       >
         <h1 className="sr-only">{dictionary.skills.title}</h1>
-        <div className="text-center">
-          <p role="alert" className="mb-4 text-lg text-[var(--fg)]">
-            {dictionary.skills.loadError}
-          </p>
-          <button
-            type="button"
-            onClick={() => setAttempt((value) => value + 1)}
-            className="rounded-full bg-[var(--accent)] px-6 py-3 font-semibold text-[#04272d] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)]"
-          >
-            {dictionary.common.retry}
-          </button>
-        </div>
+        <StateBlock
+          tone="error"
+          title={dictionary.skills.loadError}
+          action={{ label: dictionary.common.retry, onClick: () => setAttempt((value) => value + 1) }}
+        />
       </main>
     );
   }
@@ -302,12 +296,7 @@ export default function SkillsGrid({
         className="flex min-h-[calc(100dvh-54px)] items-center justify-center p-4"
       >
         <h1 className="sr-only">{dictionary.skills.title}</h1>
-        <div className="text-center">
-          <h2 className="mb-2 text-2xl font-bold text-[var(--navigation-accent)]">
-            {dictionary.skills.emptyTitle}
-          </h2>
-          <p className="text-[var(--fg-70)]">{dictionary.skills.emptyBody}</p>
-        </div>
+        <StateBlock headingLevel={2} title={dictionary.skills.emptyTitle} body={dictionary.skills.emptyBody} />
       </main>
     );
   }

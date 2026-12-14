@@ -5,18 +5,18 @@ import { basename, join } from "node:path";
 const lockedFiles = {
   "app/fonts.ts": "c6132ac9f3af551fefa720bab1edecff3dc8ccf05184e878e101979c7e5fac8c",
   "app/fonts/urbanist-latin.woff2": "ce6e0dd89c3ffa4de97bda85f9b08bcb775bea4df456b3dbb7e819c1c879be50",
-  "app/global.css": "da2ecc641f16d58f24f40ac5b9bc2d0cd566d6e64fbd97263a442a3f0f03daaf",
-  "app/home-page.module.css": "9f4f21023150ba3e219cfc01fb7dbdcd2f1662f12acf7f7faa4fbbea6e46916f",
-  "app/i18n.css": "51aeef440b7621a167fd3a8c97e4789876c027aa4964472dafe13b989694d9b4",
+  "app/global.css": "8a1cd714c42dfbf8f63f623b27b2804f642c44fe24e1bcfe2f6711202bbb366c",
+  "app/home-page.module.css": "f835299c68c58c9271360bc4a1ac14b081c71b55f0fd63906b2177a05356c97c",
+  "app/i18n.css": "d61874980b31120ca5a8a1d1d09b74292c2c3b9329ef25adbc19b8d7f2ab56c8",
   "app/styles/performance-tier.css": "c8293e67030919578c2cf2691714469b2d2a72cbc9cc7e8fe5d75e8f9451f611",
-  "app/contact/contact-repository.css": "20709ed6e137a8e81426bb23295bedd811d753fba5e0c455211e2436aab1e2c1",
+  "app/contact/contact-repository.css": "b7783aa895a497419418e2c1309b579d21e45b6eee3a0efa9507f6f2ddbc59aa",
   "components/brand/MouazPremiumLogo.module.css": "10e7b16344705f5739adce71f88fca565cb2222965f3735145d3d5294dca415b",
   "components/contact/ContactRepositoryHeader.tsx": "ed9d675b1332c22026b686826489c631919ae1f59dd5b171ebd19a347ee086d8",
   "components/contact/photo-social-container.tsx": "285c1ef729c1ebdf217a647109a8c63eb8b13844e0989b5f58a25fd45c4c88e5",
-  "components/project/ProjectCard.tsx": "d46a7c302a857fd6153400e6b46e460b856627705801c4fb2438940537bc22a0",
-  "components/navigation/Header.tsx": "023842f0955df14f567bbcb880fa2fb0dab028552d18268a5940c7d6dbccfe0f",
-  "components/skills/SkillCard.module.css": "681f1c93f7b19516b6c3bcc5ca0cefa2b88fae99f088037827dc0b72dbcc7f2a",
-  "components/skills/SkillCard.tsx": "cd72fb8d2af16d31d4093f3b147a944bbbb6433ad05b33d6d5b9e9c1a2de5012",
+  "components/project/ProjectCard.tsx": "51187eaab7c8c21d5a2725753f8e4d0b6364ab19c8b89c24f2be0d6a53175a38",
+  "components/navigation/Header.tsx": "2700faae36122efb75df18fdad11b68282b490d209de1a8a25585514ed118297",
+  "components/skills/SkillCard.module.css": "5873870ef88641f682c823c0f58e2e743cc2ad35d482057da4c9ffa91e0c14e4",
+  "components/skills/SkillCard.tsx": "02dfea45d7b2dfd9b8587999e6b5f33d8bf8d7619a9bd193dae0c4af3e408f68",
   "components/skills/SkillIcon.tsx": "b926ebdd6bfc854009418937e4ca2f736e01aef27346dc2faacec42bb9f0ea5f",
   "public/brand/mouaz-logo.svg": "663081d638244c242715749df6066070b24a067b2b4a7e6d7f542f944b8dcb9d",
   "public/contact/check.svg": "abd410a3361f682a8bc24a2ce005bf5a4918c79ee0bb4b309eb9a508cc92495d",
@@ -57,7 +57,6 @@ const splitFileParts = {
 
 const byteIdenticalAssetAliases = {
   "public/project-icons/android.svg": "public/skill-icons/mobile-android.svg",
-  "public/project-icons/category-systems.svg": "public/skill-icons/devops-linux.svg",
   "public/project-icons/cplusplus.svg": "public/skill-icons/backend-c-plus-plus.svg",
   "public/project-icons/githubactions.svg": "public/skill-icons/devops-ci-cd.svg",
   "public/project-icons/java.svg": "public/skill-icons/backend-java.svg",
@@ -90,7 +89,7 @@ for (const [file, expected] of Object.entries(lockedFiles)) {
 const skillManifestFile = "docs/skill-icon-sources.json";
 const skillManifest = await readFile(skillManifestFile);
 const skillManifestHash = createHash("sha256").update(skillManifest).digest("hex");
-const expectedSkillManifestHash = "82ecc6abdfc06d832772f962f4ea2fc156a5a662a1ee9515fcbb64c0abd1c2c6";
+const expectedSkillManifestHash = "255e13a17811f62e71d9a063219846b35af56053b9607dcbe10463246dad10ca";
 if (skillManifestHash !== expectedSkillManifestHash) {
   changed.push(`${skillManifestFile}: expected ${expectedSkillManifestHash}, received ${skillManifestHash}`);
 }

@@ -597,7 +597,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (min-width: 676px) {
+/* Every width: phones get the same calm interface. */
+@media (prefers-reduced-motion: reduce) {
   .site-header-nav > .site-header-nav-item,
   .site-header-nav > button,
   .skills-card-surface,
@@ -1019,43 +1020,6 @@ html[data-performance-tier="low"] .animate-card {
 .projects-repository-stat svg {
   width: 0.9rem;
   height: 0.9rem;
-}
-
-.projects-repository-empty {
-  grid-column: 1 / -1;
-  display: grid;
-  min-height: 9rem;
-  place-items: center;
-  border: 1px dashed var(--projects-row-border);
-  border-radius: 6px;
-  color: var(--projects-muted-text);
-  font-size: 0.875rem;
-}
-
-.projects-repository-empty-copy {
-  display: grid;
-  justify-items: center;
-  gap: 0.625rem;
-}
-
-.projects-clear-filters {
-  min-height: 2rem;
-  padding: 0.25rem 0.875rem;
-  border: 1px solid var(--projects-row-border);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--projects-title-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.projects-clear-filters:hover {
-  background: var(--projects-control-hover-bg);
-}
-
-.projects-clear-filters:focus-visible {
-  outline: 2px solid var(--navigation-accent);
-  outline-offset: 2px;
 }
 
 @media (min-width: 541px) {

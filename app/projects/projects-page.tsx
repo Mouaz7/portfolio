@@ -17,8 +17,10 @@ import {
   type ProjectCategory,
 } from "@/lib/projects/githubSync";
 import ProjectCard from "@/components/project/ProjectCard";
+import RepositoryUpdated from "@/components/project/RepositoryUpdated";
 import MobileGitGraph from "@/components/project/MobileGitGraph";
 import PageLoadingStage from "@/components/ui/PageLoadingStage";
+import StateBlock from "@/components/ui/StateBlock";
 import { useLayoutMeasured, useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag, localizedPath } from "@/lib/i18n/config";
@@ -100,6 +102,8 @@ type ProjectsPageProps = {
   initialProjects?: Project[];
   initialRepositoryStats?: Record<string, RepositoryStats>;
   initialTechnology?: string | null;
+  /** Server render time (ms) that "Updated … ago" is measured from. */
+  renderedAt?: number;
 };
 
 const ProjectsPageClient: FC<ProjectsPageProps> = ({
@@ -107,6 +111,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
   initialProjects,
   initialRepositoryStats,
   initialTechnology = null,
+  renderedAt,
 }) => {
   const { locale, dictionary, format } = useI18n();
   const routeEntrance = useRouteEntrance();
@@ -330,32 +335,18 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
         {/* Error State */}
         {error && !loading && (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              {/* Theme text colours and dark ink on the accent reach WCAG AA
-                  in both themes (red-400 and white-on-accent did not). */}
-              <p role="alert" dir="auto" className="text-[var(--fg)] text-lg mb-4">{error}</p>
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="px-6 py-3 bg-[var(--accent)] text-[#04272d] font-semibold rounded-full transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--fg)]"
-              >
-                {dictionary.common.retry}
-              </button>
-            </div>
+            <StateBlock
+              tone="error"
+              title={error}
+              action={{ label: dictionary.common.retry, onClick: () => window.location.reload() }}
+            />
           </div>
         )}
 
         {/* Empty State */}
         {!loading && !error && projects.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <h2 dir="auto" className="text-2xl font-bold text-[var(--navigation-accent)] mb-2">
-                {copy.emptyTitle}
-              </h2>
-              <p dir="auto" className="text-[var(--fg-70)]">
-                {copy.emptyBody}
-              </p>
-            </div>
+            <StateBlock headingLevel={2} title={copy.emptyTitle} body={copy.emptyBody} />
           </div>
         )}
 
@@ -510,7 +501,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
             {/* Horizontal List Layout */}
             <div className="projects-shell-scroller flex-1 min-h-0 overflow-auto scrollbar-thin scrollbar-thumb-cornflowerblue-100/30 scrollbar-track-transparent">
               {!activeCategory && (
-                <div className="projects-repository-empty">{copy.noMatches}</div>
+                <StateBlock compact icon="search" title={copy.noMatches} />
               )}
               {activeCategory && projectsByCategory[activeCategory] && (
                   <div
@@ -568,14 +559,14 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                             }
                             data-git-event={
                               idx === 0 && lastSecondaryProjectIndex >= 0
-                                ? "branch created · feature/ui"
+                                ? format(copy.gitEvents.branchCreated, { branch: "feature/ui" })
                                 : idx === lastSecondaryProjectIndex
-                                  ? "pull request merged · main"
+                                  ? format(copy.gitEvents.pullRequestMerged, { branch: "main" })
                                   : isSecondaryRail
-                                    ? "commit pushed · feature/ui"
+                                    ? format(copy.gitEvents.commitPushed, { branch: "feature/ui" })
                                     : idx < lastSecondaryProjectIndex
-                                      ? "commit pushed · main"
-                                      : "release tagged · v1.0"
+                                      ? format(copy.gitEvents.commitPushed, { branch: "main" })
+                                      : format(copy.gitEvents.releaseTagged, { tag: "v1.0" })
                             }
                           >
                             <ProjectCard
@@ -585,6 +576,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                               branchName={branchName}
                               categoryColor={{ accent: tone.accent }}
                               repositoryStats={stats}
+                              renderedAt={renderedAt}
                             />
                           </div>
                         );
@@ -701,6 +693,23 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                       </span>
                                     </>
                                   )}
+                                  <RepositoryUpdated
+                                    stats={stats}
+                                    renderedAt={renderedAt}
+                                    className="projects-repository-updated"
+                                  />
+                                  {stats?.homepage && (
+                                    <a
+                                      href={stats.homepage}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="projects-live-link"
+                                    >
+                                      {copy.live}
+                                      <span aria-hidden="true"> ↗</span>
+                                      <span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                                    </a>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -729,16 +738,13 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                       {filtersActive ? format(copy.repositoriesShown, { count: displayedProjects.length }) : ""}
                     </p>
                     {displayedProjects.length === 0 && (
-                      <div className="projects-repository-empty">
-                        <div className="projects-repository-empty-copy">
-                          <span>{copy.noMatches}</span>
-                          {filtersActive && (
-                            <button type="button" className="projects-clear-filters" onClick={clearFilters}>
-                              {copy.clearFilters}
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                      <StateBlock
+                        compact
+                        icon="search"
+                        title={copy.noMatches}
+                        action={filtersActive ? { label: copy.clearFilters, onClick: clearFilters } : undefined}
+                        style={{ gridColumn: "1 / -1" }}
+                      />
                     )}
                   </div>
                 )}

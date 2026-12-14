@@ -37,6 +37,14 @@ html[dir="rtl"] .projects-project-description {
   unicode-bidi: plaintext;
 }
 
+/* "Updated 3 days ago" is a sentence: read it right to left, and in a face
+   with Arabic glyphs instead of the monospace git line around it. */
+html[dir="rtl"] .projects-repository-updated,
+html[dir="rtl"] .projects-mobile-updated {
+  unicode-bidi: plaintext;
+  font-family: var(--font-urbanist), Tahoma, Arial, sans-serif;
+}
+
 /* Skills and Journey keep the left-to-right composition too, but each Arabic
    sentence needs its own right-to-left reading order, or the full stop and
    brackets around Latin words land on the wrong side. */

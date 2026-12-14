@@ -1,7 +1,7 @@
 "use client";
 import type { NextPage } from "next";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import MouazPremiumLogo from "@/components/brand/MouazPremiumLogo";
 import RouteScrollNavigator from "./RouteScrollNavigator";
@@ -149,6 +149,8 @@ const Header: NextPage<HeaderType> = ({
   }, [open]);
 
   return (
+    // One shared name keeps the header still while the page under it changes.
+    <ViewTransition name="site-header">
     <header
       className={[
         "site-header relative z-[90]",
@@ -279,6 +281,7 @@ const Header: NextPage<HeaderType> = ({
         />
       )}
     </header>
+    </ViewTransition>
   );
 };
 

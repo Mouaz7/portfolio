@@ -11,6 +11,7 @@ import {
 import { JOURNEY_MOBILE_STAGE } from "./constants";
 import { railGeometry } from "./GraphRail";
 import CommitRow from "./CommitRow";
+import StateBlock from "@/components/ui/StateBlock";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag } from "@/lib/i18n/config";
 import { selectPlural } from "@/lib/i18n/types";
@@ -134,39 +135,14 @@ export default function GitGraph({
 
       {/* Commit log */}
       {commits.length === 0 && loadError ? (
-        <div
-          className="mt-6 flex flex-col items-center gap-4 rounded-[14px] px-4 py-8 text-center text-[13px]"
-          style={{
-            fontFamily: MONO,
-            color: "var(--fg)",
-            border: "1px dashed var(--surface-border)",
-          }}
-        >
-          {/* dir="auto": the page forces LTR, which misplaces Arabic punctuation. */}
-          <p role="alert" dir="auto">{loadError}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              // Outlined: the Journey page darkens --accent in the light theme,
-              // so a fixed ink on an accent fill would lose contrast there.
-              className="rounded-full border border-[var(--fg-50)] px-5 py-2 font-semibold text-[var(--fg)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navigation-accent)]"
-            >
-              {dictionary.common.retry}
-            </button>
-          )}
-        </div>
+        <StateBlock
+          tone="error"
+          title={loadError}
+          action={onRetry ? { label: dictionary.common.retry, onClick: onRetry } : undefined}
+          className="mt-6"
+        />
       ) : commits.length === 0 ? (
-        <p
-          className="mt-6 rounded-[14px] px-4 py-8 text-center text-[13px]"
-          style={{
-            fontFamily: MONO,
-            color: "var(--fg-50)",
-            border: "1px dashed var(--surface-border)",
-          }}
-        >
-          {copy.noCommits}
-        </p>
+        <StateBlock icon="commit" title={copy.noCommits} className="mt-6" />
       ) : (
         <ol
           className="git-log mt-3.5 flex list-none flex-col pb-1 max-[675px]:mt-0"

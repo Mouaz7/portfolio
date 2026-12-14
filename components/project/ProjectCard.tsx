@@ -1,11 +1,12 @@
 "use client";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { type Project } from "@/lib/projects/types";
 import { iconPathToKey } from "@/lib/projects/githubSync";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { RepositoryStats } from "@/lib/projects/repository-stats.server";
 import { visibleProjectTechnologies } from "@/lib/projects/technology-filter";
+import RepositoryUpdated from "./RepositoryUpdated";
 
 interface ProjectCardProps {
   project: Project;
@@ -13,6 +14,8 @@ interface ProjectCardProps {
   branchName: string;
   categoryColor: { accent: string };
   repositoryStats?: RepositoryStats;
+  /** Server render time that "Updated … ago" is measured from. */
+  renderedAt?: number;
   /** Active technology filter and search, shown first among the chips. */
   highlightTechnologies?: readonly string[];
 }
@@ -23,6 +26,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   branchName,
   categoryColor,
   repositoryStats,
+  renderedAt,
   highlightTechnologies = [],
 }) => {
   const { dictionary, format } = useI18n();
@@ -32,9 +36,23 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     limit: 8,
   });
   const iconKey = project.cover_image_url ? iconPathToKey(project.cover_image_url) : "";
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+  // An image that failed before hydration never fires React's onError, so
+  // check once after mount as well. decode() rather than naturalWidth: an
+  // SVG without its own size can report 0 and still be fine.
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image?.complete || image.naturalWidth > 0 || typeof image.decode !== "function") return;
+    let active = true;
+    image.decode().catch(() => {
+      if (active) setImageFailed(true);
+    });
+    return () => { active = false; };
+  }, []);
+  const showImage = Boolean(project.cover_image_url) && !imageFailed;
   const randomDelay = index * 0.08;
   const accentColor = categoryColor.accent;
-  const commitHash = `${project.id.replace(/[^a-z0-9]/gi, "").slice(-6) || "a1b2c3"}`.toLowerCase();
   // "—" when GitHub's numbers are unknown, rather than a misleading 0.
   const stars = repositoryStats?.stars ?? "—";
   const watchers = repositoryStats?.watchers ?? "—";
@@ -64,7 +82,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               {copy.categories[project.category as keyof typeof copy.categories] ?? project.category}
             </div>
             <div className="projects-mobile-card-index">
-              {index === 0 && <span className="projects-mobile-head">HEAD</span>}
+              {index === 0 && <span className="projects-mobile-head">{copy.head}</span>}
               <span>{String(index + 1).padStart(2, "0")}</span>
             </div>
           </div>
@@ -74,8 +92,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               className="projects-mobile-card-media flex items-center justify-center overflow-hidden p-1"
               data-icon-key={iconKey}
             >
-              {project.cover_image_url ? (
+              {showImage && project.cover_image_url ? (
                 <Image
+                  ref={imageRef}
+                  onError={() => setImageFailed(true)}
                   src={project.cover_image_url}
                   alt=""
                   width={96}
@@ -183,10 +203,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   <a href={`${repositoryUrl}/activity`} target="_blank" rel="noopener noreferrer">
                     {copy.activity}<span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
                   </a>
+                  {repositoryStats?.homepage && (
+                    <a href={repositoryStats.homepage} target="_blank" rel="noopener noreferrer" className="projects-live-link">
+                      {copy.live}<span aria-hidden="true"> ↗</span>
+                      <span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                    </a>
+                  )}
                 </>
               ) : <span>{copy.comingSoon}</span>}
             </span>
-            <span className="projects-mobile-commit">{commitHash}</span>
+            <RepositoryUpdated
+              stats={repositoryStats}
+              renderedAt={renderedAt}
+              className="projects-mobile-updated"
+            />
           </div>
         </div>
       </article>

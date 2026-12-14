@@ -3,6 +3,9 @@ import ProjectsPage from "@/app/projects/projects-page";
 import React from "react";
 import { MANUAL_PORTFOLIO_URL } from "@/lib/projects/githubSync";
 import { aegisDbPreview } from "@/lib/projects/aegisdb-preview";
+import { render as renderRaw } from "@testing-library/react";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import ar from "@/lib/i18n/dictionaries/ar";
 
 jest.mock("@/components/navigation/Header", () => ({
   __esModule: true,
@@ -160,6 +163,60 @@ describe("projects page layout guards", () => {
     expect(screen.queryByText("Loading projects...")).not.toBeInTheDocument();
     expect(screen.getByText("Move-Out: Moving Box System")).toBeInTheDocument();
     expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it("shows when each repository was last updated, measured from the server render time", () => {
+    const renderedAt = Date.parse("2026-06-23T12:00:00Z");
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({
+          ...project,
+          visibility: "public" as const,
+        }))}
+        initialRepositoryStats={{
+          ...sampleRepositoryStats,
+          // The last push wins over GitHub's metadata update time.
+          "Mouaz7/portfolio": { ...sampleRepositoryStats["Mouaz7/portfolio"], pushedAt: "2026-06-22T09:00:00Z" },
+        }}
+        renderedAt={renderedAt}
+      />,
+    );
+
+    const updated = Array.from(container.querySelectorAll(".projects-repository-updated"));
+    expect(updated.map((element) => element.textContent)).toEqual([
+      "Updated last week",
+      "Updated yesterday",
+      "Updated last month",
+    ]);
+    expect(updated[1]).toHaveAttribute("dateTime", "2026-06-22T09:00:00Z");
+    expect(updated[1]).toHaveAttribute("title", "Jun 22, 2026");
+  });
+
+  it("links a live site only for repositories that have one", () => {
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{
+          ...sampleRepositoryStats,
+          "example/move-out": { ...sampleRepositoryStats["example/move-out"], homepage: "https://move-out.example.com/" },
+        }}
+      />,
+    );
+    const links = container.querySelectorAll(".projects-live-link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "https://move-out.example.com/");
+    expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(links[0]).toHaveAccessibleName("Live for Move-Out: Moving Box System (opens in a new tab)");
+  });
+
+  it("leaves out the update time without a server render time", () => {
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={sampleRepositoryStats}
+      />,
+    );
+    expect(container.querySelector(".projects-repository-updated")).toBeNull();
   });
 
   it("opens matching projects across categories from a skill link", () => {
@@ -331,6 +388,73 @@ describe("projects page layout guards", () => {
 
     expect(screen.getAllByText("Jenkins").length).toBeGreaterThan(0);
     expect(screen.getAllByText("JSON").length).toBeGreaterThan(0);
+  });
+
+  it("labels HEAD and the git line under each mobile card in the page language", () => {
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: query === "(max-width: 540px)",
+      media: query,
+      onchange: null,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+    const { container } = renderRaw(
+      <I18nProvider locale="ar" dictionary={ar}>
+        <ProjectsPage
+          initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+          initialRepositoryStats={sampleRepositoryStats}
+        />
+      </I18nProvider>,
+    );
+
+    expect(container.querySelector(".projects-mobile-head")).toHaveTextContent("الحالي");
+    const events = Array.from(container.querySelectorAll(".projects-mobile-card-wrap"))
+      .map((card) => card.getAttribute("data-git-event"));
+    // Branch names stay as they are; only the words around them are translated.
+    expect(events).toEqual([
+      "إنشاء فرع · feature/ui",
+      "دمج طلب سحب · main",
+      "وسم إصدار · v1.0",
+    ]);
+  });
+
+  it("falls back to the placeholder when a project image fails to load", () => {
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: query === "(max-width: 540px)",
+      media: query,
+      onchange: null,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{}}
+      />,
+    );
+
+    const images = container.querySelectorAll(".projects-mobile-card-media img");
+    expect(images).toHaveLength(3);
+    fireEvent.error(images[0]);
+    expect(container.querySelectorAll(".projects-mobile-card-media img")).toHaveLength(2);
+    expect(screen.getByText("No icon")).toBeInTheDocument();
+  });
+
+  it("offers to clear the filters when a search matches nothing", () => {
+    render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{}}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search repositories"), { target: { value: "zzz-no-such-repo" } });
+    expect(screen.getByText("No repositories match current filters.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.queryByText("No repositories match current filters.")).not.toBeInTheDocument();
+    expect(screen.getByText("Move-Out: Moving Box System")).toBeInTheDocument();
   });
 
   it("uses the compact mobile project row when the mobile breakpoint matches", async () => {

@@ -157,7 +157,7 @@ describe("journey mobile layout", () => {
 
     expect(container.querySelectorAll(".commit-card")).toHaveLength(sampleItems.length);
     expect(container.querySelectorAll(".commit-mobile-meta")).toHaveLength(sampleItems.length);
-    expect(screen.getAllByTitle(/^Commit /)).toHaveLength(sampleItems.length);
+    expect(screen.getAllByRole("button", { name: /^Copy commit / })).toHaveLength(sampleItems.length);
     expect(screen.getByText("Aug23–Jun26")).toBeInTheDocument();
     expect(screen.getAllByText("BTH").length).toBeGreaterThan(0);
     expect(screen.getByText("Softhouse")).toBeInTheDocument();
@@ -167,6 +167,37 @@ describe("journey mobile layout", () => {
     expect(screen.queryByText("campus-track")).not.toBeInTheDocument();
     expect(screen.queryByText("consulting-track")).not.toBeInTheDocument();
     expect(screen.queryByText("Built the foundations for the journey timeline and portfolio narrative.")).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])("copies the full commit hash and announces it (mobile: %s)", async (mobileStage) => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<GitGraph items={sampleItems} mobileStage={mobileStage} />);
+
+    const [button] = screen.getAllByRole("button", { name: /^Copy commit / });
+    const shown = button.textContent ?? "";
+    // Phones show six characters, and the button's name repeats what is shown.
+    expect(shown).toMatch(mobileStage ? /^[0-9a-f]{6}$/ : /^[0-9a-f]{7}$/);
+    expect(button).toHaveAttribute("aria-label", `Copy commit ${shown}`);
+
+    act(() => button.click());
+    // The clipboard always gets the whole seven-character hash.
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{7}$/)));
+    const hash = writeText.mock.calls[0][0] as string;
+    expect(hash.startsWith(shown)).toBe(true);
+    expect(await screen.findByRole("button", { name: `Commit ${shown} copied` })).toHaveAttribute("data-copied", "true");
+    expect(screen.getAllByRole("status").some((region) => region.textContent === `Commit ${hash} copied`)).toBe(true);
+  });
+
+  it("keeps the hash usable when the clipboard is blocked", async () => {
+    const writeText = jest.fn().mockRejectedValue(new Error("denied"));
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(<GitGraph items={sampleItems} />);
+
+    const [button] = screen.getAllByRole("button", { name: /^Copy commit / });
+    act(() => button.click());
+    await waitFor(() => expect(writeText).toHaveBeenCalled());
+    expect(button).not.toHaveAttribute("data-copied");
   });
 
   it("renders continuous mobile rail lines with overshoot and raised nodes", () => {
