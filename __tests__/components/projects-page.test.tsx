@@ -223,7 +223,7 @@ describe("projects page layout guards", () => {
 
     rows.forEach((row) => {
       expect(row.querySelector(".projects-repo-heading")).toBeInTheDocument();
-      expect(row.querySelectorAll(".projects-visibility-badge")).toHaveLength(2);
+      expect(row.querySelectorAll(".projects-visibility-badge")).toHaveLength(1);
       expect(row.querySelector(".projects-project-body")).toBeInTheDocument();
       expect(row.querySelector(".projects-project-copy")).toBeInTheDocument();
       expect(row.querySelector(".projects-repo-metadata")).toBeInTheDocument();

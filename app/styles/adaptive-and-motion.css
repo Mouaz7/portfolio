@@ -1257,10 +1257,6 @@ html[data-performance-tier="low"] .animate-card {
     gap: 0.42rem;
   }
 
-  .projects-visibility-badge-end {
-    grid-column: 2;
-  }
-
   .projects-project-body {
     display: block;
   }

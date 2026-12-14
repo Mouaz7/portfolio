@@ -635,9 +635,6 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                   {project.visibility !== "private" ? copy.public : copy.comingSoon}
                                 </span>
                               </div>
-                              <span className="projects-visibility-badge projects-visibility-badge-end">
-                                {project.visibility !== "private" ? copy.public : copy.comingSoon}
-                              </span>
                             </div>
 
                             <div className="projects-project-body">
