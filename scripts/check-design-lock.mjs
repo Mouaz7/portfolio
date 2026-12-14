@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 const lockedFiles = {
   "app/fonts.ts": "c6132ac9f3af551fefa720bab1edecff3dc8ccf05184e878e101979c7e5fac8c",
   "app/fonts/urbanist-latin.woff2": "ce6e0dd89c3ffa4de97bda85f9b08bcb775bea4df456b3dbb7e819c1c879be50",
-  "app/global.css": "2dd60e06b1fe11c799c79d1cb6fdb297678913c5ce2d0ca2a9f04c00ffda6de9",
+  "app/global.css": "9588fc970748cea7a72ecfc0c39489cdfa6bc1512dd2c0f2e34ed170fe0d2886",
   "app/home-page.module.css": "e8dd6aaeb1305004829c341006ff839f540b9ce98f06ea5c6dc473c3f26bcb1c",
   "app/i18n.css": "240439d59e81ccf959c26deb0387566150596abd08f1146965f9898f0d6612c8",
   "app/styles/performance-tier.css": "c8293e67030919578c2cf2691714469b2d2a72cbc9cc7e8fe5d75e8f9451f611",
@@ -14,7 +14,7 @@ const lockedFiles = {
   "components/contact/ContactRepositoryHeader.tsx": "ed9d675b1332c22026b686826489c631919ae1f59dd5b171ebd19a347ee086d8",
   "components/contact/photo-social-container.tsx": "d31d9c7bc6a568f1b74f6ecbc4c1768ad50f1aafeeb9bb046cf1cc986972e369",
   "components/project/ProjectCard.tsx": "e82b811eba6e54fe58366368ef6b5566d5929899ece008f6ded15029da7da7af",
-  "components/navigation/Header.tsx": "c86a778bbd5b69c553a184ace0dd35e0309ba2105ad363306e61282b7e4061f1",
+  "components/navigation/Header.tsx": "023842f0955df14f567bbcb880fa2fb0dab028552d18268a5940c7d6dbccfe0f",
   "components/skills/SkillCard.module.css": "bf9d607f79a88098d77ee8e0609c753d60c80a8471883a8e4d541217660c3aef",
   "components/skills/SkillCard.tsx": "cd72fb8d2af16d31d4093f3b147a944bbbb6433ad05b33d6d5b9e9c1a2de5012",
   "components/skills/SkillIcon.tsx": "b926ebdd6bfc854009418937e4ca2f736e01aef27346dc2faacec42bb9f0ea5f",

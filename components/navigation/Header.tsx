@@ -42,6 +42,10 @@ function NavItem({ href, label, active = false, size = "md" }: NavItemProps) {
   return (
     <Link
       href={href}
+      // Every route renders on request, so viewport prefetching would start
+      // four server renders while the page is still loading. Prefetch on
+      // pointer, focus or touch intent instead.
+      prefetch={false}
       aria-current={active ? "page" : undefined}
       onClick={() => {
         if (!active) markInternalNavigation(href);
