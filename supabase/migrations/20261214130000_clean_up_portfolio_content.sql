@@ -14,7 +14,7 @@ begin;
 delete from public.content_translation as translation
 using public.project as project
 where translation.entity_type = 'project'
-  and translation.entity_id = project.id
+  and translation.entity_id = project.id::text
   and lower(project.github_full_name) in (
     'mouaz7/bsv-duplicate', 'mouaz7/bsv-edutask', 'mouaz7/mouaz7'
   );
@@ -44,7 +44,7 @@ where lower(github_full_name) = 'mouaz7/aegisdb'
   and sort_order = 301;
 
 insert into public.content_translation (entity_type, entity_id, locale, fields)
-select 'project', project.id, translation.locale, translation.fields
+select 'project', project.id::text, translation.locale, translation.fields
 from public.project as project
 cross join (
   values
