@@ -1,3 +1,4 @@
+import ClientOnly from "@/components/loading/ClientOnly";
 import Header from "@/components/navigation/Header";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -86,14 +87,18 @@ export default async function PageSkeleton({ variant }: { variant: Variant }) {
   const dictionary = await getDictionary(await getRequestLocale());
   const Body = VARIANTS[variant];
   return (
+    <ClientOnly>
     <div className="relative flex h-dvh min-h-0 w-full flex-col overflow-hidden" data-page-skeleton={variant}>
       <Header />
-      <main id="main-content" tabIndex={-1} className={styles.main} aria-busy="true">
+      {/* Not a <main>: during the first load the skeleton and the streamed
+          page are briefly in the document together. */}
+      <div className={styles.main} aria-busy="true">
         <span role="status" className="sr-only">{dictionary.common.loading}</span>
         <div aria-hidden="true" className={styles.body}>
           <Body />
         </div>
-      </main>
+      </div>
     </div>
+    </ClientOnly>
   );
 }
