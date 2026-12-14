@@ -71,7 +71,8 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
     <td width="50%" valign="top">
       <h3>🌍 Three languages</h3>
       English, Swedish and Arabic with a right-to-left layout, plus light and
-      dark mode and layouts tuned for phones, tablets and desktops.
+      dark mode that follows your system until you pick one, and layouts tuned
+      for phones, tablets and desktops.
     </td>
   </tr>
   <tr>
@@ -115,6 +116,20 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
       run on every pull request. See <a href="#-quality-gates">quality gates</a>.
     </td>
   </tr>
+  <tr>
+    <td valign="top">
+      <h3>⌨️ Feels like GitHub</h3>
+      Smooth page transitions with a header that stays put, loading skeletons
+      shaped like the page, and keyboard shortcuts: <kbd>/</kbd> searches,
+      <kbd>g</kbd> then <kbd>h</kbd> <kbd>s</kbd> <kbd>j</kbd> <kbd>p</kbd>
+      <kbd>c</kbd> changes page and <kbd>?</kbd> lists them all.
+    </td>
+    <td valign="top">
+      <h3>🖨️ Share and print</h3>
+      Every page has its own share image for links in chats and social media,
+      and Journey and Projects print as a clean, CV-style document.
+    </td>
+  </tr>
 </table>
 
 ## 📱 Pages
@@ -133,8 +148,8 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
 | :-- | :-- |
 | 🏠 **[Home](https://mouazdev.vercel.app)** | Introduction, roles, capabilities and a CV download. |
 | 🧰 **[Skills](https://mouazdev.vercel.app/skills)** | Technologies grouped as repository cards. |
-| 🧭 **[Journey](https://mouazdev.vercel.app/journey)** | Education and experience on a Git commit graph. |
-| 📦 **[Projects](https://mouazdev.vercel.app/projects)** | GitHub repositories with search, filters and live stats. |
+| 🧭 **[Journey](https://mouazdev.vercel.app/journey)** | Education and experience on a Git commit graph, with copyable commit hashes. |
+| 📦 **[Projects](https://mouazdev.vercel.app/projects)** | GitHub repositories with search, filters, live stats and when each was last updated. |
 | ✉️ **[Contact](https://mouazdev.vercel.app/contact)** | A contact form styled as a commit, plus social links. |
 | 🔐 **[Privacy](https://mouazdev.vercel.app/privacy)** | What the site collects and why. |
 
@@ -160,6 +175,9 @@ flowchart LR
 - **The contact form** goes through `/api/contact/prepare` and
   `/api/contact/send`: a short-lived session, optional Turnstile, rate limits
   and size checks run before anything is stored or sent.
+- **Content edits** in Supabase reach the site at once: a database webhook
+  calls `/api/internal/revalidate`, which clears only the cached data for the
+  table that changed.
 
 The full picture, with data flow and every API route, is in the
 [architecture guide](docs/architecture.md).
@@ -271,6 +289,7 @@ Open **[localhost:3000](http://localhost:3000)** once the terminal prints
 | **Hosting** | Vercel, in the Dublin region next to the database |
 | **Production** | Every merge into `main` |
 | **Previews** | One per pull request |
+| **Content** | A Supabase database webhook refreshes the cached pages when content changes |
 | **Checks** | The [quality gates](#-quality-gates) on every pull request and every push to `main` |
 | **Updates** | Dependabot proposes dependency updates every week |
 
