@@ -27,10 +27,9 @@ type Spec = {
   padY?: number;
 };
 type CategoryMeta = SkillCategoryData;
-// The media-query hooks start from the server's device guess (phone unless the
-// request is from a desktop browser). Clamp the intermediate desktop
-// composition so an ultrawide client never paints an enlarged grid before the
-// larger profile is selected after hydration.
+// The media-query hooks intentionally start from their SSR-safe `false` value.
+// Clamp this intermediate desktop composition so an ultrawide client never
+// paints an enlarged grid before the wide profile is selected after hydration.
 const DESKTOP_SPEC: Spec = { cols: 3, rows: 3, minScale: 0, maxScale: 1 };
 const TALL_DESKTOP_SPEC: Spec = {
   cols: 3,
@@ -103,15 +102,12 @@ type SkillsGridProps = {
   initialCategories?: CategoryMeta[];
   initialSkills?: UISkill[];
   initialProjectSkillNames?: string[];
-  /** Server guess from client hints; the media queries correct it if wrong. */
-  initialMobile?: boolean;
 };
 
 export default function SkillsGrid({
   initialCategories,
   initialSkills,
   initialProjectSkillNames = [],
-  initialMobile = true,
 }: SkillsGridProps) {
   const { locale, dictionary } = useI18n();
   const [allSkills, setAllSkills] = useState<UISkill[]>(initialSkills ?? []);
@@ -204,11 +200,9 @@ export default function SkillsGrid({
 
   // Phones retain the two-column composition. Tablets, iPads, and larger
   // platforms share the same three-column composition as desktop.
-  // A desktop request starts from the common wide landscape composition.
-  const desktopComposition = useMediaQuery("(min-width: 640px)", !initialMobile);
+  const desktopComposition = useMediaQuery("(min-width: 640px)");
   const wideDesktopComposition = useMediaQuery(
     "(min-width: 1000px) and (min-aspect-ratio: 8/5)",
-    !initialMobile,
   );
   const tallDesktopComposition = useMediaQuery(
     "(min-width: 1200px) and (min-height: 1000px) and (max-aspect-ratio: 8/5)",

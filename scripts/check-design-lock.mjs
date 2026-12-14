@@ -16,7 +16,7 @@ const lockedFiles = {
   "components/project/ProjectCard.tsx": "d46a7c302a857fd6153400e6b46e460b856627705801c4fb2438940537bc22a0",
   "components/navigation/Header.tsx": "023842f0955df14f567bbcb880fa2fb0dab028552d18268a5940c7d6dbccfe0f",
   "components/skills/SkillCard.module.css": "681f1c93f7b19516b6c3bcc5ca0cefa2b88fae99f088037827dc0b72dbcc7f2a",
-  "components/skills/SkillCard.tsx": "f458cd46a2820e2da92591e481033d80a7f5d7a2dc8966813bd76d027f1a1c6a",
+  "components/skills/SkillCard.tsx": "cd72fb8d2af16d31d4093f3b147a944bbbb6433ad05b33d6d5b9e9c1a2de5012",
   "components/skills/SkillIcon.tsx": "b926ebdd6bfc854009418937e4ca2f736e01aef27346dc2faacec42bb9f0ea5f",
   "public/brand/mouaz-logo.svg": "663081d638244c242715749df6066070b24a067b2b4a7e6d7f542f944b8dcb9d",
   "public/contact/check.svg": "abd410a3361f682a8bc24a2ce005bf5a4918c79ee0bb4b309eb9a508cc92495d",

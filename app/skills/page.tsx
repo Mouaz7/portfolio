@@ -6,8 +6,6 @@ import { getProjects } from "@/lib/projects/data.server";
 import { linkedSkillNames } from "@/lib/projects/technology-filter";
 import { logServerError } from "@/lib/security/safe-logger.server";
 import { combineSkillsData } from "@/lib/skills/initial-data";
-import { headers } from "next/headers";
-import { isMobileRequest } from "@/lib/i18n/client-hints";
 
 export const generateMetadata = () => localizedPageMetadata("skills", "/skills");
 
@@ -17,9 +15,6 @@ type PageProps = {
 
 export default async function Page({ searchParams }: PageProps) {
   const performanceAudit = (await searchParams).audit === "performance";
-  // Render the composition the device most likely needs, so a desktop visitor
-  // hydrates straight into the desktop grid instead of re-rendering every card.
-  const initialMobile = isMobileRequest(await headers());
   const locale = await getRequestLocale();
   const [categories, skills, projects] = await Promise.allSettled([
     getSkillCategories(locale),
@@ -51,7 +46,6 @@ export default async function Page({ searchParams }: PageProps) {
           ? linkedSkillNames(initialData.skills, initialData.projects)
           : []}
         performanceAudit={performanceAudit}
-        initialMobile={initialMobile}
       />
     </>
   );

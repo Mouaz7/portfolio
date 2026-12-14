@@ -10,7 +10,6 @@ type SkillsPageProps = {
   initialSkills?: SkillData[];
   initialProjectSkillNames?: string[];
   performanceAudit?: boolean;
-  initialMobile?: boolean;
 };
 
 export default function Page({
@@ -18,7 +17,6 @@ export default function Page({
   initialSkills,
   initialProjectSkillNames,
   performanceAudit = false,
-  initialMobile = true,
 }: SkillsPageProps) {
   const routeEntrance = useRouteEntrance();
   return (
@@ -38,7 +36,6 @@ export default function Page({
           initialCategories={initialCategories}
           initialSkills={initialSkills}
           initialProjectSkillNames={initialProjectSkillNames}
-          initialMobile={initialMobile}
         />
       </div>
     </div>
