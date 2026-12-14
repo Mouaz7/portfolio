@@ -60,7 +60,7 @@ on conflict (entity_type, entity_id, locale) do update
 set fields = excluded.fields, updated_at = timezone('utc', now());
 ```
 
-Allowed entity types are `site_profile`, `home_role`, `home_capability`, `skill_category`, `project`, and `journey_item`. Public clients have read-only access through RLS; only the service role or a trusted database editor can write translations.
+Allowed entity types are `site_profile`, `home_role`, `home_capability`, `skill_category`, `project`, and `journey_item`. Public clients have read-only access through RLS; only the service role or a trusted database editor can write translations. Deleting a parent row also deletes its translations (trigger `delete_translations`, added in `20261214141000_delete_translations_with_parent.sql`). `entity_id` holds the parent key as text: `id::text` for uuid ids, `home_capability.id` and `skill_category.name` as they are.
 
 ## Retired index cleanup
 
@@ -129,13 +129,26 @@ To replace the CV without breaking rollback:
 
 `npm run sync:projects` runs `scripts/sync-projects-from-github.mts`.
 
-It fetches public repositories for `Mouaz7` and inserts newly discovered projects. Existing project title, description, category, order, visibility and icon fields remain owned by Supabase. `GITHUB_TOKEN` is optional but helps avoid GitHub rate limits.
+It fetches public repositories for `Mouaz7` and inserts newly discovered projects after the last project in their category. Existing project title, description, category, order, visibility (`is_active`, `visibility`) and icon fields remain owned by Supabase, so a project hidden in Studio stays hidden. A project with `sync_enabled = false` is never changed by the sync. A repository that is no longer listed on GitHub is hidden; if it comes back, show it again in Studio. Errors are logged with their code and message (tokens masked). `GITHUB_TOKEN` is optional but helps avoid GitHub rate limits.
 
 How to refresh the site afterwards is described in [Deployment and CI](deployment.md#project-synchronization).
 
 ## Cache updates after Studio edits
 
-Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. To publish a Supabase Studio edit immediately, create a Supabase Database Webhook that sends a `POST` request to `https://your-domain/api/internal/revalidate` with `Authorization: Bearer <REVALIDATE_SECRET>` and one of these payloads:
+Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. To publish a Supabase Studio edit immediately, create a Supabase Database Webhook (Database > Webhooks) for `INSERT`, `UPDATE` and `DELETE` on the content tables that sends a `POST` request to `https://your-domain/api/internal/revalidate` with the headers `Content-Type: application/json` and `Authorization: Bearer <REVALIDATE_SECRET>`. The endpoint reads the standard webhook body (`{ type, table, schema, record, old_record }`) and maps the table to a cache tag:
+
+| Table | Cache tag |
+| --- | --- |
+| `project` | `projects` |
+| `skill`, `skill_category` | `skills` |
+| `journey_item` | `journey` |
+| `contact_social` | `contact` |
+| `home_role`, `home_capability`, `site_profile` | `home-content` |
+| `content_translation` | the tag of `record.entity_type` (`old_record.entity_type` on `DELETE`) |
+
+Webhook calls expire the tag at once (`revalidateTag(tag, { expire: 0 })`), so the next visitor waits for fresh data instead of seeing the old row. Other tables return `400`.
+
+Scripts and manual calls can still send a list of tags:
 
 ```json
 { "tags": ["home-content"] }
@@ -145,4 +158,4 @@ Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.t
 { "tags": ["contact"] }
 ```
 
-The endpoint accepts only these tags and rejects every request without the secret.
+These keep stale-while-revalidate (`revalidateTag(tag, "max")`): the first visitor after the call still gets the cached page while it refreshes in the background. That suits the project sync, which is not time critical. The endpoint accepts only these tags and tables and rejects every request without the secret.

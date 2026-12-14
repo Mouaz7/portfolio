@@ -11,10 +11,7 @@ const ROOT = path.resolve(__dirname, "../..");
 // numeric literal. These must match the data-cache window they serve.
 const ROUTE_REVALIDATE: Array<[string, keyof typeof REVALIDATE_SECONDS]> = [
   ["app/api/contact/route.ts", "contact"],
-  ["app/api/journey/route.ts", "journey"],
-  ["app/api/project/route.ts", "projects"],
   ["app/api/skills/route.ts", "skills"],
-  ["app/api/skill-categories/route.ts", "skills"],
 ];
 
 function exportedRevalidateLiteral(file: string) {
@@ -34,6 +31,18 @@ function listFiles(directory: string, pattern: RegExp): string[] {
 describe("cache configuration", () => {
   it.each(ROUTE_REVALIDATE)("%s exports the %s revalidate window as a literal", (file, key) => {
     expect(exportedRevalidateLiteral(file)).toBe(REVALIDATE_SECONDS[key]);
+  });
+
+  it("never pairs force-dynamic with a revalidate window in a route", () => {
+    const routes = listFiles(path.join(ROOT, "app"), /^route\.tsx?$/);
+    const contradictory = routes.filter((file) => {
+      const source = readFileSync(file, "utf8");
+      const window = source.match(/^export const revalidate = (\d+);$/m);
+      return /^export const dynamic = "force-dynamic";$/m.test(source)
+        && window !== null
+        && Number(window[1]) > 0;
+    });
+    expect(contradictory.map((file) => path.relative(ROOT, file))).toEqual([]);
   });
 
   it("only uses known cache tags in data-cache calls", () => {

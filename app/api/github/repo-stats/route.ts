@@ -6,6 +6,7 @@ import {
   repositoryStatsFor,
   REPOSITORY_STATS_REVALIDATE_SECONDS,
 } from "@/lib/projects/repository-stats.server";
+import { isCrossOriginRequest } from "@/lib/security/fetch-site";
 import {
   readLimitedJson,
   RequestBodyError,
@@ -16,6 +17,11 @@ const MAX_REQUEST_BYTES = 8 * 1024;
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  // Only the projects page may spend the server's GitHub quota.
+  if (isCrossOriginRequest(request)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   let body: Record<string, unknown>;
   try {
     body = await readLimitedJson(request, MAX_REQUEST_BYTES);

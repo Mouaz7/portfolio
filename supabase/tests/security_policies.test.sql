@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(40);
 
 select ok((select relrowsecurity from pg_class where oid = 'public.project'::regclass), 'project has RLS');
 select ok(to_regclass('public.site_cv') is null and to_regclass('public.profile') is null, 'unused CV and profile tables are removed');
@@ -113,6 +113,22 @@ select ok(
     where action = 'timezone_lease_test' and expires_at > now()
   ),
   'concurrency lease expiry remains valid outside UTC'
+);
+
+insert into public.contact_submission (id, session_hash, ip_hash, name, email, message, expires_at)
+values
+  ('00000000-0000-4000-8000-00000000c001', repeat('d', 43), repeat('e', 43), 'Test', 'test@example.com', 'Hello', now() + interval '1 hour'),
+  ('00000000-0000-4000-8000-00000000c002', repeat('d', 43), repeat('e', 43), 'Test', 'test@example.com', 'Hello', now() - interval '1 minute');
+
+select is(
+  (select count(*) from public.claim_contact_submission('00000000-0000-4000-8000-00000000c001', repeat('d', 43))),
+  1::bigint,
+  'an unexpired contact submission can be claimed outside UTC'
+);
+select is(
+  (select count(*) from public.claim_contact_submission('00000000-0000-4000-8000-00000000c002', repeat('d', 43))),
+  0::bigint,
+  'an expired contact submission cannot be claimed'
 );
 
 select lives_ok(

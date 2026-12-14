@@ -10,6 +10,7 @@ import {
   type GitHubRepo,
   type RepoTechnologyEvidence,
 } from "../lib/projects/githubSync.ts";
+import { describeSyncError } from "../lib/projects/sync-error.ts";
 
 const githubToken = process.env.GITHUB_TOKEN;
 const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -161,13 +162,14 @@ async function syncProjects() {
   let repos: GitHubRepo[];
   try {
     repos = await fetchAllRepos(GITHUB_OWNER);
-  } catch {
+  } catch (error) {
     console.warn(JSON.stringify({
       level: "warn",
       operation: "sync_projects",
       provider: "github",
       code: "repositories_unavailable_using_audit",
       status: "fallback",
+      cause: describeSyncError(error),
     }));
     await refreshAuditedTechnologiesOnly();
     return;
@@ -179,24 +181,28 @@ async function syncProjects() {
       languages = await fetchJson<Record<string, number>>(
         `https://api.github.com/repos/${repo.full_name}/languages`,
       );
-    } catch {
+    } catch (error) {
       console.warn(JSON.stringify({
         level: "warn",
         operation: "sync_project_languages",
         provider: "github",
         code: "languages_unavailable",
         status: "skipped",
+        repository: repo.full_name,
+        cause: describeSyncError(error),
       }));
     }
     try {
       evidence = await fetchRepoTechnologyEvidence(repo);
-    } catch {
+    } catch (error) {
       console.warn(JSON.stringify({
         level: "warn",
         operation: "sync_project_technologies",
         provider: "github",
         code: "repository_evidence_unavailable",
         status: "skipped",
+        repository: repo.full_name,
+        cause: describeSyncError(error),
       }));
     }
     return [repo.full_name, languages, evidence] as const;
@@ -240,13 +246,14 @@ async function syncProjects() {
   }));
 }
 
-syncProjects().catch(() => {
+syncProjects().catch((error: unknown) => {
   console.error(JSON.stringify({
     level: "error",
     operation: "sync_projects",
     provider: "github_supabase",
     code: "sync_failed",
     status: "failed",
+    cause: describeSyncError(error),
   }));
   process.exitCode = 1;
 });

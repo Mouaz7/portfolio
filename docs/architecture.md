@@ -176,7 +176,7 @@ Migrations in `supabase/migrations` are the source of truth for schema and polic
 
 Server loaders use `cachedLoader` (`lib/cached-loader.server.ts`), a wrapper around `unstable_cache` with a domain tag and locale-aware cache keys. Every key starts with `CACHE_VERSION`, so a deploy that changes it starts from fresh data. Tags and windows live in `lib/cache.ts`: `projects` and `home-content` 30 minutes, `skills` and `contact` 60 minutes, `journey` 120 minutes. Public JSON responses add bounded shared-cache headers where appropriate.
 
-`/api/internal/revalidate` accepts only allowlisted tags and requires `REVALIDATE_SECRET`. After a project sync, call it with the `projects` tag (see [Deployment and CI](deployment.md#project-synchronization)). Private or mutable endpoints are dynamic and avoid shared caching.
+`/api/internal/revalidate` accepts allowlisted tags or a Supabase Database Webhook body for the content tables (see [Database](database.md#cache-updates-after-studio-edits)) and requires `REVALIDATE_SECRET`. After a project sync, call it with the `projects` tag (see [Deployment and CI](deployment.md#project-synchronization)). Private or mutable endpoints are dynamic and avoid shared caching.
 
 In production, static assets under `brand`, `contact`, `home`, `journey`, `project-icons`, and `skill-icons` use a five-minute browser cache (`public, max-age=300, stale-while-revalidate=86400`). Development omits that policy so replaced images appear immediately. This affects static asset responses, not page or API caching.
 
@@ -188,11 +188,11 @@ In production, static assets under `brand`, `contact`, `home`, `journey`, `proje
 | `/api/skill-categories` | GET | Cached localized active categories. |
 | `/api/journey` | GET | Cached localized Journey loader. |
 | `/api/project` | GET | Cached localized public projects. |
-| `/api/github/repo-stats` | POST | Validated live statistics for allowlisted GitHub repositories. |
+| `/api/github/repo-stats` | POST | Validated live statistics for allowlisted GitHub repositories. Rejects a browser request from another origin with `403`. When GitHub fails, serves the last successful result and waits 60 seconds (or until the reported rate-limit reset) before asking GitHub again; a low `x-ratelimit-remaining` is logged once per window. |
 | `/api/contact` | GET | Cached public contact/social links. |
 | `/api/contact/prepare` | POST | Validate contact data/metadata, create pending rows, and issue signed upload targets. |
 | `/api/contact/send` | POST | Verify, claim, download, send, update status, and clean uploaded objects. |
-| `/api/cv` | GET | Validated private Storage PDF stream with HTTP validators. |
+| `/api/cv` | GET, HEAD | Validated private Storage PDF stream with HTTP validators. HEAD answers from Storage metadata without downloading the PDF; a stored file that is not a PDF gives `500`. |
 | `/api/health` | GET | Uncached shallow production-configuration health. |
 | `/api/client-report` | POST | Anonymous error reports from the site's own pages; validated, rate-limited in memory and written to the server log only. |
 
