@@ -418,11 +418,14 @@ html.light {
   cursor: default;
 }
 
+/* Wraps rather than cutting the update time short when a Live link and a
+   long "Updated ..." do not fit on one line. */
 .projects-repo-metadata {
   display: flex;
   min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.3rem 0.9rem;
   color: var(--projects-muted-text);
   font-size: 0.7rem;
 }
