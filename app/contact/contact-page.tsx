@@ -194,6 +194,8 @@ const ContactPage: NextPage<ContactPageProps> = ({
           }
         }
 
+        // A signed, opaque handle for this session's submission: send it back
+        // exactly as prepare returned it.
         const submissionId = prepared.submissionId;
         const sendResponse = await withTimeout(SEND_TIMEOUT_MS, (signal) => fetch("/api/contact/send", {
           method: "POST",

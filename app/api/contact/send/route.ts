@@ -8,6 +8,7 @@ import {
 } from "@/lib/contact/file-policy";
 import { sendContactMail } from "@/lib/contact/mailer";
 import { scanAttachment } from "@/lib/contact/malware-scanner.server";
+import { verifySubmissionToken } from "@/lib/contact/submission-token.server";
 import {
   CONTACT_SUBMISSION_TABLE,
   CONTACT_UPLOADS_BUCKET,
@@ -44,12 +45,17 @@ export async function POST(req: Request) {
 
   try {
     const body = await readLimitedJson(req, 4 * 1024);
-    submissionId = typeof body.submissionId === "string"
-      ? body.submissionId
-      : "";
-    if (!/^[a-f0-9-]{36}$/i.test(submissionId)) {
+    // The handle from /api/contact/prepare is checked before any database
+    // work. One signed for another session (or not by this server) gets the
+    // same answer as a submission that does not exist.
+    const token = verifySubmissionToken(body.submissionId, securityContext.sessionHash);
+    if (token.status === "malformed") {
       throw new ContactSubmissionError(400, "Invalid submission.");
     }
+    if (token.status === "forged") {
+      throw new ContactSubmissionError(404, "Submission not found.", "submission_not_found");
+    }
+    submissionId = token.submissionId;
 
     // Take the lease before any database or storage work, so a burst of
     // requests is turned away before it costs queries.

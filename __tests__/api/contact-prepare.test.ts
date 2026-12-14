@@ -5,6 +5,7 @@
 import { POST } from "@/app/api/contact/prepare/route";
 import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
 import { CONTACT_MAX_TOTAL_BYTES } from "@/lib/contact/file-policy";
+import { verifySubmissionToken } from "@/lib/contact/submission-token.server";
 
 jest.mock("@/lib/backend/supabaseAdminClient", () => ({
   supabaseAdmin: {
@@ -69,10 +70,19 @@ describe("/api/contact/prepare", () => {
 
     expect(response.status).toBe(200);
     expect(body).toMatchObject({ ok: true, uploads: [{ token: "upload-token" }] });
-    expect(body.submissionId).toMatch(/^[a-f0-9-]{36}$/i);
+    // The browser gets a signed handle: the id, a dot and a MAC that binds it
+    // to the session that prepared it.
+    expect(body.submissionId).toMatch(/^[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}$/i);
+    const submissionId = body.submissionId.split(".")[0];
+    const inserted = submissionInsert.mock.calls[0][0];
+    expect(verifySubmissionToken(body.submissionId, inserted.session_hash)).toEqual({
+      status: "valid",
+      submissionId,
+    });
+    expect(verifySubmissionToken(body.submissionId, "another-session")).toEqual({ status: "forged" });
     expect(submissionInsert).toHaveBeenCalledWith(expect.objectContaining({
       email: "hello@example.com",
-      id: body.submissionId,
+      id: submissionId,
       message: "A secure project enquiry",
       name: "Mouaz",
     }));
@@ -80,7 +90,7 @@ describe("/api/contact/prepare", () => {
       expect.objectContaining({
         declared_mime: "application/pdf",
         declared_size: 128,
-        object_path: expect.stringMatching(new RegExp(`^${body.submissionId}/[a-f0-9-]{36}-brief\\.pdf$`, "i")),
+        object_path: expect.stringMatching(new RegExp(`^${submissionId}/[a-f0-9-]{36}-brief\\.pdf$`, "i")),
         original_name: "../brief.pdf",
       }),
     ]);

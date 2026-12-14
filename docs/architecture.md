@@ -215,9 +215,10 @@ sequenceDiagram
   Prepare->>Prepare: Session, Turnstile, limits, names, MIME, total size
   Prepare->>DB: Insert pending submission + expected upload rows
   Prepare->>Storage: Create signed upload tokens
-  Prepare-->>UI: submissionId + signed targets
+  Prepare-->>UI: Signed submission handle + signed targets
   UI->>Storage: Upload directly with signed targets
-  UI->>Send: submissionId
+  UI->>Send: Signed submission handle
+  Send->>Send: Check the handle's HMAC for this session
   Send->>Send: Acquire mail concurrency lease
   Send->>DB: Verify pending session, expiry, and upload rows
   Send->>Storage: List objects and verify exact manifest/actual size
@@ -232,7 +233,7 @@ sequenceDiagram
   Send->>Send: Release concurrency lease
 ```
 
-Allowed attachment families are PDF, PNG, JPG/JPEG, WebP, and TXT. Extra, missing, substituted, oversized, or signature-spoofed objects are rejected. A busy response occurs before any database or Storage work and before the atomic claim, so the submission remains pending and can be retried. The claim RPC protects against concurrent delivery and replay.
+Allowed attachment families are PDF, PNG, JPG/JPEG, WebP, and TXT. Extra, missing, substituted, oversized, or signature-spoofed objects are rejected. The handle is `<submissionId>.<HMAC-SHA256(SESSION_COOKIE_SECRET, submissionId|sessionHash)>`; a handle signed for another session, or not signed by the server, gets the same answer as an unknown submission before any database work. A busy response occurs before any database or Storage work and before the atomic claim, so the submission remains pending and can be retried. The claim RPC protects against concurrent delivery and replay.
 
 ## CV delivery
 

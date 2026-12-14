@@ -24,6 +24,7 @@ import {
   CONTACT_UPLOAD_TABLE,
   CONTACT_UPLOADS_BUCKET,
 } from "@/lib/contact/submissions.server";
+import { signSubmissionToken } from "@/lib/contact/submission-token.server";
 import { isCrossSiteRequest } from "@/lib/security/fetch-site";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
@@ -110,7 +111,12 @@ export async function POST(req: Request) {
         return { path: row.object_path, token: data.token };
       }));
 
-      return respond(NextResponse.json({ ok: true, submissionId, uploads }));
+      return respond(NextResponse.json({
+        ok: true,
+        // An opaque handle: the browser passes it to /api/contact/send as is.
+        submissionId: signSubmissionToken(submissionId, protection.context.sessionHash),
+        uploads,
+      }));
     } catch (error) {
       await supabaseAdmin.from(CONTACT_SUBMISSION_TABLE).delete().eq("id", submissionId);
       throw error;

@@ -7,6 +7,8 @@ import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
 import { CONTACT_MAX_TOTAL_BYTES } from "@/lib/contact/file-policy";
 import { sendContactMail } from "@/lib/contact/mailer";
 import { scanAttachment } from "@/lib/contact/malware-scanner.server";
+import { signSubmissionToken } from "@/lib/contact/submission-token.server";
+import { identifyApiRequest } from "@/lib/security/request-protection";
 
 jest.mock("@/lib/backend/supabaseAdminClient", () => ({
   supabaseAdmin: {
@@ -54,10 +56,14 @@ statusQuery.eq.mockImplementation(() => {
   return statusQuery;
 });
 
-function sendRequest(body: unknown, headers?: HeadersInit) {
+// The browser's signed session, and the handle prepare gave it for ID.
+let sessionCookie = "";
+let token = "";
+
+function sendRequest(body: unknown, headers?: Record<string, string>) {
   return new Request("http://localhost/api/contact/send", {
     body: JSON.stringify(body),
-    headers,
+    headers: { cookie: `portfolio_session=${sessionCookie}`, ...headers },
     method: "POST",
   });
 }
@@ -78,6 +84,9 @@ describe("/api/contact/send", () => {
     delete process.env.ENABLE_SECURITY_TESTS;
     process.env.RATE_LIMIT_PEPPER = "request-protection-pepper";
     process.env.SESSION_COOKIE_SECRET = "request-protection-session";
+    const session = identifyApiRequest(new Request("http://localhost/api/contact/prepare"));
+    sessionCookie = session.sessionCookie ?? "";
+    token = signSubmissionToken(ID, session.sessionHash);
     pendingQuery.eq.mockReturnValue(pendingQuery);
     pendingQuery.gt.mockReturnValue(pendingQuery);
     pendingMaybeSingle.mockResolvedValue({
@@ -135,7 +144,7 @@ describe("/api/contact/send", () => {
   });
 
   it("validates pending state and Storage metadata before claim and SMTP", async () => {
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ ok: true });
@@ -177,7 +186,7 @@ describe("/api/contact/send", () => {
   ])("fails closed when the scanner returns %s", async (status, expectedStatus, code) => {
     scanMock.mockResolvedValue({ status });
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(expectedStatus);
     await expect(response.json()).resolves.toMatchObject({
@@ -192,7 +201,7 @@ describe("/api/contact/send", () => {
     process.env.ENABLE_SECURITY_TESTS = "1";
     rpcMock.mockResolvedValueOnce({ data: null, error: null });
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ code: "busy" });
@@ -208,7 +217,7 @@ describe("/api/contact/send", () => {
   });
 
   it("rejects a cross-site request before any work", async () => {
-    const response = await POST(sendRequest({ submissionId: ID }, { "sec-fetch-site": "cross-site" }));
+    const response = await POST(sendRequest({ submissionId: token }, { "sec-fetch-site": "cross-site" }));
 
     expect(response.status).toBe(403);
     expect(rpcMock).not.toHaveBeenCalled();
@@ -221,10 +230,37 @@ describe("/api/contact/send", () => {
     expect(invalid.status).toBe(400);
 
     pendingMaybeSingle.mockResolvedValue({ data: null, error: null });
-    const replay = await POST(sendRequest({ submissionId: ID }));
+    const replay = await POST(sendRequest({ submissionId: token }));
     expect(replay.status).toBe(404);
     expect(list).not.toHaveBeenCalled();
     expect(mailMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an unsigned id", () => ID],
+    ["a forged MAC", () => `${ID}.${"A".repeat(43)}`],
+    ["a handle from another session", () => {
+      const other = identifyApiRequest(new Request("http://localhost/api/contact/prepare"));
+      return signSubmissionToken(ID, other.sessionHash);
+    }],
+  ])("answers %s like an unknown submission, before any database work", async (_label, handle) => {
+    const response = await POST(sendRequest({ submissionId: handle() }));
+
+    expect([400, 404]).toContain(response.status);
+    expect(rpcMock).not.toHaveBeenCalled();
+    expect(fromMock).not.toHaveBeenCalled();
+    expect(storageFromMock).not.toHaveBeenCalled();
+    expect(mailMock).not.toHaveBeenCalled();
+  });
+
+  it("gives a forged handle the same answer as an unknown submission", async () => {
+    const forged = await POST(sendRequest({ submissionId: `${ID}.${"A".repeat(43)}` }));
+    pendingMaybeSingle.mockResolvedValue({ data: null, error: null });
+    const unknown = await POST(sendRequest({ submissionId: token }));
+
+    expect(forged.status).toBe(404);
+    expect(unknown.status).toBe(404);
+    await expect(forged.json()).resolves.toEqual(await unknown.json());
   });
 
   it.each([
@@ -246,7 +282,7 @@ describe("/api/contact/send", () => {
   ])("rejects $label Storage objects before claim", async ({ objects }) => {
     list.mockResolvedValue({ data: objects, error: null });
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(400);
     expect(rpcMock).not.toHaveBeenCalled();
@@ -264,7 +300,7 @@ describe("/api/contact/send", () => {
       error: null,
     });
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(400);
     expect(rpcMock).not.toHaveBeenCalled();
@@ -276,7 +312,7 @@ describe("/api/contact/send", () => {
       error: null,
     });
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(400);
     expect(mailMock).not.toHaveBeenCalled();
@@ -287,7 +323,7 @@ describe("/api/contact/send", () => {
     const consoleError = jest.spyOn(console, "error").mockImplementation(() => undefined);
     mailMock.mockRejectedValue(new Error("smtp unavailable"));
 
-    const response = await POST(sendRequest({ submissionId: ID }));
+    const response = await POST(sendRequest({ submissionId: token }));
 
     expect(response.status).toBe(500);
     expect(remove).toHaveBeenCalledWith([`${ID}/brief.pdf`]);
@@ -297,7 +333,7 @@ describe("/api/contact/send", () => {
 
   it("rejects malformed request media before database work", async () => {
     const response = await POST(sendRequest(
-      { submissionId: ID },
+      { submissionId: token },
       { "content-type": "text/html" },
     ));
 
