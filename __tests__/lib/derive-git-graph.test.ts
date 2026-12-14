@@ -46,6 +46,7 @@ describe("date formatting", () => {
     expect(fmtRange("2023-08-01", "2026-06-01")).toBe("Aug 2023 → Jun 2026");
     expect(fmtRange("2026-01-01", null, "en-US", "Now")).toBe("Jan 2026 → Now");
     expect(fmtRange(undefined, "2026-06-01")).toBe("Jun 2026");
+    expect(fmtRange("2023-08-01", "2026-06-01", "ar")).toContain(" ← ");
   });
 });
 

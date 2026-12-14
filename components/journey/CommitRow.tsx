@@ -11,7 +11,7 @@ import CopyHash from "./CopyHash";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag } from "@/lib/i18n/config";
 
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const MONO = '"Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 function CheckGlyph() {
   return (
@@ -103,8 +103,9 @@ function compactMonthYear(value: string | null | undefined, locale: string) {
   // UTC: see fmtMonthYear in lib/journey/deriveGitGraph.ts.
   const month = date.toLocaleString(locale, { month: "short", timeZone: "UTC" });
   const year = String(date.getUTCFullYear()).slice(-2);
-  // Arabic month names and Latin digits otherwise run together.
-  return locale.startsWith("ar") ? `${month} ${year}` : `${month}${year}`;
+  // "Aug23" reads fine in English; Swedish "aug.23" and Arabic month names
+  // with Latin digits run together without a (no-break) space.
+  return locale.startsWith("en") ? `${month}${year}` : `${month} ${year}`;
 }
 
 function compactRange(from: string | undefined, to: string | null | undefined, locale: string, present: string) {

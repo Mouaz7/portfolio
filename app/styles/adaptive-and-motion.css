@@ -709,11 +709,11 @@ html.light .contact-page {
   background: color-mix(in srgb, var(--contact-file-chip-bg) 78%, transparent);
   padding: 0 7px;
   color: var(--contact-box-muted);
-  font: 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 10px/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-page .contact-message-field .contact-field-meta {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -790,7 +790,7 @@ html.light .contact-page {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   color: var(--page-text);
-  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 13px/1.6 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .la-hairline { height: 1px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
@@ -1323,16 +1323,17 @@ html[data-performance-tier="low"] .animate-card {
     display: flex;
   }
 
-  .projects-repository-select-wrap:nth-child(1) {
-    width: 5.4rem;
+  /* Each select takes the width of its longest option, so a chosen value is
+     never clipped and the toolbar does not jump when the value changes. */
+  .projects-repository-select-wrap {
+    width: auto;
+    max-width: 11rem;
+    flex: 0 1 auto;
   }
 
-  .projects-repository-select-wrap:nth-child(2) {
-    width: 6.8rem;
-  }
-
-  .projects-repository-select-wrap:nth-child(3) {
-    width: 5rem;
+  .projects-repository-select-wrap select {
+    width: auto;
+    max-width: 100%;
   }
 
   .projects-project-grid {

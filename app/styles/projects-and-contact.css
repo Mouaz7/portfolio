@@ -179,7 +179,7 @@ html.light {
 .projects-filter-count {
   background: rgba(var(--shell-accent-rgb), 0.2);
   color: inherit;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .rail-line {
@@ -446,6 +446,12 @@ html.light {
   text-underline-offset: 2px;
 }
 
+.projects-live-link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--navigation-accent);
+  outline-offset: 2px;
+}
+
 .projects-primary-language {
   display: inline-flex;
   min-width: 0;
@@ -631,7 +637,7 @@ html.light {
     background: color-mix(in srgb, var(--projects-row-bg) 88%, transparent);
     padding: 0.28rem 0.45rem;
     color: var(--projects-muted-text);
-    font: 500 0.5rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 500 0.5rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   .projects-mobile-terminal-prompt,
@@ -779,7 +785,7 @@ html.light {
     background: color-mix(in srgb, var(--projects-row-bg) 92%, transparent);
     padding: 0 0.45rem;
     color: var(--projects-muted-text);
-    font: 500 0.49rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 500 0.49rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: 0.01em;
     opacity: 0.92;
   }
@@ -841,7 +847,7 @@ html.light {
     align-items: center;
     gap: 0.3rem;
     color: var(--projects-muted-text);
-    font: 600 0.58rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 600 0.58rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: 0.08em;
   }
 
@@ -931,7 +937,7 @@ html.light {
     background: rgba(var(--card-accent-rgb), 0.07);
     padding: 0.14rem 0.28rem;
     color: var(--projects-filter-idle-text);
-    font: 550 0.5rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 550 0.5rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     text-decoration: none;
     transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
   }
@@ -986,7 +992,7 @@ html.light {
     background: color-mix(in srgb, var(--projects-row-bg) 76%, transparent);
     padding: 0.3rem 0.5rem;
     color: var(--projects-muted-text);
-    font: 500 0.5rem/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 500 0.5rem/1.1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     white-space: nowrap;
   }
 
@@ -1037,7 +1043,7 @@ html.light {
     border-top: 1px solid color-mix(in srgb, var(--projects-row-border) 74%, transparent);
     padding-top: 0.3rem;
     color: var(--projects-muted-text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.625rem;
     flex-wrap: wrap;
     row-gap: 0.2rem;

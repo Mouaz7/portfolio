@@ -24,6 +24,9 @@ export default function KeyboardShortcuts() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
+      // The help dialog is modal: it handles its own keys (Esc closes it), and
+      // a "g s" pressed behind it would navigate with the dialog left open.
+      if (dialogRef.current?.open) return;
 
       if (pendingGo && Date.now() - pendingGo < SEQUENCE_TIMEOUT_MS) {
         pendingGo = 0;
@@ -38,7 +41,8 @@ export default function KeyboardShortcuts() {
       }
       pendingGo = 0;
 
-      if (event.key === "g") {
+      // Lowercased so the sequence still works with Caps Lock on.
+      if (event.key.toLowerCase() === "g") {
         pendingGo = Date.now();
         return;
       }

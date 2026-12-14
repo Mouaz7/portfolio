@@ -219,7 +219,7 @@ html.light .contact-page {
   border-radius: 6px;
   background: var(--contact-gh-surface);
   color: var(--contact-gh-text);
-  font: 600 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.7rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-repository-state code {
@@ -277,7 +277,7 @@ html.light .contact-page {
   border-radius: 999px;
   background: color-mix(in srgb, var(--contact-gh-border-strong) 48%, transparent);
   color: var(--contact-gh-text);
-  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-repository-tab[data-active="true"] {
@@ -367,7 +367,7 @@ html.light .contact-page {
 .contact-toolbar-status {
   gap: 6px;
   color: var(--contact-gh-muted);
-  font: 0.66rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.66rem/1.2 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: nowrap;
 }
 
@@ -397,7 +397,7 @@ html.light .contact-page {
 .contact-profile-role {
   display: block;
   color: var(--contact-gh-green);
-  font: 700 0.625rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 700 0.625rem/1.2 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.09em;
 }
 
@@ -490,7 +490,7 @@ html.light .contact-page {
 .contact-message-control > label span {
   overflow: hidden;
   color: var(--contact-gh-subtle);
-  font: 0.625rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.2 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -550,7 +550,7 @@ html.light .contact-page {
   align-self: center;
   margin: 0 3px 5px auto;
   color: var(--contact-gh-subtle);
-  font: 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-page .contact-message-field textarea,
@@ -611,7 +611,7 @@ html.light .contact-page {
   border-bottom: 1px solid var(--contact-gh-border);
   padding: 5px 9px;
   color: var(--contact-gh-subtle);
-  font: 0.64rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.64rem/1.2 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-tracked-file > span {
@@ -662,7 +662,7 @@ html.light .contact-page {
   margin-inline-start: 2px;
   padding-inline-start: 8px;
   color: var(--contact-gh-orange);
-  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-changed-files-heading svg {
@@ -678,7 +678,7 @@ html.light .contact-page {
   border-radius: 999px;
   background: color-mix(in srgb, var(--contact-gh-border-strong) 46%, transparent);
   color: var(--contact-gh-text);
-  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-no-files {
@@ -686,7 +686,7 @@ html.light .contact-page {
   align-items: center;
   gap: 7px;
   color: var(--contact-gh-subtle);
-  font: 0.66rem/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.66rem/1.25 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-no-files span {
@@ -725,7 +725,7 @@ html.light .contact-page {
 
 .contact-file-status {
   color: var(--contact-gh-green) !important;
-  font: 700 0.66rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 700 0.66rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-file-name {
@@ -840,7 +840,7 @@ html.light .contact-page {
   background: var(--contact-gh-surface-muted);
   padding: 7px 10px;
   color: var(--contact-gh-subtle);
-  font: 0.625rem/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.25 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-command-strip code {
@@ -895,7 +895,7 @@ html.light .contact-page {
 
 .contact-profile-handle {
   color: var(--contact-gh-subtle);
-  font: 0.68rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.68rem/1.2 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-profile-verified {
@@ -952,7 +952,7 @@ html.light .contact-page {
 
 .contact-profile-terminal code {
   color: var(--contact-gh-muted);
-  font: 0.625rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.35 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-profile-terminal code span {
@@ -1013,7 +1013,7 @@ html.light .contact-page {
   border-bottom: 1px solid var(--contact-gh-border);
   padding-bottom: 8px;
   color: var(--contact-gh-muted);
-  font: 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-profile-branch-row > span {

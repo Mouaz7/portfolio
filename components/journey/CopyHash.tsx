@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const MONO = '"Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const COPIED_MS = 2000;
 
 function CopyGlyph() {

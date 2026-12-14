@@ -217,7 +217,7 @@
 .commitMeta code,
 .logLabel code,
 .headLabel {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .commitMeta code {

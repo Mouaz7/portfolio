@@ -101,8 +101,9 @@ export default function SendButton({
         <button
           type={type}
           aria-label={currentLabel}
+          // aria-disabled without disabled: a disabled button drops keyboard
+          // focus to <body>. The form ignores clicks while it is sending.
           aria-disabled={isSending}
-          disabled={isSending}
           className={[
             "relative z-10 inline-flex items-center justify-center rounded-full",
             "px-7 py-2 font-semibold text-base overflow-hidden",

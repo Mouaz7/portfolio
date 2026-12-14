@@ -84,58 +84,20 @@ const CATEGORY_STYLES = {
   },
 } as const;
 
-// Arabic display names only; keep canonical names for logos, data and filters.
-const ARABIC_SKILL_LABELS: Record<string, string> = {
-  TypeScript: "تايب سكريبت",
-  JavaScript: "جافاسكريبت",
-  React: "رياكت",
-  "Next.js": "نكست جي إس",
-  "Vue 3": "فيو ٣",
-  "Tailwind CSS": "تايلويند",
-  Kotlin: "كوتلن",
-  Swift: "سويفت",
-  Flutter: "فلاتر",
-  Dart: "دارت",
-  Android: "أندرويد",
-  Firebase: "فايربيس",
-  Python: "بايثون",
-  Java: "جافا",
-  "C++": "سي++",
-  C: "سي",
-  Bun: "بَن",
-  "x86 Asm": "تجميع إكس ٨٦",
-  "Node.js": "نود جي إس",
-  GraphQL: "غراف كيو إل",
-  PostgreSQL: "بوستغريس",
-  MySQL: "ماي إس كيو إل",
-  MariaDB: "ماريا دي بي",
-  SQL: "إس كيو إل",
-  Docker: "دوكر",
-  Git: "غيت",
-  GitHub: "غيت هَب",
-  "CI/CD": "تكامل ونشر",
-  Linux: "لينكس",
-  Pytest: "باي تست",
-  "LLM Integration": "تكامل النماذج",
-  "Function Calling": "استدعاء الدوال",
-  "Prompt Design": "تصميم الموجّهات",
-  "VS Code": "في إس كود",
-  "Visual Studio": "فيجوال ستوديو",
-  Figma: "فيغما",
-  Bitbucket: "بت باكيت",
-  "Premiere Pro": "بريمير برو",
-  Jira: "جيرا",
-  Trello: "تريلو",
-  Cypress: "سايبرس",
-  Jenkins: "جينكينز",
-  Vercel: "فيرسل",
-  Bash: "باش",
-  HTML5: "إتش تي إم إل ٥",
-  CSS3: "سي إس إس ٣",
-  PHP: "بي إتش بي",
-  Flask: "فلاسك",
-  Express: "إكسبريس",
-  MongoDB: "مونغو دي بي",
+// Localized display names only; keep canonical names for logos, data and
+// filters. Product names (React, PostgreSQL, ...) stay in Latin script in
+// every language, as on the projects page; only the concepts are translated.
+const LOCALIZED_SKILL_LABELS: Partial<Record<string, Record<string, string>>> = {
+  sv: {
+    "LLM Integration": "LLM-integration",
+    "Function Calling": "Funktionsanrop",
+    "Prompt Design": "Promptdesign",
+  },
+  ar: {
+    "LLM Integration": "تكامل النماذج اللغوية",
+    "Function Calling": "استدعاء الدوال",
+    "Prompt Design": "تصميم الموجّهات",
+  },
 };
 
 const ARABIC_CATEGORY_COPY: Record<string, { repo: string; title?: string; blurb?: string }> = {
@@ -403,7 +365,7 @@ export const SkillCard = memo(function SkillCard({
         >
           {displayedItems.map((s) => {
             const hasProjects = projectSkillNames.has(s.name);
-            const displayName = locale === "ar" ? ARABIC_SKILL_LABELS[s.name] ?? s.name : s.name;
+            const displayName = LOCALIZED_SKILL_LABELS[locale]?.[s.name] ?? s.name;
             const content = (
               <>
                 <div

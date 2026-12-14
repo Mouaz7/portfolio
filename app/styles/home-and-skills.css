@@ -277,10 +277,12 @@
   }
 }
 
+/* An outline, not a box-shadow: the download button forces box-shadow off
+   with !important, which hid its focus ring. */
 .home-projects-cta:focus-visible,
 .home-download-cta:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--navigation-accent);
+  outline: 3px solid var(--navigation-accent);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {

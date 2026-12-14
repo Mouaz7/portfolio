@@ -32,7 +32,17 @@ html[dir="rtl"] .contact-form {
 /* Keep repository cards arranged like the other locales while each Arabic
    title/description retains its own bidi reading order. */
 html[dir="rtl"] .projects-project-title,
-html[dir="rtl"] .projects-project-description {
+html[dir="rtl"] .projects-project-description,
+html[dir="rtl"] .projects-mobile-card-title,
+html[dir="rtl"] .projects-mobile-card-description {
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+/* The contact page keeps its left-to-right layout, but the maintainer bio and
+   the git status line are Arabic sentences with Latin words inside. */
+html[dir="rtl"] .contact-profile-details > p,
+html[dir="rtl"] .contact-toolbar-status {
   text-align: left;
   unicode-bidi: plaintext;
 }

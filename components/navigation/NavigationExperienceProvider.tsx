@@ -62,21 +62,36 @@ export function NavigationExperienceProvider({ children }: { children: ReactNode
     if (pathname === firstPathnameRef.current) return;
     firstPathnameRef.current = pathname;
     let frame = 0;
-    let attempts = 0;
+    let observer: MutationObserver | null = null;
+    let giveUp = 0;
+    const stop = () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      observer = null;
+      window.clearTimeout(giveUp);
+    };
+    // Returns true once nothing is left to do: focus is already somewhere
+    // useful, or it has moved to the new page's main landmark.
     const focusMain = () => {
       const active = document.activeElement;
       const focusLost = !active || active === document.body || !active.isConnected;
-      if (!focusLost) return;
+      if (!focusLost) return true;
       const main = document.getElementById("main-content");
-      if (main) {
-        main.focus({ preventScroll: true });
-        return;
-      }
-      // The new page may still be streaming in; try for about a second.
-      if (attempts++ < 60) frame = window.requestAnimationFrame(focusMain);
+      if (!main) return false;
+      main.focus({ preventScroll: true });
+      return true;
     };
-    frame = window.requestAnimationFrame(focusMain);
-    return () => window.cancelAnimationFrame(frame);
+    frame = window.requestAnimationFrame(() => {
+      if (focusMain()) return;
+      // A slow page is still streaming in behind the route loading fallback.
+      // Wait for its main landmark instead of giving up after a fixed time.
+      observer = new MutationObserver(() => {
+        if (focusMain()) stop();
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      giveUp = window.setTimeout(stop, 15_000);
+    });
+    return stop;
   }, [pathname]);
 
   const value = useMemo<NavigationExperience>(() => ({

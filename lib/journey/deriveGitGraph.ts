@@ -66,6 +66,8 @@ const BRANCH_HUES = ["var(--accent)", "var(--accent-2)"];
 
 const EDU_RE =
   /\b(b\.?\s?sc|m\.?\s?sc|bachelor|master|ph\.?\s?d|degree|examen|universit|h[oö]gskola|diploma|education)\b/i;
+// `\b` only knows Latin word characters, so Arabic copy gets its own pattern.
+const EDU_RE_ARABIC = /(بكالوريوس|ماجستير|دكتوراه|درجة|جامعة|شهادة|دبلوم|تعليم)/;
 
 /** Deterministic 7-char hex hash of a stable id (FNV-1a, double-mixed). */
 function shortHash(id: string): string {
@@ -112,7 +114,7 @@ export function journeyIconForOrg(org: string): string | undefined {
 /** Education vs work, from keyword signals across title/description/topic. */
 function classifyType(item: JourneyItem): CommitType {
   const hay = `${item.title} ${item.description} ${item.topic ?? ""}`;
-  return EDU_RE.test(hay) ? "edu" : "feat";
+  return EDU_RE.test(hay) || EDU_RE_ARABIC.test(hay) ? "edu" : "feat";
 }
 
 /** Completed (end date in the past) reads as a merged/verified commit; an
@@ -151,11 +153,13 @@ export function fmtMonthYear(d?: string | null, locale = "en-US"): string {
     : date.toLocaleString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
-/** "Aug 2023 → Jun 2026" / "Jan 2026 → Present". */
+/** "Aug 2023 → Jun 2026" / "Jan 2026 → Present". Arabic reads right to
+ *  left, so its arrow points left, from the start date towards the end. */
 export function fmtRange(from?: string, to?: string | null, locale = "en-US", present = "Present"): string {
   const f = fmtMonthYear(from, locale);
   const t = to ? fmtMonthYear(to, locale) : present;
-  if (f && t) return `${f} → ${t}`;
+  const arrow = locale.startsWith("ar") ? "←" : "→";
+  if (f && t) return `${f} ${arrow} ${t}`;
   return f || t || "";
 }
 

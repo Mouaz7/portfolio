@@ -10,9 +10,10 @@
   margin: 0;
   overflow-x: auto;
   color: var(--fg-70);
-  font: 500 0.8rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 500 0.8rem/1.6 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
-  word-break: break-all;
+  /* Break long paths anywhere, but keep ordinary words whole. */
+  overflow-wrap: anywhere;
 }
 
 .prompt {
@@ -47,7 +48,7 @@
 .pages .pagesHeading {
   margin: 0 0 0.6rem;
   color: var(--fg-70);
-  font: 700 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 700 0.75rem/1.4 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.04em;
 }
 

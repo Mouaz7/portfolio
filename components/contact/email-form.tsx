@@ -192,6 +192,7 @@ const EmailForm: NextPage<Props> = ({
     links.length > 0 ? links : initialLinks ?? FALLBACK_CONTACT_LINKS,
   );
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const sendingRef = useRef(false);
   const [editorMode, setEditorMode] = useState<"write" | "preview">("write");
 
   const inputFileRef = useRef<HTMLInputElement | null>(null);
@@ -282,6 +283,9 @@ const EmailForm: NextPage<Props> = ({
   }
 
   async function handleSendClick() {
+    // The send button stays focusable while sending (aria-disabled only), so
+    // this ref is what keeps a second click or Enter from sending twice.
+    if (sendingRef.current) return;
     setError(null);
     setSendFailure(null);
     setSentNotice(false);
@@ -316,6 +320,7 @@ const EmailForm: NextPage<Props> = ({
       return;
     }
 
+    sendingRef.current = true;
     setStatus("sending");
     try {
       const result = toSendResult(await onSend?.({ name, email, message, files }));
@@ -338,6 +343,8 @@ const EmailForm: NextPage<Props> = ({
     } catch {
       setStatus("idle");
       setSendFailure("failed");
+    } finally {
+      sendingRef.current = false;
     }
   }
 

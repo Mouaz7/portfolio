@@ -16,7 +16,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag } from "@/lib/i18n/config";
 import { selectPlural } from "@/lib/i18n/types";
 
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const MONO = '"Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 // Repo identity lives in exactly one place (it's chrome, not per-commit data).
 const REPO = { owner: "Mouaz7", branch: "main" };
