@@ -17,6 +17,13 @@ const sv: Dictionary = {
     backHome: "Tillbaka till startsidan",
     criticalError: "Ett allvarligt fel inträffade. Ladda om sidan eller försök igen om en stund.",
   },
+  shortcuts: {
+    title: "Kortkommandon",
+    search: "Fokusera sökningen",
+    help: "Visa den här listan",
+    close: "Stäng",
+    then: "sedan",
+  },
   nav: {
     home: "Hem",
     skills: "Kompetenser",

@@ -14,6 +14,8 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   ar: "ar_AR",
 };
 
+const PAGE_SHARE_IMAGES = new Set<MetadataPage>(["skills", "journey", "projects", "contact"]);
+
 const SOCIAL_IMAGE = { url: "/brand/social-1200x630.png", width: 1200, height: 630, alt: "Mouaz Naji" };
 
 /**
@@ -50,6 +52,10 @@ export async function localizedPageMetadata(page: MetadataPage, path: string): P
     new URL(localizedPath(path, targetLocale), baseUrl).toString();
   const url = localizedUrl(locale);
   const social = sharedSocialMetadata(locale);
+  // Pages with their own share card (app/<page>/opengraph-image.tsx).
+  const pageImage = PAGE_SHARE_IMAGES.has(page)
+    ? [{ url: `/${page}/opengraph-image`, width: 1200, height: 630, alt: `Mouaz Naji: ${title}` }]
+    : social.openGraph.images;
 
   return {
     title,
@@ -63,7 +69,7 @@ export async function localizedPageMetadata(page: MetadataPage, path: string): P
         "x-default": localizedUrl("en"),
       },
     },
-    openGraph: { ...social.openGraph, title, description, url },
-    twitter: { ...social.twitter, title, description },
+    openGraph: { ...social.openGraph, title, description, url, images: pageImage },
+    twitter: { ...social.twitter, title, description, images: pageImage },
   };
 }

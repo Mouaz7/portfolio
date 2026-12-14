@@ -1,0 +1,96 @@
+/* Printing Journey or Projects gives a clean, CV-like document: no header,
+   background or controls, light colours and every row on the page. */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #1f2328 !important;
+  }
+
+  .site-background,
+  [data-background-renderer],
+  .site-background-layer,
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .keyboard-shortcuts,
+  [data-page-skeleton] {
+    display: none !important;
+  }
+
+  /* Only the page shells are height-locked; deeper elements keep their size
+     so logos, dots and icons still render. */
+  [data-viewport-page],
+  [data-viewport-page] main,
+  [data-viewport-page] main > *,
+  [data-viewport-page] main > * > *,
+  [data-viewport-page] main > * > * > *,
+  [data-viewport-page] main > * > * > * > *,
+  [data-viewport-page] [style*="scale("] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  [data-viewport-page] {
+    display: block !important;
+  }
+
+  [data-viewport-page] main {
+    padding: 0 !important;
+  }
+
+  [data-viewport-page] * {
+    /* Keep logo masks, chips and badges in colour. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [data-viewport-page] [style*="scale("] {
+    transform: none !important;
+    position: static !important;
+    width: auto !important;
+  }
+
+  a {
+    color: inherit !important;
+  }
+
+  /* Rows that fade in on screen start transparent; print them as they end. */
+  .commit-row,
+  .git-head,
+  .animate-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Print whole titles and descriptions instead of clamped previews. */
+  [data-viewport-page] .line-clamp-1,
+  [data-viewport-page] .line-clamp-2 {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+  }
+
+  .commit-card,
+  .projects-repository-row,
+  article {
+    break-inside: avoid;
+  }
+
+  button,
+  input,
+  select,
+  [role="tablist"] {
+    display: none !important;
+  }
+}

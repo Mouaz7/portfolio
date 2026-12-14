@@ -4,6 +4,7 @@ import "./styles/projects-and-contact.css";
 import "./styles/adaptive-and-motion.css";
 import "./i18n.css";
 import "./styles/performance-tier.css";
+import "./print.css";
 import { urbanist } from "./fonts";
 import SiteBackground from "@/components/ui/SiteBackground";
 import BackgroundErrorBoundary from "@/components/ui/BackgroundErrorBoundary";
@@ -20,6 +21,7 @@ import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { localeDirection } from "@/lib/i18n/config";
 import { NavigationExperienceProvider } from "@/components/navigation/NavigationExperienceProvider";
 import StructuredData from "@/components/seo/StructuredData";
+import KeyboardShortcuts from "@/components/navigation/KeyboardShortcuts";
 import { inlineHeadScripts } from "@/lib/security/inline-scripts.cjs";
 
 const siteUrl = getSiteUrl();
@@ -132,6 +134,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* Anonymous reports of uncaught errors; renders nothing. */}
             <ErrorReporter />
             {children}
+            <KeyboardShortcuts />
             {process.env.VERCEL === "1" && (
               <>
                 <Analytics />

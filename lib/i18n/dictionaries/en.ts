@@ -15,6 +15,13 @@ const en = {
     backHome: "Back to the home page",
     criticalError: "A critical error occurred. Reload the page or try again in a moment.",
   },
+  shortcuts: {
+    title: "Keyboard shortcuts",
+    search: "Focus search",
+    help: "Show this list",
+    close: "Close",
+    then: "then",
+  },
   nav: {
     home: "Home",
     skills: "Skills",
