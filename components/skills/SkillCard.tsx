@@ -327,6 +327,9 @@ export const SkillCard = memo(function SkillCard({
           className={`skills-card-body ${styles.description} line-clamp-2 text-center ${
             largeContent ? "text-[14px] leading-[18px]" : "text-[13px] leading-[17px]"
           }`}
+          // Narrow tablet cards cut the subtitle with an ellipsis; the full
+          // text stays one hover away.
+          title={displayBlurb}
         >
           {displayBlurb}
         </p>
