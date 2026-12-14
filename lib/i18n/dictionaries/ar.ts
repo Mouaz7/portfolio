@@ -13,7 +13,6 @@ const ar: Dictionary = {
     language: "اللغة",
     skipToContent: "انتقل إلى المحتوى الرئيسي",
     loading: "جارٍ التحميل",
-    loadingPage: "الصفحة",
     backHome: "العودة إلى الصفحة الرئيسية",
     criticalError: "حدث خطأ جسيم. أعد تحميل الصفحة أو حاول مرة أخرى بعد قليل.",
   },

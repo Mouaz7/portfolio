@@ -3,11 +3,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import MouazPremiumLogo from "@/components/brand/MouazPremiumLogo";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { localizedPath, stripLocaleFromPathname } from "@/lib/i18n/config";
+import { localizedPath, stripLocaleFromPathname, type Locale } from "@/lib/i18n/config";
 
 // The year the page was rendered, so the notice never goes stale.
 const COPYRIGHT_YEAR = new Date().getFullYear();
-const OWNER = "Mouaz Naji";
+// The name in the reader's script, as in the page titles and share images.
+const OWNER: Record<Locale, string> = {
+  en: "Mouaz Naji",
+  sv: "Mouaz Naji",
+  ar: "معاذ ناجي",
+};
 
 // Phones have no room beside the copyright (Swedish already fills the row),
 // so the link sits just above it, inside the footer's own padding. Being
@@ -59,7 +64,7 @@ export default function Footer({ className = "" }: Props) {
           "text-[var(--fg-70)] min-[676px]:text-[14px]",
         ].join(" ")}
       >
-        <span suppressHydrationWarning>© {COPYRIGHT_YEAR}</span> {OWNER}. {dictionary.footer.rights}
+        <span suppressHydrationWarning>© {COPYRIGHT_YEAR}</span> {OWNER[locale]}. {dictionary.footer.rights}
         <span aria-hidden="true" className="hidden min-[676px]:inline ms-2">·</span>
         <Link
           href={localizedPath("/privacy", locale)}

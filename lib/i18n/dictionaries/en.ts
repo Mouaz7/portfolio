@@ -11,7 +11,6 @@ const en = {
     language: "Language",
     skipToContent: "Skip to main content",
     loading: "Loading",
-    loadingPage: "page",
     backHome: "Back to the home page",
     criticalError: "A critical error occurred. Reload the page or try again in a moment.",
   },

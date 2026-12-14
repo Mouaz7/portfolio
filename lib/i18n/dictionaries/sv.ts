@@ -13,7 +13,6 @@ const sv: Dictionary = {
     language: "Språk",
     skipToContent: "Hoppa till huvudinnehållet",
     loading: "Laddar",
-    loadingPage: "sida",
     backHome: "Tillbaka till startsidan",
     criticalError: "Ett allvarligt fel inträffade. Ladda om sidan eller försök igen om en stund.",
   },
