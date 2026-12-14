@@ -8,6 +8,13 @@ type MetadataPage = "home" | "skills" | "journey" | "projects" | "contact" | "pr
 
 export const SITE_NAME = "Mouaz Naji Portfolio";
 
+/** The site's name as each language writes it, for og:site_name and JSON-LD. */
+export const LOCALIZED_SITE_NAME: Record<Locale, string> = {
+  en: SITE_NAME,
+  sv: "Mouaz Najis portfolio",
+  ar: "معرض أعمال معاذ ناجي",
+};
+
 const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   en: "en_US",
   sv: "sv_SE",
@@ -27,7 +34,7 @@ export function sharedSocialMetadata(locale: Locale) {
   return {
     openGraph: {
       type: "website" as const,
-      siteName: SITE_NAME,
+      siteName: LOCALIZED_SITE_NAME[locale],
       locale: OPEN_GRAPH_LOCALES[locale],
       alternateLocale: locales
         .filter((candidate) => candidate !== locale)
@@ -52,9 +59,10 @@ export async function localizedPageMetadata(page: MetadataPage, path: string): P
     new URL(localizedPath(path, targetLocale), baseUrl).toString();
   const url = localizedUrl(locale);
   const social = sharedSocialMetadata(locale);
-  // Pages with their own share card (app/<page>/opengraph-image.tsx).
+  // Pages with their own share card in each language (app/og/[page]/[locale]).
   const pageImage = PAGE_SHARE_IMAGES.has(page)
-    ? [{ url: `/${page}/opengraph-image`, width: 1200, height: 630, alt: `Mouaz Naji: ${title}` }]
+    // The page titles already end with the name, so they are the alt text.
+    ? [{ url: `/og/${page}/${locale}`, width: 1200, height: 630, alt: title }]
     : social.openGraph.images;
 
   return {

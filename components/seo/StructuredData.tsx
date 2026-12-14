@@ -1,6 +1,6 @@
 import { localizedPath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
-import { SITE_NAME } from "@/lib/page-metadata";
+import { LOCALIZED_SITE_NAME } from "@/lib/page-metadata";
 import { GITHUB_OWNER } from "@/lib/projects/githubSync";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -48,7 +48,7 @@ function buildStructuredData(locale: Locale, dictionary: Dictionary) {
       {
         "@type": "WebSite",
         "@id": websiteId,
-        name: SITE_NAME,
+        name: LOCALIZED_SITE_NAME[locale],
         url: homeUrl,
         description: dictionary.metadata.siteDescription,
         inLanguage: locale,

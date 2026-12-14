@@ -11,7 +11,7 @@ jest.mock("@/lib/i18n/request-locale", () => ({
   getRequestLocale: async () => mockLocale,
 }));
 
-import { localizedPageMetadata, SITE_NAME } from "@/lib/page-metadata";
+import { LOCALIZED_SITE_NAME, localizedPageMetadata, SITE_NAME } from "@/lib/page-metadata";
 
 const SOCIAL_IMAGE = {
   url: "/brand/social-1200x630.png",
@@ -40,15 +40,15 @@ describe("localizedPageMetadata social tags", () => {
     mockLocale = locale;
     const metadata = await localizedPageMetadata("skills", "/skills");
     const skillsImage = {
-      url: "/skills/opengraph-image",
+      url: `/og/skills/${locale}`,
       width: 1200,
       height: 630,
-      alt: `Mouaz Naji: ${metadata.title}`,
+      alt: metadata.title,
     };
 
     expect(metadata.openGraph).toMatchObject({
       type: "website",
-      siteName: SITE_NAME,
+      siteName: LOCALIZED_SITE_NAME[locale],
       locale: ogLocale,
       alternateLocale: alternates,
       url,

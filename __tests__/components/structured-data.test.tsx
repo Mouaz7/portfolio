@@ -44,7 +44,8 @@ describe("StructuredData", () => {
     const website = data["@graph"].find((node) => node["@type"] === "WebSite");
     const person = data["@graph"].find((node) => node["@type"] === "Person");
     expect(website).toMatchObject({
-      name: "Mouaz Naji Portfolio",
+      // The site name is written the Swedish way on Swedish pages.
+      name: "Mouaz Najis portfolio",
       url: "https://example.test/sv",
       inLanguage: "sv",
     });

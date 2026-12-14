@@ -6,6 +6,7 @@ const config = [
     ignores: [
       "**/*.md",
       "**/*.mdx",
+      ".claude/**",
       ".next/**",
       ".next-dev/**",
       "node_modules/**",

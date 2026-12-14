@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
 import NotFoundTerminal from "@/components/not-found/NotFoundTerminal";
 import { SITE_ROUTES } from "@/lib/navigation/closest-route";
+import { sharedSocialMetadata } from "@/lib/page-metadata";
 import ownStyles from "./not-found.module.css";
 import styles from "./privacy/privacy.module.css";
 
@@ -18,10 +19,20 @@ const ACCENT_TEXT = { color: "var(--navigation-accent)" } as const;
 // Next.js answers unmatched URLs with this page and a 404 status, and adds
 // <meta name="robots" content="noindex"> itself.
 export async function generateMetadata(): Promise<Metadata> {
-  const dictionary = await getDictionary(await getRequestLocale());
+  const locale = await getRequestLocale();
+  const dictionary = await getDictionary(locale);
+  const social = sharedSocialMetadata(locale);
   return {
     title: dictionary.metadata.notFoundTitle,
     description: dictionary.notFound.body,
+    // Without its own Open Graph fields the page inherited the home page's
+    // og:title and og:url.
+    openGraph: {
+      ...social.openGraph,
+      title: dictionary.metadata.notFoundTitle,
+      description: dictionary.notFound.body,
+    },
+    twitter: { ...social.twitter, title: dictionary.metadata.notFoundTitle },
   };
 }
 
