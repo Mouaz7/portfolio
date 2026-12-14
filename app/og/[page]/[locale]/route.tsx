@@ -14,7 +14,12 @@ function isSharePage(value: string): value is SharePage {
 }
 
 /** The share card of one page in one language, e.g. /og/skills/sv. */
-export async function GET(_request: Request, { params }: RouteContext<"/og/[page]/[locale]">) {
+// Typed by hand: the RouteContext helper only exists after `next build` has
+// generated route types, and the typecheck runs before the build in CI.
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ page: string; locale: string }> },
+) {
   const { page, locale } = await params;
   if (!isSharePage(page) || !isLocale(locale)) return new Response(null, { status: 404 });
   const copy = SHARE_COPY[page][locale];
