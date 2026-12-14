@@ -27,7 +27,15 @@ export default function RepositoryUpdated({
   const relative = formatRelativeTime(iso, renderedAt, tag);
   if (!relative) return null;
   return (
-    <time className={className} dateTime={iso} title={formatAbsoluteDate(iso, tag) ?? undefined}>
+    // Node and the browser ship different ICU data, so the same date can read
+    // "i fjol" on the server and "förra året" in Chrome. The server's words
+    // are kept on hydration instead of React discarding the whole list.
+    <time
+      className={className}
+      dateTime={iso}
+      title={formatAbsoluteDate(iso, tag) ?? undefined}
+      suppressHydrationWarning
+    >
       {format(dictionary.projects.updated, { time: relative })}
     </time>
   );
