@@ -537,3 +537,36 @@ html[data-legacy="js"] .contact-js-notice {
   font: 600 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   text-align: center;
 }
+
+/* Larger touch targets without changing what is drawn: an invisible area
+   around small controls so each reaches at least 44px on touch screens. */
+.header-control::after,
+.projects-mobile-repo-links a::after,
+.contact-field-action::after {
+  content: "";
+  position: absolute;
+}
+
+.header-control::after {
+  inset: -4px;
+}
+
+.projects-mobile-repo-links a,
+.contact-field-action {
+  position: relative;
+}
+
+.projects-mobile-repo-links a::after {
+  inset: -16px -4px;
+}
+
+.contact-field-action::after {
+  inset: -14px -6px;
+}
+
+/* Focus on contact fields uses the text-safe accent, which keeps at least
+   3:1 against the field in the light theme too. */
+html .contact-page {
+  --contact-box-border-focus: var(--navigation-accent);
+  --contact-box-focus-ring: color-mix(in srgb, var(--navigation-accent) 30%, transparent);
+}

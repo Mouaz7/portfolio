@@ -277,7 +277,7 @@ html.light .contact-page {
   border-radius: 999px;
   background: color-mix(in srgb, var(--contact-gh-border-strong) 48%, transparent);
   color: var(--contact-gh-text);
-  font: 600 0.62rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-repository-tab[data-active="true"] {
@@ -397,7 +397,7 @@ html.light .contact-page {
 .contact-profile-role {
   display: block;
   color: var(--contact-gh-green);
-  font: 700 0.62rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 700 0.625rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.09em;
 }
 
@@ -490,7 +490,7 @@ html.light .contact-page {
 .contact-message-control > label span {
   overflow: hidden;
   color: var(--contact-gh-subtle);
-  font: 0.62rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -550,7 +550,7 @@ html.light .contact-page {
   align-self: center;
   margin: 0 3px 5px auto;
   color: var(--contact-gh-subtle);
-  font: 0.58rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-page .contact-message-field textarea,
@@ -662,7 +662,7 @@ html.light .contact-page {
   margin-inline-start: 2px;
   padding-inline-start: 8px;
   color: var(--contact-gh-orange);
-  font: 600 0.58rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-changed-files-heading svg {
@@ -678,7 +678,7 @@ html.light .contact-page {
   border-radius: 999px;
   background: color-mix(in srgb, var(--contact-gh-border-strong) 46%, transparent);
   color: var(--contact-gh-text);
-  font: 600 0.62rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 600 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-no-files {
@@ -776,7 +776,7 @@ html.light .contact-page {
   border-color: var(--contact-gh-border);
   background: var(--contact-gh-surface);
   padding-inline: 6px;
-  font-size: 0.57rem;
+  font-size: 0.625rem;
 }
 
 .contact-form-error {
@@ -840,7 +840,7 @@ html.light .contact-page {
   background: var(--contact-gh-surface-muted);
   padding: 7px 10px;
   color: var(--contact-gh-subtle);
-  font: 0.6rem/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-command-strip code {
@@ -952,7 +952,7 @@ html.light .contact-page {
 
 .contact-profile-terminal code {
   color: var(--contact-gh-muted);
-  font: 0.61rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-profile-terminal code span {
@@ -1013,7 +1013,7 @@ html.light .contact-page {
   border-bottom: 1px solid var(--contact-gh-border);
   padding-bottom: 8px;
   color: var(--contact-gh-muted);
-  font: 0.61rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 0.625rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .contact-profile-branch-row > span {
@@ -1198,7 +1198,7 @@ html.light .contact-page {
   .contact-repository-visibility {
     min-height: 17px;
     padding-inline: 5px;
-    font-size: 0.55rem;
+    font-size: 0.625rem;
   }
 
   .contact-repository-state {
@@ -1211,7 +1211,7 @@ html.light .contact-page {
 
   .contact-repository-state code {
     padding: 4px 6px;
-    font-size: 0.6rem;
+    font-size: 0.625rem;
   }
 
   .contact-repository-state-dot {
@@ -1229,7 +1229,7 @@ html.light .contact-page {
     min-height: 32px;
     gap: 3px;
     padding-inline: 5px;
-    font-size: 0.6rem;
+    font-size: 0.625rem;
   }
 
   .contact-repository-tab svg {
@@ -1240,7 +1240,7 @@ html.light .contact-page {
   .contact-repository-tab small {
     min-width: 14px;
     min-height: 14px;
-    font-size: 0.5rem;
+    font-size: 0.625rem;
   }
 
   .contact-phone-layout {
@@ -1265,7 +1265,7 @@ html.light .contact-page {
   .contact-branch-selector {
     min-height: 21px;
     padding-inline: 5px;
-    font-size: 0.56rem;
+    font-size: 0.625rem;
   }
 
   .contact-branch-selector svg {
@@ -1274,7 +1274,7 @@ html.light .contact-page {
   }
 
   .contact-toolbar-status {
-    font-size: 0.54rem;
+    font-size: 0.625rem;
   }
 
   .contact-toolbar-status i {
@@ -1291,7 +1291,7 @@ html.light .contact-page {
   }
 
   .contact-commit-kicker {
-    font-size: 0.52rem;
+    font-size: 0.625rem;
   }
 
   .contact-commit-heading h2 {
@@ -1301,7 +1301,7 @@ html.light .contact-page {
   .contact-new-badge {
     min-height: 18px;
     padding-inline: 6px;
-    font-size: 0.56rem;
+    font-size: 0.625rem;
   }
 
   .contact-identity-grid {
@@ -1324,7 +1324,7 @@ html.light .contact-page {
   }
 
   .contact-message-control > label span {
-    font-size: 0.52rem;
+    font-size: 0.625rem;
   }
 
   .contact-editor-tabs {
@@ -1350,7 +1350,7 @@ html.light .contact-page {
   .contact-no-files {
     min-height: 27px;
     padding-block: 4px;
-    font-size: 0.59rem;
+    font-size: 0.625rem;
   }
 
   .contact-page .contact-attachment-toolbar {
@@ -1359,7 +1359,7 @@ html.light .contact-page {
   }
 
   .contact-page .contact-attachment-toolbar .contact-field-action {
-    font-size: 0.62rem;
+    font-size: 0.625rem;
   }
 
   .contact-attachment-limit {
@@ -1402,7 +1402,7 @@ html.light .contact-page {
     grid-template-columns: minmax(0, 1fr) auto;
     margin: 7px -9px -9px;
     padding: 6px 7px;
-    font-size: 0.51rem;
+    font-size: 0.625rem;
   }
 
   .contact-command-strip span {
@@ -1425,7 +1425,7 @@ html.light .contact-page {
 
   .contact-repository-tab {
     padding-inline: 4px;
-    font-size: 0.56rem;
+    font-size: 0.625rem;
   }
 
   .contact-identity-grid {

@@ -666,7 +666,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (min-width: 676px) {
+/* Every width: phones get the same calm interface. */
+@media (prefers-reduced-motion: reduce) {
   .root .capabilityCard {
     transition: none;
   }
