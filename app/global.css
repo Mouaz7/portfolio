@@ -181,6 +181,8 @@ html[data-theme-switching="true"] *::after {
 body {
   @apply leading-[normal] m-0;
   font-family: var(--font-sans);
+  /* Urbanist ships a narrow 0.24em space; this keeps words apart in body copy. */
+  word-spacing: 0.05em;
 }
 
 /* Animated soft fallback for devices where WebGL is unavailable. */
