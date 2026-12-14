@@ -58,7 +58,9 @@ export default function CopyHash({
     timer.current = setTimeout(() => setCopied(false), COPIED_MS);
   }
 
-  const name = format(copied ? dictionary.journey.hashCopied : dictionary.journey.copyHash, { hash });
+  // The accessible name repeats the visible hash, so speech and voice control
+  // users can say what they see (WCAG 2.5.3); the full hash is still copied.
+  const name = format(copied ? dictionary.journey.hashCopied : dictionary.journey.copyHash, { hash: label });
   return (
     <span className="inline-flex shrink-0">
       <button

@@ -175,14 +175,17 @@ describe("journey mobile layout", () => {
     render(<GitGraph items={sampleItems} mobileStage={mobileStage} />);
 
     const [button] = screen.getAllByRole("button", { name: /^Copy commit / });
-    const hash = button.getAttribute("aria-label")!.replace("Copy commit ", "");
-    expect(hash).toMatch(/^[0-9a-f]{7}$/);
-    // Phones show six characters; the clipboard always gets the whole hash.
-    expect(button).toHaveTextContent(mobileStage ? hash.slice(0, 6) : hash);
+    const shown = button.textContent ?? "";
+    // Phones show six characters, and the button's name repeats what is shown.
+    expect(shown).toMatch(mobileStage ? /^[0-9a-f]{6}$/ : /^[0-9a-f]{7}$/);
+    expect(button).toHaveAttribute("aria-label", `Copy commit ${shown}`);
 
     act(() => button.click());
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(hash));
-    expect(await screen.findByRole("button", { name: `Commit ${hash} copied` })).toHaveAttribute("data-copied", "true");
+    // The clipboard always gets the whole seven-character hash.
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^[0-9a-f]{7}$/)));
+    const hash = writeText.mock.calls[0][0] as string;
+    expect(hash.startsWith(shown)).toBe(true);
+    expect(await screen.findByRole("button", { name: `Commit ${shown} copied` })).toHaveAttribute("data-copied", "true");
     expect(screen.getAllByRole("status").some((region) => region.textContent === `Commit ${hash} copied`)).toBe(true);
   });
 
