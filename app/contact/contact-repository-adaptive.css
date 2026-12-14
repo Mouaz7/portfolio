@@ -494,16 +494,22 @@
   }
 }
 
+/* The same footer box as the privacy and 404 pages (.site-footer in
+   app/styles/adaptive-and-motion.css), so the footer stays in place when
+   moving between them. */
 @media (min-width: 676px) {
   .contact-page .site-footer {
-    width: 100%;
-    align-items: flex-end;
-    margin-inline: 0;
-    padding-inline: 12px;
+    width: calc(100% - clamp(32px, 7vw, 120px));
+    margin-inline: auto;
+    margin-bottom: 10px;
+    padding: 8px 16px;
   }
+}
 
-  .contact-page .site-footer-copy {
-    margin-inline-start: 12px;
+@media (min-width: 676px) and (max-width: 899px) {
+  .contact-page .site-footer {
+    width: calc(100% - 24px);
+    margin-bottom: 8px;
   }
 }
 
