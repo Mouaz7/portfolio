@@ -135,7 +135,20 @@ How to refresh the site afterwards is described in [Deployment and CI](deploymen
 
 ## Cache updates after Studio edits
 
-Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. To publish a Supabase Studio edit immediately, create a Supabase Database Webhook that sends a `POST` request to `https://your-domain/api/internal/revalidate` with `Authorization: Bearer <REVALIDATE_SECRET>` and one of these payloads:
+Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.ts`): projects and Home 30 minutes, skills and contact 60 minutes, journey 120 minutes. Every data-cache key also includes `CACHE_VERSION` (`lib/cached-loader.server.ts`), so a deploy that bumps it starts from fresh data. To publish a Supabase Studio edit immediately, create a Supabase Database Webhook (Database > Webhooks) for `INSERT`, `UPDATE` and `DELETE` on the content tables that sends a `POST` request to `https://your-domain/api/internal/revalidate` with the headers `Content-Type: application/json` and `Authorization: Bearer <REVALIDATE_SECRET>`. The endpoint reads the standard webhook body (`{ type, table, schema, record, old_record }`) and maps the table to a cache tag:
+
+| Table | Cache tag |
+| --- | --- |
+| `project` | `projects` |
+| `skill`, `skill_category` | `skills` |
+| `journey_item` | `journey` |
+| `contact_social` | `contact` |
+| `home_role`, `home_capability`, `site_profile` | `home-content` |
+| `content_translation` | the tag of `record.entity_type` (`old_record.entity_type` on `DELETE`) |
+
+Webhook calls expire the tag at once (`revalidateTag(tag, { expire: 0 })`), so the next visitor waits for fresh data instead of seeing the old row. Other tables return `400`.
+
+Scripts and manual calls can still send a list of tags:
 
 ```json
 { "tags": ["home-content"] }
@@ -145,4 +158,4 @@ Each content area has its own cache window (`REVALIDATE_SECONDS` in `lib/cache.t
 { "tags": ["contact"] }
 ```
 
-The endpoint accepts only these tags and rejects every request without the secret.
+These keep stale-while-revalidate (`revalidateTag(tag, "max")`): the first visitor after the call still gets the cached page while it refreshes in the background. That suits the project sync, which is not time critical. The endpoint accepts only these tags and tables and rejects every request without the secret.

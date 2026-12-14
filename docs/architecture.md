@@ -176,7 +176,7 @@ Migrations in `supabase/migrations` are the source of truth for schema and polic
 
 Server loaders use `cachedLoader` (`lib/cached-loader.server.ts`), a wrapper around `unstable_cache` with a domain tag and locale-aware cache keys. Every key starts with `CACHE_VERSION`, so a deploy that changes it starts from fresh data. Tags and windows live in `lib/cache.ts`: `projects` and `home-content` 30 minutes, `skills` and `contact` 60 minutes, `journey` 120 minutes. Public JSON responses add bounded shared-cache headers where appropriate.
 
-`/api/internal/revalidate` accepts only allowlisted tags and requires `REVALIDATE_SECRET`. After a project sync, call it with the `projects` tag (see [Deployment and CI](deployment.md#project-synchronization)). Private or mutable endpoints are dynamic and avoid shared caching.
+`/api/internal/revalidate` accepts allowlisted tags or a Supabase Database Webhook body for the content tables (see [Database](database.md#cache-updates-after-studio-edits)) and requires `REVALIDATE_SECRET`. After a project sync, call it with the `projects` tag (see [Deployment and CI](deployment.md#project-synchronization)). Private or mutable endpoints are dynamic and avoid shared caching.
 
 In production, static assets under `brand`, `contact`, `home`, `journey`, `project-icons`, and `skill-icons` use a five-minute browser cache (`public, max-age=300, stale-while-revalidate=86400`). Development omits that policy so replaced images appear immediately. This affects static asset responses, not page or API caching.
 
