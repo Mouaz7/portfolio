@@ -13,6 +13,7 @@ import EmailForm, {
   type ContactSendResult,
 } from "@/components/contact/email-form";
 import ContactRepositoryHeader from "@/components/contact/ContactRepositoryHeader";
+import { useContactDraft } from "@/components/contact/use-contact-draft";
 import { fetchWithTurnstile } from "@/lib/security/turnstile-client";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { ContactSocialLink } from "@/lib/contact/social-links";
@@ -113,6 +114,9 @@ const ContactPage: NextPage<ContactPageProps> = ({
   const { dictionary } = useI18n();
   const routeEntrance = useRouteEntrance();
   const mainRef = useRef<HTMLElement>(null);
+  // One draft for both forms below (phone and wider layouts), so the text
+  // stays when the window is resized across the breakpoint.
+  const draft = useContactDraft();
   const adaptiveLayout = useMediaQuery("(min-width: 676px)");
   // The keyboard shrinks the page while typing; without this the scaled form
   // would shrink with it (to unreadable sizes on landscape phones/tablets).
@@ -262,6 +266,7 @@ const ContactPage: NextPage<ContactPageProps> = ({
                   <EmailForm
                     attachmentsEnabled={attachmentsEnabled}
                     idPrefix="contact-mobile"
+                    draft={draft}
                     onSend={handleSend}
                     showMobileIcons
                     initialLinks={initialLinks}
@@ -286,6 +291,7 @@ const ContactPage: NextPage<ContactPageProps> = ({
                       <EmailForm
                         attachmentsEnabled={attachmentsEnabled}
                         idPrefix="contact-desktop"
+                        draft={draft}
                         onSend={handleSend}
                         className="contact-email-form w-full max-w-[820px]"
                         initialLinks={initialLinks}

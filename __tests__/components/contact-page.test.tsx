@@ -86,7 +86,9 @@ describe("contact page form", () => {
     });
     fireEvent.click(container.querySelector("#contact-mobile-preview-tab")!);
 
-    expect(screen.getByText("Preview this commit message.")).toBeInTheDocument();
+    expect(container.querySelector("#contact-mobile-preview-panel")).toHaveTextContent(
+      "Preview this commit message.",
+    );
     expect(container.querySelector("#contact-mobile-preview-tab")).toHaveAttribute(
       "aria-selected",
       "true",

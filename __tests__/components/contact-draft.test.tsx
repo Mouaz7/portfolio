@@ -47,6 +47,15 @@ describe("contact form draft", () => {
     await waitFor(() => expect(window.sessionStorage.getItem("contact-draft")).toBeNull());
   });
 
+  it("shares one draft between the phone and the wider form", () => {
+    const { container } = render(<ContactPage initialLinks={[]} />);
+    fireEvent.change(container.querySelector("#contact-desktop-name")!, { target: { value: "Ada" } });
+    fireEvent.change(container.querySelector("#contact-desktop-message")!, { target: { value: "Hello there" } });
+    // Resizing across the breakpoint swaps which form is shown.
+    expect(container.querySelector("#contact-mobile-name")).toHaveValue("Ada");
+    expect(container.querySelector("#contact-mobile-message")).toHaveValue("Hello there");
+  });
+
   it("ignores a malformed draft", () => {
     window.sessionStorage.setItem("contact-draft", "{not json");
     const { container } = render(<ContactPage initialLinks={[]} />);
