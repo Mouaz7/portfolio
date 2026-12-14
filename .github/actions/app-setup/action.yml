@@ -1,0 +1,166 @@
+name: Application test setup
+description: >-
+  Installs dependencies, starts an isolated Supabase stack with random CI-only
+  secrets, installs the requested Playwright browsers and builds the
+  production app. Run actions/checkout first. Composite actions have no
+  post step, so each job stops the Supabase stack itself.
+
+inputs:
+  node-version:
+    description: Node.js version for actions/setup-node.
+    required: true
+  browsers:
+    description: >-
+      Space-separated Playwright browsers to install (for example
+      "chromium" or "firefox webkit"). Leave empty to install none.
+    required: false
+    default: chromium
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Setup Supabase CLI
+      uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+      with:
+        version: 2.111.0
+
+    - name: Prepare isolated Supabase configuration
+      shell: bash
+      run: node scripts/prepare-supabase-ci.mjs
+
+    # The stack mostly waits on Docker image pulls, so it starts in the
+    # background while npm and the browsers install. The wait step below
+    # prints its log and fails the job if the start or reset failed.
+    - name: Start isolated test database in the background
+      shell: bash
+      env:
+        SUPABASE_START_LOG: ${{ runner.temp }}/supabase-start.log
+        SUPABASE_START_STATUS: ${{ runner.temp }}/supabase-start.status
+      run: |
+        rm -f "$SUPABASE_START_STATUS"
+        nohup bash -c '
+          supabase start --workdir "$SUPABASE_CI_WORKDIR" \
+            && supabase db reset --local --workdir "$SUPABASE_CI_WORKDIR"
+          echo "$?" > "$SUPABASE_START_STATUS"
+        ' < /dev/null > "$SUPABASE_START_LOG" 2>&1 &
+
+    - name: Install dependencies once
+      shell: bash
+      run: npm ci
+
+    - name: Resolve Playwright version and runner image
+      id: playwright
+      if: inputs.browsers != ''
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+        # WebKit builds belong to one OS release. env.ImageOS is not in the
+        # env context, so read the release from the runner itself.
+        echo "os=$(lsb_release -rs)" >> "$GITHUB_OUTPUT"
+        echo "browsers=$(echo "$BROWSERS" | tr -s ' ' '-')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Playwright browsers
+      id: playwright_cache
+      if: inputs.browsers != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-${{ steps.playwright.outputs.os }}-playwright-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.browsers }}
+
+    # Browsers come from the cache when the Playwright version is unchanged;
+    # the operating-system libraries they need are never cached.
+    - name: Install browser engines
+      if: inputs.browsers != '' && steps.playwright_cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      # Word splitting is intended: one argument per browser.
+      run: npx playwright install --with-deps $BROWSERS
+
+    - name: Install browser system dependencies
+      if: inputs.browsers != '' && steps.playwright_cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: npx playwright install-deps $BROWSERS
+
+    - name: Wait for the isolated test database
+      shell: bash
+      env:
+        SUPABASE_START_LOG: ${{ runner.temp }}/supabase-start.log
+        SUPABASE_START_STATUS: ${{ runner.temp }}/supabase-start.status
+      run: |
+        for _ in $(seq 1 600); do
+          if [ -s "$SUPABASE_START_STATUS" ]; then
+            break
+          fi
+          sleep 1
+        done
+        cat "$SUPABASE_START_LOG"
+        if [ ! -s "$SUPABASE_START_STATUS" ]; then
+          echo "::error::The isolated Supabase stack did not start within 10 minutes."
+          exit 1
+        fi
+        exit "$(cat "$SUPABASE_START_STATUS")"
+
+    - name: Export isolated CI runtime configuration
+      shell: bash
+      run: |
+        set -a
+        source <(supabase status --workdir "$SUPABASE_CI_WORKDIR" -o env)
+        set +a
+
+        publishable_key="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+        secret_key="${SECRET_KEY:-${SERVICE_ROLE_KEY:-}}"
+
+        test -n "$API_URL"
+        test -n "$publishable_key"
+        test -n "$secret_key"
+
+        echo "::add-mask::$secret_key"
+
+        rate_limit_pepper="$(openssl rand -hex 32)"
+        session_cookie_secret="$(openssl rand -hex 32)"
+        cron_secret="$(openssl rand -hex 32)"
+        revalidate_secret="$(openssl rand -hex 32)"
+
+        echo "::add-mask::$rate_limit_pepper"
+        echo "::add-mask::$session_cookie_secret"
+        echo "::add-mask::$cron_secret"
+        echo "::add-mask::$revalidate_secret"
+
+        {
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$publishable_key"
+          echo "SUPABASE_URL=$API_URL"
+          echo "SUPABASE_PUBLISHABLE_KEY=$publishable_key"
+          echo "SUPABASE_SECRET_KEY=$secret_key"
+          echo "RATE_LIMIT_PEPPER=$rate_limit_pepper"
+          echo "SESSION_COOKIE_SECRET=$session_cookie_secret"
+          echo "CRON_SECRET=$cron_secret"
+          echo "REVALIDATE_SECRET=$revalidate_secret"
+        } >> "$GITHUB_ENV"
+
+    # https://nextjs.org/docs/app/guides/ci-build-caching (distDir is .next for
+    # production builds; .next-dev is only used by the development server).
+    - name: Restore Next.js build cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ github.workspace }}/.next/cache
+        # New cache whenever packages or source files change.
+        key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'hooks/**', 'lib/**', 'postcss/**', 'tooling/**', 'public/**', '*.js', '*.mjs', '*.ts', 'tsconfig.json') }}
+        # If only source files changed, rebuild from a prior cache.
+        restore-keys: |
+          ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
+    - name: Production build
+      shell: bash
+      run: npm run build

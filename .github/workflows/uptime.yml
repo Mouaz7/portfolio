@@ -1,0 +1,52 @@
+name: Uptime
+
+# Checks the public health endpoint of the production deployment. The endpoint
+# needs no secret and answers 503 when required production settings are
+# missing, so a failed run means the site is down or misconfigured. When the
+# CRON_SECRET repository secret is set (the same value as Vercel Production's
+# CRON_SECRET), it also checks /api/internal/health, which queries Supabase.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  health:
+    name: Production health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_CRON_SECRET: ${{ secrets.CRON_SECRET != '' }}
+
+    steps:
+      - name: Request /api/health
+        env:
+          HEALTH_URL: https://mouazdev.vercel.app/api/health
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            --retry 2 --retry-delay 15 --retry-all-errors \
+            "$HEALTH_URL"
+
+      - name: Request /api/internal/health with the cron secret
+        # Skipped until CRON_SECRET exists as a repository secret.
+        if: env.HAS_CRON_SECRET == 'true'
+        env:
+          INTERNAL_HEALTH_URL: https://mouazdev.vercel.app/api/internal/health
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 30 --retry 2 --retry-delay 15 --retry-all-errors \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$INTERNAL_HEALTH_URL" || true)"
+          if [ "$status" != "200" ]; then
+            echo "::error title=Internal health::/api/internal/health answered HTTP $status; expected 200."
+            exit 1
+          fi
+          echo "/api/internal/health answered 200."

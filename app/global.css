@@ -1,0 +1,710 @@
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../app";
+@source "../components";
+@source "../lib";
+@source "../hooks";
+@layer theme, base, components, utilities;
+@config "../tailwind.config.js";
+
+/* Monospace stacks start with this face. It covers only Arabic code points and
+   points at Arabic-capable fonts already on the device, so nothing is
+   downloaded and Latin text keeps the monospace face. Without it, Arabic in
+   git-style lines fell back to a monospace font that draws every letter
+   unjoined. */
+@font-face {
+  font-family: "Arabic In Mono";
+  src: local("Tahoma"), local("Segoe UI"), local("Geeza Pro"), local("Noto Sans Arabic"),
+    local("Noto Naskh Arabic"), local("DejaVu Sans"), local("Arial");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@layer theme {
+  :root {
+    --font-sans: var(--font-urbanist);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Theme tokens. These feed the Tailwind color tokens in
+ * tailwind.config.js (black→--bg, white→--fg, accent→--accent),
+ * so every existing bg-black / text-white / text-accent utility
+ * flips automatically between dark and light.
+ * Accent values are fixed here so every page and canvas uses one palette.
+ * ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+
+  /* Shared with Mouaz7/portfolio-test dark theme. */
+  --bg: #0a0b10;
+  --bg-rgb: 10, 11, 16;
+  --fg: #f4f6fb;
+  --fg-rgb: 244, 246, 251;
+  --fg-70: rgba(244, 246, 251, 0.84);
+  --fg-50: rgba(244, 246, 251, 0.66);
+
+  --accent: #19e3c2;
+  --accent-strong: #0fc9ac;
+  --accent-rgb: 25, 227, 194;
+  --navigation-accent: #2fd0ba;
+  --accent-2: #6d8bff;
+  --accent-2-rgb: 109, 139, 255;
+  --wave-cyan-rgb: 25, 227, 194;
+  --wave-teal-rgb: 15, 201, 172;
+  --wave-mint-rgb: 109, 139, 255;
+  --wave-foam-rgb: 244, 246, 251;
+
+  --glass-bg: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.1);
+
+  --surface: #181a22;
+  --surface-2: #111219;
+  /* RGB twins of the base surfaces and accents. Old browsers without
+   * color-mix() use them through the generated fallbacks
+   * (postcss/color-mix-fallback.cjs); keep them in sync with the hex values. */
+  --surface-rgb: 24, 26, 34;
+  --surface-2-rgb: 17, 18, 25;
+  --field-rgb: 20, 22, 31;
+  --navigation-accent-rgb: 47, 208, 186;
+  --surface-border: rgba(244, 246, 251, 0.12);
+  --field: #14161f;
+  --page-panel: var(--surface);
+  --page-panel-muted: var(--surface-2);
+  --page-field: var(--field);
+  --page-border: var(--surface-border);
+  --page-border-hover: color-mix(in srgb, var(--accent) 38%, var(--surface-border));
+  --page-text: var(--fg);
+  --page-text-muted: var(--fg-70);
+  --page-text-subtle: var(--fg-50);
+  --contact-meta: rgba(244, 246, 251, 0.55);
+  --contact-meta-strong: rgba(244, 246, 251, 0.72);
+  --contact-field-action: rgba(244, 246, 251, 0.82);
+
+  /* GitHub-authentic tokens (dark) */
+  --gh-topic-bg: rgba(56, 139, 253, 0.15);
+  --gh-topic-fg: #58a6ff;
+
+  /* Skills cards: keep aurora identity, raise readability */
+  --skills-card-bg: color-mix(in srgb, var(--page-panel) 86%, transparent);
+  --skills-card-border: var(--page-border);
+  --skills-card-title: var(--page-text);
+  --skills-card-body: var(--page-text-muted);
+  --skills-card-label: var(--page-text-muted);
+  --skills-card-glow: rgba(var(--accent-rgb), 0.12);
+  --skills-card-glow-edge: rgba(var(--accent-2-rgb), 0.1);
+  --skills-card-shadow: none;
+  --skills-icon-plain-filter: none;
+  --skills-icon-themed-filter: none;
+  --skills-icon-mono-filter: none;
+}
+
+html.light {
+  /* "only" opts out of browser-forced dark modes (Samsung Internet, Chrome
+   * Android "darken websites"), which would otherwise invert this palette. */
+  color-scheme: only light;
+
+  /* Milky-cyan light mode, matching the ocean-wave reference. */
+  --bg: #defaf5;
+  --bg-rgb: 222, 250, 245;
+  --fg: #0b2c31;
+  --fg-rgb: 11, 44, 49;
+  --fg-70: rgba(11, 44, 49, 0.86);
+  --fg-50: rgba(11, 44, 49, 0.68);
+
+  /* Contrast-safe teal for text, buttons, hover, and active states. */
+  --accent: #08b9be;
+  --accent-strong: #00848a;
+  --accent-rgb: 8, 185, 190;
+  --navigation-accent: #006d73;
+
+  --accent-2: #92f4d4;
+  --accent-2-rgb: 146, 244, 212;
+  --wave-cyan-rgb: 29, 207, 212;
+  --wave-teal-rgb: 0, 166, 171;
+  --wave-mint-rgb: 128, 246, 203;
+  --wave-foam-rgb: 250, 255, 253;
+
+  /* Home depth / glass tokens (light) */
+  --glass-bg: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.72);
+
+  /* Light-mode surfaces — pale cyan/mint ramp. */
+  --surface: #f8fffd;
+  --surface-2: #d5f5ef;
+  --surface-rgb: 248, 255, 253;
+  --surface-2-rgb: 213, 245, 239;
+  --field-rgb: 255, 255, 255;
+  --navigation-accent-rgb: 0, 109, 115;
+  --surface-border: rgba(11, 44, 49, 0.11);
+  --field: #ffffff;
+  --contact-meta: rgba(11, 44, 49, 0.52);
+  --contact-meta-strong: rgba(11, 44, 49, 0.68);
+  --contact-field-action: rgba(11, 44, 49, 0.8);
+
+  /* GitHub-authentic tokens (light) */
+  --gh-topic-bg: #ddf4ff;
+  --gh-topic-fg: #0969da;
+
+  /* Skills cards: clearer light-mode surface and icon contrast */
+  --skills-card-bg: color-mix(in srgb, var(--page-panel) 86%, transparent);
+  --skills-card-border: var(--page-border);
+  --skills-card-title: var(--page-text);
+  --skills-card-body: var(--page-text-muted);
+  --skills-card-label: var(--page-text-muted);
+  --skills-card-glow: rgba(var(--accent-rgb), 0.06);
+  --skills-card-glow-edge: rgba(var(--accent-2-rgb), 0.07);
+  --skills-card-shadow: none;
+  --skills-icon-plain-filter: contrast(1.08) saturate(1.05);
+  --skills-icon-themed-filter: contrast(1.02) saturate(1.02);
+  --skills-icon-mono-filter: invert(1) contrast(1.08);
+}
+
+/* Text-sized Journey accents need the darker member of the
+ * same teal/blue palette on pale surfaces. Geometry and component structure
+ * remain unchanged. */
+html.light [data-viewport-page="journey"] {
+  --accent: #006d73;
+  --accent-strong: #005c62;
+  --accent-rgb: 0, 109, 115;
+}
+
+html.light [data-viewport-page="journey"] {
+  --accent-2: #3155b7;
+  --accent-2-rgb: 49, 85, 183;
+  --journey-branch-text: var(--fg);
+}
+
+/* Theme colors switch atomically; no delayed repaint cascade. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme-switching="true"],
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+body {
+  @apply leading-[normal] m-0;
+  font-family: var(--font-sans);
+  /* Urbanist ships a narrow 0.24em space; this keeps words apart in body copy. */
+  word-spacing: 0.05em;
+}
+
+/* Animated soft fallback for devices where WebGL is unavailable. */
+.site-background[data-background-renderer="css"][data-background-mode="animated"] {
+  background-size: 145% 145%, 150% 150%, 155% 155%, 145% 145%, 100% 100% !important;
+  animation: site-background-fallback-flow 16s ease-in-out infinite alternate;
+  will-change: background-position;
+}
+
+@keyframes site-background-fallback-flow {
+  from {
+    background-position: 0% 8%, 100% 18%, 22% 100%, 100% 82%, 50% 50%;
+  }
+  to {
+    background-position: 22% 0%, 78% 34%, 48% 76%, 74% 100%, 50% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-background {
+    animation: none !important;
+  }
+}
+
+/* Cohesive site-wide accents */
+::selection {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: var(--fg);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-rgb), 0.35) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-rgb), 0.35);
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.55); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+.site-header-nav-item:not([aria-current="page"]):hover .site-header-nav-label,
+.site-header-nav-item:not([aria-current="page"]):focus-visible .site-header-nav-label {
+  color: var(--navigation-accent) !important;
+}
+
+/* Skip link: off-screen until a keyboard user focuses it. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline: none;
+}
+
+html[dir="rtl"] .skip-link {
+  left: auto;
+  right: 8px;
+}
+
+/* Targets of the skip link never show a focus ring of their own. */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* The closed mobile menu sits off-screen with a backdrop blur and two blurred
+ * controls. Hide it once the slide-out finishes so the browser stops
+ * compositing those layers on every background frame. */
+.site-header-mobile-panel[data-open="false"] {
+  visibility: hidden;
+  /* Same properties as Tailwind 4 transition-transform (it slides with the
+     individual translate property), plus a delayed visibility switch. */
+  transition: transform 300ms cubic-bezier(.22, 1, .36, 1), translate 300ms cubic-bezier(.22, 1, .36, 1), scale 300ms cubic-bezier(.22, 1, .36, 1), rotate 300ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 300ms;
+}
+
+.site-header-mobile-panel[data-open="true"] {
+  visibility: visible;
+  transition: transform 300ms cubic-bezier(.22, 1, .36, 1), translate 300ms cubic-bezier(.22, 1, .36, 1), scale 300ms cubic-bezier(.22, 1, .36, 1), rotate 300ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0s;
+}
+
+.site-header-nav-item:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--navigation-accent) 70%, transparent);
+}
+
+.site-header-nav-item[aria-current="page"] .site-header-nav-label {
+  color: var(--navigation-accent) !important;
+  font-weight: 800;
+}
+
+/* Mobile menu: full-width rows, the current page marked by a side bar. */
+.site-header-mobile-panel nav .site-header-nav-item {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 8px;
+  padding-inline: 14px;
+  transition: background-color 150ms ease;
+}
+
+.site-header-mobile-panel nav .site-header-nav-item:not([aria-current="page"]):hover {
+  background: color-mix(in srgb, var(--navigation-accent) 6%, transparent);
+}
+
+.site-header-mobile-panel nav .site-header-nav-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--navigation-accent) 11%, transparent);
+}
+
+.site-header-mobile-panel nav .site-header-nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--navigation-accent);
+}
+
+.site-header-nav > .site-header-nav-item[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+@layer base {
+  *, *::before, *::after { border-width: 0; }
+  html, body { margin: 0; line-height: normal; }
+}
+
+/* Skills readability layer: keep same geometry, improve paint/contrast only. */
+.skills-card-surface {
+  background:
+    linear-gradient(
+      180deg,
+      var(--skills-card-local-tint, transparent) 0%,
+      rgba(255, 255, 255, 0) 66%
+    ),
+    var(--skills-card-bg);
+  border-color: var(--skills-card-local-border, var(--skills-card-border));
+  box-shadow: var(--skills-card-shadow);
+}
+
+.skills-card-glow {
+  background:
+    radial-gradient(
+      78% 74% at 72% 18%,
+      var(--skills-card-local-glow, var(--skills-card-glow)) 0%,
+      rgba(var(--accent-rgb), 0.025) 38%,
+      transparent 70%
+    ),
+    radial-gradient(
+      54% 48% at 16% 86%,
+      var(--skills-card-local-glow-edge, var(--skills-card-glow-edge)) 0%,
+      transparent 74%
+    );
+}
+
+.skills-card-title { color: var(--skills-card-title); }
+.skills-card-body { color: var(--skills-card-body); }
+.skills-card-label { color: var(--skills-card-label); }
+
+/* Simple mode for browsers older than the supported floor (set by the inline
+ * legacy script, lib/security/inline-scripts.cjs). Never matches in supported
+ * browsers. Content stays readable and scrollable even if the app's
+ * JavaScript cannot run there. */
+html[data-legacy] body {
+  height: auto !important;
+  min-height: 100vh;
+  overflow: auto !important;
+}
+
+html[data-legacy] .page-loading-stage {
+  display: none !important;
+}
+
+/* Tailwind's preflight hides [hidden] with !important inside @layer base, and
+ * a layered !important beats any unlayered one. So the reveal also lives in
+ * that layer (more specific, so it wins there); the unlayered copy covers
+ * browsers without cascade layers. */
+html[data-legacy] div[hidden][id^="S:"] {
+  display: block !important;
+}
+
+@layer base {
+  html[data-legacy] div[hidden][id^="S:"] {
+    display: block !important;
+  }
+}
+
+html[data-legacy] [data-initial-layout="pending"] [style*="visibility"] {
+  visibility: visible !important;
+}
+
+html[data-legacy] body::before {
+  display: block;
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 14px/1.4 system-ui, sans-serif;
+  text-align: center;
+  border-bottom: 1px solid var(--surface-border);
+  content: "Your browser is out of date, so this site is shown in a simple version. Update it for the full experience.";
+}
+
+html[data-legacy][lang="sv"] body::before {
+  content: "Din webbläsare är gammal, så sidan visas i en enkel version. Uppdatera den för full upplevelse.";
+}
+
+html[data-legacy][lang="ar"] body::before {
+  content: "متصفحك قديم، لذلك يُعرض الموقع بنسخة مبسطة. حدّثه للحصول على التجربة الكاملة.";
+}
+
+/* When the app's JavaScript cannot run ("js" mode), show the text that is
+ * normally typed in by script and tell contact visitors to use email. */
+html[data-legacy="js"] [data-full-text]:empty::after {
+  content: attr(data-full-text);
+}
+
+html[data-legacy="js"] .home-hello-badge {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-legacy="js"] .contact-js-notice {
+  display: block !important;
+}
+
+/* Route changes: a short crossfade of the page while the header stays put.
+   Pages keep their own entrance animations for the content itself. */
+::view-transition-old(root) {
+  animation-duration: 140ms;
+}
+
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Keyboard shortcut help ("?"), GitHub-style. */
+.keyboard-shortcuts {
+  width: min(92vw, 420px);
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0;
+}
+
+.keyboard-shortcuts::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.keyboard-shortcuts-body {
+  padding: 16px 18px 18px;
+}
+
+.keyboard-shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 10px;
+}
+
+.keyboard-shortcuts-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.keyboard-shortcuts-head button {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--fg-70);
+  cursor: pointer;
+}
+
+.keyboard-shortcuts-head button:hover,
+.keyboard-shortcuts-head button:focus-visible {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  color: var(--fg);
+  outline: none;
+}
+
+.keyboard-shortcuts-head button:focus-visible {
+  outline: 2px solid var(--navigation-accent);
+  outline-offset: 2px;
+}
+
+.keyboard-shortcuts-head svg {
+  width: 16px;
+  height: 16px;
+}
+
+.keyboard-shortcuts dl {
+  margin: 0;
+}
+
+.keyboard-shortcuts dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 7px;
+  border-block-start: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.keyboard-shortcuts dt {
+  font-size: 0.9rem;
+}
+
+.keyboard-shortcuts dd {
+  margin: 0;
+  color: var(--fg-70);
+  font-size: 0.75rem;
+}
+
+.keyboard-shortcuts kbd {
+  display: inline-block;
+  min-width: 22px;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-block-end-width: 2px;
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--fg);
+  font: 600 0.75rem/1.5 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+
+/* Larger touch targets without changing what is drawn: an invisible area
+   around small controls so each reaches at least 44px on touch screens. */
+.header-control::after,
+.projects-mobile-repo-links a::after,
+.projects-mobile-card-title a::after,
+.contact-field-action::after,
+.contact-editor-tabs button::after,
+.contact-page .contact-send-button button::after,
+.contact-page .contact-mobile-social-link::after,
+.journey-copy-hash::after {
+  content: "";
+  position: absolute;
+}
+
+/* Insets count from the padding box, so a 1px border needs 1px more. */
+.header-control::after {
+  inset: -5px;
+}
+
+.projects-mobile-repo-links a,
+.projects-mobile-card-title a,
+.contact-field-action,
+.contact-page .contact-mobile-social-link,
+.journey-copy-hash {
+  position: relative;
+}
+
+/* The card packs two rows of links into little height: the stats take the
+   gap above them (and the edge of the technology chips, which are not
+   links), the repository links the room below them. Neither area reaches
+   another link's visible box. */
+.projects-mobile-repo-links a::after {
+  inset-block: -8px -25px;
+  inset-inline: -2px;
+}
+
+.projects-mobile-repo-links a:first-of-type::after {
+  inset-inline-start: -8px;
+}
+
+.projects-mobile-repo-links a:last-of-type::after {
+  inset-inline-end: -8px;
+}
+
+.projects-mobile-card-title a::after {
+  inset-block: -14.5px;
+  inset-inline: 0;
+}
+
+.contact-field-action::after {
+  inset: -14px -6px;
+}
+
+.contact-editor-tabs button::after {
+  inset: -14px 0 -4px;
+}
+
+.contact-page .contact-send-button button::after,
+.contact-page .contact-mobile-social-link::after {
+  inset: -3px;
+}
+
+.journey-copy-hash::after {
+  inset-block: -16px;
+  inset-inline: 0;
+}
+
+/* The message box no longer clips (the tabs' touch areas reach above it),
+   so its first and last rows round their own corners. */
+.contact-page .contact-message-field {
+  overflow: visible;
+}
+
+.contact-editor-tabs {
+  border-radius: 5px 5px 0 0;
+}
+
+.contact-changed-files,
+.contact-page .contact-attachment-toolbar {
+  border-radius: 0 0 5px 5px;
+}
+
+.contact-page .contact-send-button button {
+  overflow: visible;
+}
+
+/* Focus on contact fields uses the text-safe accent, which keeps at least
+   3:1 against the field in the light theme too. */
+html .contact-page {
+  --contact-box-border-focus: var(--navigation-accent);
+  --contact-box-focus-ring: color-mix(in srgb, var(--navigation-accent) 30%, transparent);
+}
+
+/* GitHub-style navigation progress. Only transform and opacity animate, so
+   the line costs no layout or paint work on the main thread. */
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  background: var(--navigation-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--navigation-accent) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+html[dir="rtl"] .navigation-progress {
+  transform-origin: right center;
+}
+
+html[data-navigation="pending"] .navigation-progress {
+  animation: navigation-progress-trickle 10s cubic-bezier(0.08, 0.7, 0.2, 1) 120ms both;
+}
+
+html[data-navigation="done"] .navigation-progress {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 180ms ease-out, opacity 220ms ease-out 180ms;
+}
+
+@keyframes navigation-progress-trickle {
+  0% { opacity: 1; transform: scaleX(0.08); }
+  8% { transform: scaleX(0.45); }
+  30% { transform: scaleX(0.7); }
+  100% { opacity: 1; transform: scaleX(0.94); }
+}
+
+/* The fallback keeps the header in place and the space under it calm. */
+.route-loading {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigation="pending"] .navigation-progress {
+    animation: none;
+    opacity: 1;
+    transform: scaleX(0.6);
+  }
+
+  html[data-navigation="done"] .navigation-progress {
+    transition: opacity 150ms linear;
+  }
+}
+
+@media print {
+  .navigation-progress {
+    display: none;
+  }
+}

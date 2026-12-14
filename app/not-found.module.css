@@ -1,0 +1,94 @@
+.terminal {
+  margin-block-start: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  padding: 0.75rem 0.9rem;
+}
+
+.command {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--fg-70);
+  font: 500 0.8rem/1.6 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  /* Break long paths anywhere, but keep ordinary words whole. */
+  overflow-wrap: anywhere;
+}
+
+.prompt {
+  color: var(--navigation-accent);
+}
+
+.fatal {
+  color: #ff7b72;
+  font-weight: 700;
+}
+
+:global(html.light) .fatal {
+  color: #cf222e;
+}
+
+.suggestion {
+  margin: 0.55rem 0 0;
+  color: var(--fg);
+}
+
+.suggestion a {
+  color: var(--navigation-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pages {
+  padding-block-start: 1.1rem;
+}
+
+.pages .pagesHeading {
+  margin: 0 0 0.6rem;
+  color: var(--fg-70);
+  font: 700 0.75rem/1.4 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+/* Letter spacing pulls joined Arabic letters apart. */
+:global(html[dir="rtl"]) .pages .pagesHeading {
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+
+.pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pages a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  border-radius: 999px;
+  padding-inline: 14px;
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.pages a:hover,
+.pages a:focus-visible {
+  border-color: var(--navigation-accent);
+  background: color-mix(in srgb, var(--navigation-accent) 8%, transparent);
+  color: var(--navigation-accent);
+}
+
+.pages a:focus-visible {
+  outline: 2px solid var(--navigation-accent);
+  outline-offset: 2px;
+}
