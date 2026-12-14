@@ -34,7 +34,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   const iconKey = project.cover_image_url ? iconPathToKey(project.cover_image_url) : "";
   const randomDelay = index * 0.08;
   const accentColor = categoryColor.accent;
-  const commitHash = `${project.id.replace(/[^a-z0-9]/gi, "").slice(-6) || "a1b2c3"}`.toLowerCase();
   // "—" when GitHub's numbers are unknown, rather than a misleading 0.
   const stars = repositoryStats?.stars ?? "—";
   const watchers = repositoryStats?.watchers ?? "—";
@@ -186,7 +185,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 </>
               ) : <span>{copy.comingSoon}</span>}
             </span>
-            <span className="projects-mobile-commit">{commitHash}</span>
           </div>
         </div>
       </article>

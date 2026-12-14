@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 const lockedFiles = {
   "app/fonts.ts": "c6132ac9f3af551fefa720bab1edecff3dc8ccf05184e878e101979c7e5fac8c",
   "app/fonts/urbanist-latin.woff2": "ce6e0dd89c3ffa4de97bda85f9b08bcb775bea4df456b3dbb7e819c1c879be50",
-  "app/global.css": "16878324f5c7faa50152d2c837e1c2c5a9d411d26e4af55977f513ac53a2d646",
+  "app/global.css": "b350ad14a0fa2bc7e66bf180c86e07afc05f1ae398b10d0c7e2e5af46aeb23be",
   "app/home-page.module.css": "f835299c68c58c9271360bc4a1ac14b081c71b55f0fd63906b2177a05356c97c",
   "app/i18n.css": "51aeef440b7621a167fd3a8c97e4789876c027aa4964472dafe13b989694d9b4",
   "app/styles/performance-tier.css": "c8293e67030919578c2cf2691714469b2d2a72cbc9cc7e8fe5d75e8f9451f611",
@@ -13,7 +13,7 @@ const lockedFiles = {
   "components/brand/MouazPremiumLogo.module.css": "10e7b16344705f5739adce71f88fca565cb2222965f3735145d3d5294dca415b",
   "components/contact/ContactRepositoryHeader.tsx": "ed9d675b1332c22026b686826489c631919ae1f59dd5b171ebd19a347ee086d8",
   "components/contact/photo-social-container.tsx": "285c1ef729c1ebdf217a647109a8c63eb8b13844e0989b5f58a25fd45c4c88e5",
-  "components/project/ProjectCard.tsx": "d46a7c302a857fd6153400e6b46e460b856627705801c4fb2438940537bc22a0",
+  "components/project/ProjectCard.tsx": "f29adb7adc40552339eca65a1e6e2cd25bd66828c93b97580c97ff395356c236",
   "components/navigation/Header.tsx": "2700faae36122efb75df18fdad11b68282b490d209de1a8a25585514ed118297",
   "components/skills/SkillCard.module.css": "681f1c93f7b19516b6c3bcc5ca0cefa2b88fae99f088037827dc0b72dbcc7f2a",
   "components/skills/SkillCard.tsx": "cd72fb8d2af16d31d4093f3b147a944bbbb6433ad05b33d6d5b9e9c1a2de5012",
