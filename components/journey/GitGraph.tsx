@@ -13,13 +13,16 @@ import { railGeometry } from "./GraphRail";
 import CommitRow from "./CommitRow";
 import StateBlock from "@/components/ui/StateBlock";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { localeTag } from "@/lib/i18n/config";
+import { localeDirection, localeTag } from "@/lib/i18n/config";
 import { selectPlural } from "@/lib/i18n/types";
 
 const MONO = '"Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 // Repo identity lives in exactly one place (it's chrome, not per-commit data).
 const REPO = { owner: "Mouaz7", branch: "main" };
+
+// Same gap as the row around it, so left-to-right pages look unchanged.
+const STAT_PAIR_CLASS = "inline-flex items-center gap-x-1.5 max-[675px]:gap-x-1";
 
 function RepoGlyph() {
   return (
@@ -66,6 +69,7 @@ export default function GitGraph({
 
   const { commits, branches } = model;
   const { commits: cCount, branches: bCount, updated } = model.stats;
+  const pairDirection = localeDirection(locale) === "rtl" ? "rtl" : undefined;
 
   return (
     <section
@@ -121,9 +125,18 @@ export default function GitGraph({
           style={{ fontFamily: MONO, color: "var(--fg-50)" }}
         >
           <span style={{ color: "var(--accent)" }}>◇</span>
-          <span style={{ color: "var(--fg-70)" }}>{cCount}</span> {selectPlural(localeTag(locale), cCount, copy.commits)}
+          {/* The row is laid out left to right like GitHub's; each number
+              stays with its noun, in the page direction, so Arabic reads
+              number then noun. */}
+          <span className={STAT_PAIR_CLASS} dir={pairDirection}>
+            <span style={{ color: "var(--fg-70)" }}>{cCount}</span>
+            <span>{selectPlural(localeTag(locale), cCount, copy.commits)}</span>
+          </span>
           <span aria-hidden>·</span>
-          <span style={{ color: "var(--fg-70)" }}>{bCount}</span> {selectPlural(localeTag(locale), bCount, copy.branches)}
+          <span className={STAT_PAIR_CLASS} dir={pairDirection}>
+            <span style={{ color: "var(--fg-70)" }}>{bCount}</span>
+            <span>{selectPlural(localeTag(locale), bCount, copy.branches)}</span>
+          </span>
           {updated && (
             <>
               <span aria-hidden>·</span>

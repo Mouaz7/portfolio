@@ -6,6 +6,9 @@ import {
   journeyMobileStageHeight,
 } from "@/components/journey/constants";
 import JourneyPage from "@/app/journey/journey-page";
+import { render as renderBare } from "@testing-library/react";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import ar from "@/lib/i18n/dictionaries/ar";
 import {
   computeFluidStageWidth,
   computeViewportFitScale,
@@ -142,6 +145,20 @@ describe("journey mobile layout", () => {
     screen.getAllByText("Verified").forEach((label) => {
       expect(label.className).toContain("max-[675px]:sr-only");
     });
+  });
+
+  it("keeps each stat number with its noun, right to left in Arabic", () => {
+    const { container } = renderBare(
+      <I18nProvider locale="ar" dictionary={ar}>
+        <GitGraph items={sampleItems} />
+      </I18nProvider>,
+    );
+    const pairs = container.querySelectorAll('.git-head [dir="rtl"]');
+    expect(pairs).toHaveLength(2);
+    expect(pairs[0].firstElementChild).toHaveTextContent(/^\d+$/);
+
+    const english = render(<GitGraph items={sampleItems} />);
+    expect(english.container.querySelectorAll(".git-head [dir]")).toHaveLength(0);
   });
 
   it("names mobile commit headings by their subject, without the type prefix", () => {
