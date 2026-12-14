@@ -117,9 +117,14 @@ export function withMasterProgrammeRole(
   roles: string[],
 ): string[] {
   const updatedTitle = fallbackHomeContent(locale).roleWords[0];
-  return roles.map((role, index) =>
+  const words = roles.map((role, index) =>
     (index === 0 || index === roles.length - 1) && LEGACY_SOFTWARE_ENGINEER_ROLES.has(role)
       ? updatedTitle
       : role,
   );
+  // The hero cycles through the roles and stops on the last one, which must
+  // be the title it opened with. Studio keeps each role once, so the closing
+  // title is added here instead of as a duplicate row.
+  if (words.length > 1 && words[words.length - 1] !== words[0]) words.push(words[0]);
+  return words;
 }

@@ -85,6 +85,10 @@ describe("portfolio internationalization", () => {
       .toEqual(["M.Sc. Software Engineering", "Designer", "M.Sc. Software Engineering"]);
     expect(withMasterProgrammeRole("en", ["Architect", "Designer", "Architect"]))
       .toEqual(["Architect", "Designer", "Architect"]);
+    // Without a closing row the sequence still ends on the opening title.
+    expect(withMasterProgrammeRole("en", ["Software Engineer", "Designer", "Cybersecurity"]))
+      .toEqual(["M.Sc. Software Engineering", "Designer", "Cybersecurity", "M.Sc. Software Engineering"]);
+    expect(withMasterProgrammeRole("en", ["Software Engineer"])).toEqual(["M.Sc. Software Engineering"]);
     expect(withMasterProgrammeRole("sv", ["Masterstudent i programvaruteknik", "Designer", "Masterstudent i programvaruteknik"]))
       .toEqual(["Master i programvaruteknik", "Designer", "Master i programvaruteknik"]);
     expect(withMasterProgrammeRole("ar", ["طالب ماجستير هندسة البرمجيات", "مصمم", "طالب ماجستير هندسة البرمجيات"]))
