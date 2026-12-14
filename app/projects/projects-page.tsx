@@ -572,14 +572,14 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                             }
                             data-git-event={
                               idx === 0 && lastSecondaryProjectIndex >= 0
-                                ? "branch created · feature/ui"
+                                ? format(copy.gitEvents.branchCreated, { branch: "feature/ui" })
                                 : idx === lastSecondaryProjectIndex
-                                  ? "pull request merged · main"
+                                  ? format(copy.gitEvents.pullRequestMerged, { branch: "main" })
                                   : isSecondaryRail
-                                    ? "commit pushed · feature/ui"
+                                    ? format(copy.gitEvents.commitPushed, { branch: "feature/ui" })
                                     : idx < lastSecondaryProjectIndex
-                                      ? "commit pushed · main"
-                                      : "release tagged · v1.0"
+                                      ? format(copy.gitEvents.commitPushed, { branch: "main" })
+                                      : format(copy.gitEvents.releaseTagged, { tag: "v1.0" })
                             }
                           >
                             <ProjectCard

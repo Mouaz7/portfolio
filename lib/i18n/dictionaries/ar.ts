@@ -143,6 +143,9 @@ const ar: Dictionary = {
     showingTechnology: "مشاريع تستخدم {name}",
     clearTechnology: "عرض جميع المشاريع",
     noIcon: "لا توجد أيقونة",
+    head: "الحالي",
+    /** The git line under each mobile card; branch names and tags stay as they are. */
+    gitEvents: { branchCreated: "إنشاء فرع · {branch}", pullRequestMerged: "دمج طلب سحب · {branch}", commitPushed: "دفع إيداع · {branch}", releaseTagged: "وسم إصدار · {tag}" },
     endOfHistory: "نهاية السجل",
     repositoryCount: "{count} مستودع",
     statCount: "{label}: {count}",

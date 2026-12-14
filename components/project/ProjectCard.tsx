@@ -67,7 +67,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               {copy.categories[project.category as keyof typeof copy.categories] ?? project.category}
             </div>
             <div className="projects-mobile-card-index">
-              {index === 0 && <span className="projects-mobile-head">HEAD</span>}
+              {index === 0 && <span className="projects-mobile-head">{copy.head}</span>}
               <span>{String(index + 1).padStart(2, "0")}</span>
             </div>
           </div>

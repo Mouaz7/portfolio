@@ -3,6 +3,9 @@ import ProjectsPage from "@/app/projects/projects-page";
 import React from "react";
 import { MANUAL_PORTFOLIO_URL } from "@/lib/projects/githubSync";
 import { aegisDbPreview } from "@/lib/projects/aegisdb-preview";
+import { render as renderRaw } from "@testing-library/react";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import ar from "@/lib/i18n/dictionaries/ar";
 
 jest.mock("@/components/navigation/Header", () => ({
   __esModule: true,
@@ -385,6 +388,35 @@ describe("projects page layout guards", () => {
 
     expect(screen.getAllByText("Jenkins").length).toBeGreaterThan(0);
     expect(screen.getAllByText("JSON").length).toBeGreaterThan(0);
+  });
+
+  it("labels HEAD and the git line under each mobile card in the page language", () => {
+    window.matchMedia = jest.fn().mockImplementation((query) => ({
+      matches: query === "(max-width: 540px)",
+      media: query,
+      onchange: null,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+    const { container } = renderRaw(
+      <I18nProvider locale="ar" dictionary={ar}>
+        <ProjectsPage
+          initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+          initialRepositoryStats={sampleRepositoryStats}
+        />
+      </I18nProvider>,
+    );
+
+    expect(container.querySelector(".projects-mobile-head")).toHaveTextContent("الحالي");
+    const events = Array.from(container.querySelectorAll(".projects-mobile-card-wrap"))
+      .map((card) => card.getAttribute("data-git-event"));
+    // Branch names stay as they are; only the words around them are translated.
+    expect(events).toEqual([
+      "إنشاء فرع · feature/ui",
+      "دمج طلب سحب · main",
+      "وسم إصدار · v1.0",
+    ]);
   });
 
   it("uses the compact mobile project row when the mobile breakpoint matches", async () => {

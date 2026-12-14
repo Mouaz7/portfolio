@@ -142,6 +142,9 @@ const sv: Dictionary = {
     showingTechnology: "Projekt med {name}",
     clearTechnology: "Visa alla projekt",
     noIcon: "Ingen ikon",
+    head: "HEAD",
+    /** The git line under each mobile card; branch names and tags stay as they are. */
+    gitEvents: { branchCreated: "gren skapad · {branch}", pullRequestMerged: "pull request sammanfogad · {branch}", commitPushed: "commit pushad · {branch}", releaseTagged: "version taggad · {tag}" },
     endOfHistory: "Slut på historiken",
     repositoryCount: "{count} kodarkiv",
     statCount: "{label}: {count}",

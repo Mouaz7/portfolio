@@ -140,6 +140,9 @@ const en = {
     showingTechnology: "Projects using {name}",
     clearTechnology: "Show all projects",
     noIcon: "No icon",
+    head: "HEAD",
+    /** The git line under each mobile card; branch names and tags stay as they are. */
+    gitEvents: { branchCreated: "branch created · {branch}", pullRequestMerged: "pull request merged · {branch}", commitPushed: "commit pushed · {branch}", releaseTagged: "release tagged · {tag}" },
     endOfHistory: "End of history",
     repositoryCount: "{count} repository",
     statCount: "{label}: {count}",
