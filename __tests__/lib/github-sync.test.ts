@@ -27,6 +27,21 @@ const makeRepo = (overrides: Partial<GitHubRepo>): GitHubRepo => ({
 });
 
 describe("github project sync mapping", () => {
+  it("leaves forked repositories out of the synced projects", () => {
+    const { projectRows } = buildSyncPayload([
+      makeRepo({ id: 1, name: "Move-Out", full_name: "Mouaz7/Move-Out" }),
+      makeRepo({
+        id: 2,
+        name: "bsv-edutask",
+        full_name: "Mouaz7/bsv-edutask",
+        html_url: "https://github.com/Mouaz7/bsv-edutask",
+        fork: true,
+      }),
+    ]);
+
+    expect(projectRows.map((row) => row.github_url)).toEqual(["https://github.com/Mouaz7/Move-Out"]);
+  });
+
   it("recognizes the portfolio repository under its current and former names", () => {
     expect(isPortfolioRepositoryUrl("https://github.com/Mouaz7/portfolio")).toBe(true);
     expect(isPortfolioRepositoryUrl("https://github.com/mouaz7/portfolio-/")).toBe(true);

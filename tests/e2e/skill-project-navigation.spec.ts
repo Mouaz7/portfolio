@@ -80,9 +80,6 @@ test("audited repository tools open real matching projects", async ({ page }) =>
     ["CSS3", "Move-Out: Moving Box System"],
     ["Vercel", "Developer Portfolio"],
     ["CI/CD", "Move-Out: Moving Box System"],
-    ["Cypress", "BSV Edutask"],
-    ["Flask", "BSV Edutask"],
-    ["Pytest", "BSV Edutask"],
     ["MariaDB", "E-Shop Management System"],
     ["Bun", "Team Temp App Showcase"],
   ] as const;

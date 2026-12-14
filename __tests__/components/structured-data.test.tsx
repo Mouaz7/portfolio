@@ -56,7 +56,7 @@ describe("StructuredData", () => {
       image: "https://example.test/home/portfolio-cutout-1600.webp",
       sameAs: [
         "https://github.com/Mouaz7",
-        "https://www.linkedin.com/in/mouaz-naji",
+        "https://www.linkedin.com/in/mouaz-naji-9307531b6",
       ],
       alumniOf: {
         "@type": "CollegeOrUniversity",

@@ -11,7 +11,7 @@ type StructuredDataProps = {
 };
 
 // Mirrors the public profile links in the contact_social seed rows.
-const LINKEDIN_URL = "https://www.linkedin.com/in/mouaz-naji";
+const LINKEDIN_URL = "https://www.linkedin.com/in/mouaz-naji-9307531b6";
 
 // A short, stable subset of the skills listed in the skill seed rows.
 const KNOWS_ABOUT = [

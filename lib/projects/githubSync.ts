@@ -490,8 +490,14 @@ export function githubUrlToFullName(githubUrl: string) {
   return match?.[1] ?? "";
 }
 
-function isSyncablePublicRepo(repo: Pick<GitHubRepo, "name" | "private" | "full_name">) {
+function isSyncablePublicRepo(repo: Pick<GitHubRepo, "name" | "private" | "full_name" | "fork">) {
   if (repo.private) {
+    return false;
+  }
+
+  // A fork holds mostly someone else's code, such as a course template, so it
+  // is not presented as a portfolio project.
+  if (repo.fork) {
     return false;
   }
 
