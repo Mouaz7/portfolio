@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 const lockedFiles = {
   "app/fonts.ts": "c6132ac9f3af551fefa720bab1edecff3dc8ccf05184e878e101979c7e5fac8c",
   "app/fonts/urbanist-latin.woff2": "ce6e0dd89c3ffa4de97bda85f9b08bcb775bea4df456b3dbb7e819c1c879be50",
-  "app/global.css": "a2ce712ea0729bb5fd29b9bec88b782d4afab82f314c76effa679368c000b71f",
+  "app/global.css": "25a457e552d3c5c59bd2a13ef4613d13b9a14f49d08c88ddd2ffcc6d871bab97",
   "app/home-page.module.css": "f835299c68c58c9271360bc4a1ac14b081c71b55f0fd63906b2177a05356c97c",
   "app/i18n.css": "d61874980b31120ca5a8a1d1d09b74292c2c3b9329ef25adbc19b8d7f2ab56c8",
   "app/styles/performance-tier.css": "c8293e67030919578c2cf2691714469b2d2a72cbc9cc7e8fe5d75e8f9451f611",

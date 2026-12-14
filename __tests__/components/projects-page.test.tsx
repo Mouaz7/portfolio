@@ -419,6 +419,21 @@ describe("projects page layout guards", () => {
     ]);
   });
 
+  it("offers to clear the filters when a search matches nothing", () => {
+    render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{}}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search repositories"), { target: { value: "zzz-no-such-repo" } });
+    expect(screen.getByText("No repositories match current filters.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.queryByText("No repositories match current filters.")).not.toBeInTheDocument();
+    expect(screen.getByText("Move-Out: Moving Box System")).toBeInTheDocument();
+  });
+
   it("uses the compact mobile project row when the mobile breakpoint matches", async () => {
     window.matchMedia = jest.fn().mockImplementation((query) => ({
       matches: query === "(max-width: 540px)",
