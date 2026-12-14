@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Weekly run of the security job only, so advisories in development
+  # dependencies are still watched (they do not block pull requests).
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -13,8 +17,9 @@ permissions:
 # always finish so every merged commit keeps a complete result.
 concurrency:
   # Pull requests share a group (a new push cancels the old run); on main
-  # every commit gets its own group, so each one gets its own result.
-  group: quality-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # every commit gets its own group, so each one gets its own result. The
+  # weekly scheduled run never waits for, or delays, a push to main.
+  group: quality-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.event_name, github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -23,6 +28,7 @@ env:
 jobs:
   database:
     name: Isolated migrations and pgTAP
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -71,6 +77,7 @@ jobs:
 
   static:
     name: Lint, types, dead code, design lock and unit tests
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -145,8 +152,23 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
+      # Development tools never reach the deployed app, so their advisories
+      # warn on pull requests and pushes instead of blocking them. The weekly
+      # scheduled run fails on them, which notifies the owner.
       - name: Audit complete dependency tree
+        id: full_audit
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         run: npm audit --audit-level=high
+
+      - name: Report development dependency advisories
+        if: steps.full_audit.outcome == 'failure'
+        run: |
+          echo "::warning title=Development dependency audit::npm audit found high or critical advisories outside the production tree. They do not block this change; see the step log above and the weekly scheduled run."
+          {
+            echo "## Development dependency audit"
+            echo
+            echo "\`npm audit --audit-level=high\` found advisories outside the production tree. They do not block this change."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Scan the complete Git history with Gitleaks
         run: npm run test:secrets:gitleaks
@@ -160,6 +182,7 @@ jobs:
   quality:
     name: Build, browser, Lighthouse and motion
     needs: static
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
