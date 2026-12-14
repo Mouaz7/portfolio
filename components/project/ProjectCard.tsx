@@ -186,6 +186,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   <a href={`${repositoryUrl}/activity`} target="_blank" rel="noopener noreferrer">
                     {copy.activity}<span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
                   </a>
+                  {repositoryStats?.homepage && (
+                    <a href={repositoryStats.homepage} target="_blank" rel="noopener noreferrer" className="projects-live-link">
+                      {copy.live}<span aria-hidden="true"> ↗</span>
+                      <span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                    </a>
+                  )}
                 </>
               ) : <span>{copy.comingSoon}</span>}
             </span>

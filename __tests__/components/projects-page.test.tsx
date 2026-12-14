@@ -189,6 +189,23 @@ describe("projects page layout guards", () => {
     expect(updated[1]).toHaveAttribute("title", "Jun 22, 2026");
   });
 
+  it("links a live site only for repositories that have one", () => {
+    const { container } = render(
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{
+          ...sampleRepositoryStats,
+          "example/move-out": { ...sampleRepositoryStats["example/move-out"], homepage: "https://move-out.example.com/" },
+        }}
+      />,
+    );
+    const links = container.querySelectorAll(".projects-live-link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "https://move-out.example.com/");
+    expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(links[0]).toHaveAccessibleName("Live for Move-Out: Moving Box System (opens in a new tab)");
+  });
+
   it("leaves out the update time without a server render time", () => {
     const { container } = render(
       <ProjectsPage

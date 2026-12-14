@@ -711,6 +711,18 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
                                     renderedAt={renderedAt}
                                     className="projects-repository-updated"
                                   />
+                                  {stats?.homepage && (
+                                    <a
+                                      href={stats.homepage}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="projects-live-link"
+                                    >
+                                      {copy.live}
+                                      <span aria-hidden="true"> ↗</span>
+                                      <span className="sr-only"> {format(copy.linkContext, { name: project.title })}</span>
+                                    </a>
+                                  )}
                                 </div>
                               </div>
                             </div>

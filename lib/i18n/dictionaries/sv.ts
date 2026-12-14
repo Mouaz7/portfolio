@@ -134,6 +134,7 @@ const sv: Dictionary = {
     stars: "Stjärnor",
     watching: "Bevakare",
     activity: "Aktivitet",
+    live: "Live",
     actionsPassed: "Åtgärder ✓",
     recentlyUpdated: "Senast uppdaterade",
     updated: "Uppdaterad {time}",

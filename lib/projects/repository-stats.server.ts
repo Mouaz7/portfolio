@@ -41,6 +41,8 @@ interface GitHubRepositoryResponse {
   updated_at: string;
   /** Last push to any branch; absent in older fixtures. */
   pushed_at?: string | null;
+  /** The "Website" field of the repository's About box. */
+  homepage?: string | null;
 }
 
 export interface RepositoryStats {
@@ -54,6 +56,29 @@ export interface RepositoryStats {
   updatedAt: string;
   /** Last push, from the same list response. Undefined when GitHub omits it. */
   pushedAt?: string;
+  /** A live site for the project (https only), from the repository's About box. */
+  homepage?: string;
+}
+
+const GITHUB_HOSTS = new Set(["github.com", "www.github.com"]);
+
+/**
+ * The repository's website when it is a live site worth a "Live" link: an
+ * absolute https URL that is not just GitHub again (a profile or the
+ * repository itself). Anything else is dropped.
+ */
+export function liveHomepage(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const raw = value.trim();
+  if (!raw || raw.length > 2048) return undefined;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.username || url.password) return undefined;
+    if (GITHUB_HOSTS.has(url.hostname.toLowerCase())) return undefined;
+    return url.toString();
+  } catch {
+    return undefined;
+  }
 }
 
 export function normalizeRepositories(value: unknown): string[] {
@@ -294,6 +319,7 @@ export function repositoryStatsFor(
   return Object.fromEntries(repositories.flatMap((repository) => {
     const data = byName.get(repository.toLowerCase());
     if (!data) return [];
+    const homepage = liveHomepage(data.homepage);
     return [[repository, {
       stars: data.stargazers_count,
       watchers: data.subscribers_count,
@@ -303,6 +329,7 @@ export function repositoryStatsFor(
       isArchived: data.archived,
       updatedAt: data.updated_at,
       ...(typeof data.pushed_at === "string" ? { pushedAt: data.pushed_at } : {}),
+      ...(homepage ? { homepage } : {}),
     } satisfies RepositoryStats] as const];
   }));
 }

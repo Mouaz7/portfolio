@@ -432,6 +432,20 @@ html.light {
   white-space: nowrap;
 }
 
+.projects-live-link {
+  flex: 0 0 auto;
+  color: var(--navigation-accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.projects-live-link:hover,
+.projects-live-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .projects-primary-language {
   display: inline-flex;
   min-width: 0;

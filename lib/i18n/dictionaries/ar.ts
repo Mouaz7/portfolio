@@ -135,6 +135,7 @@ const ar: Dictionary = {
     stars: "النجوم",
     watching: "المراقبون",
     activity: "النشاط",
+    live: "الموقع",
     actionsPassed: "الإجراءات ✓",
     recentlyUpdated: "المحدّثة مؤخرًا",
     updated: "آخر تحديث {time}",

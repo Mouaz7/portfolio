@@ -7,6 +7,7 @@ jest.mock("server-only", () => ({}));
 import {
   getPublicRepositories,
   githubApiOrigin,
+  liveHomepage,
   repositoryStatsFor,
   resetRepositoryStatsState,
 } from "@/lib/projects/repository-stats.server";
@@ -63,7 +64,7 @@ describe("repository stats", () => {
       if (input.startsWith(LIST_URL_PREFIX)) {
         return jsonResponse([
           listEntry("Mouaz7/alpha"),
-          listEntry("Mouaz7/beta", { pushed_at: "2026-11-02T08:00:00Z" }),
+          listEntry("Mouaz7/beta", { pushed_at: "2026-11-02T08:00:00Z", homepage: "https://beta.example.com" }),
           listEntry("Mouaz7/secret", { private: true }),
           listEntry("someone-else/alpha"),
         ]);
@@ -91,6 +92,7 @@ describe("repository stats", () => {
     });
     expect(stats["Mouaz7/beta"].watchers).toBe(1);
     expect(stats["Mouaz7/beta"].pushedAt).toBe("2026-11-02T08:00:00Z");
+    expect(stats["Mouaz7/beta"].homepage).toBe("https://beta.example.com/");
     // One list request plus one lookup per requested repository owned by the user.
     expect(fetchMock).toHaveBeenCalledTimes(3);
     for (const [url, init] of fetchMock.mock.calls as Array<[string, RequestInit & { next?: unknown }]>) {
@@ -315,5 +317,25 @@ describe("githubApiOrigin", () => {
     expect(githubApiOrigin("http://127.0.0.1.evil.example")).toBe("https://api.github.com");
     expect(githubApiOrigin("file:///etc/passwd")).toBe("https://api.github.com");
     expect(githubApiOrigin("not a url")).toBe("https://api.github.com");
+  });
+});
+
+describe("liveHomepage", () => {
+  it("keeps an https site", () => {
+    expect(liveHomepage(" https://demo.example.com/app ")).toBe("https://demo.example.com/app");
+  });
+
+  it.each([
+    [null],
+    [""],
+    ["demo.example.com"],
+    ["http://demo.example.com"],
+    ["javascript:alert(1)"],
+    ["https://user:secret@demo.example.com"],
+    ["https://github.com/Mouaz7"],
+    ["https://www.github.com/Mouaz7/portfolio"],
+    [`https://example.com/${"a".repeat(2100)}`],
+  ])("drops %p", (value) => {
+    expect(liveHomepage(value)).toBeUndefined();
   });
 });

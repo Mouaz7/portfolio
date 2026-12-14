@@ -132,6 +132,7 @@ const en = {
     stars: "Stars",
     watching: "Watching",
     activity: "Activity",
+    live: "Live",
     actionsPassed: "Actions ✓",
     recentlyUpdated: "Recently updated",
     updated: "Updated {time}",
