@@ -310,7 +310,7 @@ It runs locally (`npm run sync:projects`); afterwards the protected revalidation
 - `next.config.js` isolates `.next-dev` from the production `.next` output so development cannot corrupt browser/build artifacts.
 - Root-layout stylesheets remain shared; splitting them requires a visual and CSS-order check on every route.
 
-The `Quality` workflow runs dependency audits, static checks, Jest, isolated pgTAP, the production build, Playwright with the pixel lock, Lighthouse and the motion comparison. Other workflows check PR titles, run CodeQL and check that the live site is up every six hours. Dependabot (`.github/dependabot.yml`) opens weekly update PRs, with patch and minor updates grouped. See [Deployment and CI](deployment.md#continuous-integration) for details.
+The `Quality` workflow runs dependency audits, static checks, Jest, isolated pgTAP and, in parallel jobs that each build the app, sharded Playwright, the accessibility capture with the advisory pixel lock, Lighthouse and the motion comparison. Other workflows check PR titles, run CodeQL, smoke test each production deployment and check that the live site is up every six hours. Dependabot (`.github/dependabot.yml`) opens weekly update PRs, with patch and minor updates grouped. See [Deployment and CI](deployment.md#continuous-integration) for details.
 
 ## Source boundaries
 
