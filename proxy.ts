@@ -33,6 +33,7 @@ export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   const pathLocale = isLocale(firstSegment) ? firstSegment : null;
+  const inheritedLocale = request.headers.get("x-locale");
 
   const unprefixedPathname = stripLocaleFromPathname(pathname);
   const canonicalPathname = LEGACY_PUBLIC_ROUTES.get(unprefixedPathname);
@@ -65,11 +66,8 @@ export function proxy(request: NextRequest) {
 
   // Every unprefixed URL, the home page included, is the English version.
   // Visitors pick another language themselves with the language switcher;
-  // neither the browser language nor a saved cookie redirects them. The
-  // locale comes from the path alone: set() replaces any x-locale header the
-  // client sent, so a request cannot render (and a cache cannot store) an
-  // English URL in another language.
-  const locale = pathLocale ?? defaultLocale;
+  // neither the browser language nor a saved cookie redirects them.
+  const locale = pathLocale ?? (isLocale(inheritedLocale) ? inheritedLocale : defaultLocale);
   requestHeaders.set("x-locale", locale);
 
   const response = pathLocale
