@@ -49,6 +49,26 @@ for (const viewport of viewports) {
                 image.addEventListener("error", () => resolve(), { once: true });
               });
             }));
+            // Skill icons are CSS background images, which document.images
+            // does not list. Load and decode each one too, so a late icon
+            // (the Linux WebP) can never be missing from a screenshot.
+            const backgroundUrls = new Set<string>();
+            for (const element of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
+              const style = getComputedStyle(element);
+              const values = [
+                style.backgroundImage,
+                style.getPropertyValue("--icon-dark"),
+                style.getPropertyValue("--icon-light"),
+              ];
+              for (const value of values) {
+                for (const match of value.matchAll(/url\(["']?([^"')]+)["']?\)/g)) backgroundUrls.add(match[1]);
+              }
+            }
+            await Promise.all(Array.from(backgroundUrls, (url) => {
+              const image = new Image();
+              image.src = url;
+              return image.decode().catch(() => undefined);
+            }));
             // Decode every image, then rebuild the whole page once, so the
             // screenshot shows a fresh raster at the final scale instead of
             // whichever raster the load timing left behind.
