@@ -97,12 +97,18 @@ const Header: NextPage<HeaderType> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
+  // Set when the menu closes because the window grew past the breakpoint:
+  // the opener is hidden then, so focus goes to the desktop navigation.
+  const closedByResizeRef = useRef(false);
 
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     const desktopNavigation = window.matchMedia("(min-width: 900px)");
     const closeAtDesktopWidth = (event: MediaQueryListEvent) => {
-      if (event.matches) setOpen(false);
+      if (!event.matches) return;
+      closedByResizeRef.current = true;
+      setOpen(false);
     };
 
     desktopNavigation.addEventListener("change", closeAtDesktopWidth);
@@ -111,6 +117,20 @@ const Header: NextPage<HeaderType> = ({
   useEffect(() => {
     if (!open) return;
     const returnFocus = openerRef.current;
+    const panel = panelRef.current;
+    const desktopNav = desktopNavRef.current;
+    // Everything outside the menu is inert while it is open (aria-modal
+    // alone does not stop touch screen readers or the pointer reaching it):
+    // the siblings of the panel and of each of its ancestors up to <body>.
+    const madeInert: HTMLElement[] = [];
+    for (let node: HTMLElement | null = panel; node && node !== document.body; node = node.parentElement) {
+      for (const sibling of Array.from(node.parentElement?.children ?? [])) {
+        if (sibling === node || !(sibling instanceof HTMLElement) || sibling.hasAttribute("inert")) continue;
+        if (sibling.tagName === "SCRIPT" || sibling.tagName === "STYLE") continue;
+        sibling.setAttribute("inert", "");
+        madeInert.push(sibling);
+      }
+    }
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -135,6 +155,18 @@ const Header: NextPage<HeaderType> = ({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
+      for (const element of madeInert) element.removeAttribute("inert");
+      const focusWasInMenu = !document.activeElement
+        || document.activeElement === document.body
+        || Boolean(panel?.contains(document.activeElement));
+      if (closedByResizeRef.current) {
+        closedByResizeRef.current = false;
+        if (!focusWasInMenu) return;
+        const target = desktopNav?.querySelector<HTMLElement>('[aria-current="page"]')
+          ?? desktopNav?.querySelector<HTMLElement>("a[href]");
+        target?.focus();
+        return;
+      }
       if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
     };
   }, [open]);
@@ -167,6 +199,7 @@ const Header: NextPage<HeaderType> = ({
       </div>
 
       <nav
+        ref={desktopNavRef}
         className={[
           "site-header-nav m-0 self-start flex flex-row items-center justify-start gap-5",
           "text-center text-xl text-white font-urbanist max-[900px]:hidden",
