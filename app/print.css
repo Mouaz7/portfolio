@@ -19,8 +19,7 @@
   .site-header,
   .site-footer,
   .skip-link,
-  .keyboard-shortcuts,
-  [data-page-skeleton] {
+  .keyboard-shortcuts {
     display: none !important;
   }
 

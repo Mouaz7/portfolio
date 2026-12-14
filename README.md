@@ -119,8 +119,8 @@ everywhere: new and old browsers, fast and slow devices, in three languages.
   <tr>
     <td valign="top">
       <h3>⌨️ Feels like GitHub</h3>
-      Smooth page transitions with a header that stays put, loading skeletons
-      shaped like the page, and keyboard shortcuts: <kbd>/</kbd> searches,
+      Smooth page transitions with a header that stays put, and keyboard
+      shortcuts: <kbd>/</kbd> searches,
       <kbd>g</kbd> then <kbd>h</kbd> <kbd>s</kbd> <kbd>j</kbd> <kbd>p</kbd>
       <kbd>c</kbd> changes page and <kbd>?</kbd> lists them all.
     </td>
