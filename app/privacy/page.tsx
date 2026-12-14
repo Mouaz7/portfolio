@@ -30,11 +30,13 @@ export default async function PrivacyPage() {
           <section>
             <h2>{copy.preferencesTitle}</h2>
             <p>{copy.preferencesBody}</p>
+            <p>{copy.sessionStorageBody}</p>
           </section>
 
           <section>
             <h2>{copy.contactTitle}</h2>
             <p>{copy.contactBody}</p>
+            <p>{copy.contactStorage}</p>
             <p>{copy.contactValidity}</p>
             <p>{copy.contactCleanup}</p>
             <p>{copy.contactDelivery}</p>
@@ -53,6 +55,11 @@ export default async function PrivacyPage() {
           <section>
             <h2>{copy.attachmentsTitle}</h2>
             <p>{copy.attachmentsBody}</p>
+          </section>
+
+          <section>
+            <h2>{copy.rightsTitle}</h2>
+            <p>{copy.rightsBody}</p>
           </section>
 
           <section>
