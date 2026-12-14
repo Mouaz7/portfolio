@@ -796,6 +796,8 @@ html.light {
     font: 500 0.49rem/1 "Arabic In Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     letter-spacing: 0.01em;
     opacity: 0.92;
+    /* Text only; taps go through to the repository links' touch areas. */
+    pointer-events: none;
   }
 
   .projects-mobile-card-wrap[data-last="true"] {
