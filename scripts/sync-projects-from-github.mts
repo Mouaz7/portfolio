@@ -176,6 +176,9 @@ async function syncProjects() {
     await refreshAuditedTechnologiesOnly();
     return;
   }
+  // Repositories whose language or technology lookup failed. Their derived
+  // languages are partial, so the database keeps the stored list for them.
+  const partialRepositories = new Set<string>();
   const repoEntries = await mapWithConcurrency(repos, 5, async (repo) => {
     let languages: Record<string, number> = {};
     let evidence: RepoTechnologyEvidence = {};
@@ -184,6 +187,7 @@ async function syncProjects() {
         `https://api.github.com/repos/${repo.full_name}/languages`,
       );
     } catch (error) {
+      partialRepositories.add(repo.full_name.toLowerCase());
       console.warn(JSON.stringify({
         level: "warn",
         operation: "sync_project_languages",
@@ -197,6 +201,7 @@ async function syncProjects() {
     try {
       evidence = await fetchRepoTechnologyEvidence(repo);
     } catch (error) {
+      partialRepositories.add(repo.full_name.toLowerCase());
       console.warn(JSON.stringify({
         level: "warn",
         operation: "sync_project_technologies",
@@ -218,15 +223,20 @@ async function syncProjects() {
   );
   const payload = buildSyncPayload(repos, languageMaps, evidenceMaps);
   const rows = [
-    ...payload.projectRows.map((row) => ({
-      ...row,
-      github_full_name: githubUrlToFullName(row.github_url).toLowerCase(),
-      source_kind: "github",
-    })),
+    ...payload.projectRows.map((row) => {
+      const fullName = githubUrlToFullName(row.github_url).toLowerCase();
+      return {
+        ...row,
+        github_full_name: fullName,
+        refresh_languages: !partialRepositories.has(fullName),
+        source_kind: "github",
+      };
+    }),
     {
       ...payload.manualPortfolioRow,
       github_full_name: null,
       github_url: canonicalSiteOrigin,
+      refresh_languages: true,
       source_kind: "manual",
     },
   ];
