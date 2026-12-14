@@ -255,7 +255,10 @@ describe("projects page layout guards", () => {
 
   it("announces the repository count after a category is chosen", () => {
     const { container } = render(
-      <ProjectsPage initialProjects={sampleProjects} initialRepositoryStats={{}} />,
+      <ProjectsPage
+        initialProjects={sampleProjects.map((project) => ({ ...project, visibility: "public" as const }))}
+        initialRepositoryStats={{}}
+      />,
     );
     const status = screen.getByRole("status");
     expect(status).toBeEmptyDOMElement();
