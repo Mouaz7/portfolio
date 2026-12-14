@@ -274,6 +274,37 @@ describe("repository stats when GitHub fails", () => {
       .toMatchObject({ stars: 8, watchers: 9 });
   });
 
+  it("does not retry watcher lookups during their cooldown while the list still answers", async () => {
+    succeed(9);
+    await getPublicRepositories(["Mouaz7/alpha"]);
+    const reset = Math.floor(now / 1000) + 600;
+    fetchMock.mockImplementation(async (input: string) => (
+      input.startsWith(LIST_URL_PREFIX)
+        ? jsonResponse([listEntry("Mouaz7/alpha")])
+        : jsonResponse({ message: "rate limited" }, 403, {
+          "x-ratelimit-remaining": "0",
+          "x-ratelimit-reset": String(reset),
+        })
+    ));
+    const lookups = () => fetchMock.mock.calls.filter(
+      ([input]) => !String(input).startsWith(LIST_URL_PREFIX),
+    ).length;
+
+    await getPublicRepositories(["Mouaz7/alpha"]);
+    expect(lookups()).toBe(2);
+
+    now += 120_000;
+    const repositories = await getPublicRepositories(["Mouaz7/alpha"]);
+    expect(lookups()).toBe(2);
+    expect(repositoryStatsFor(["Mouaz7/alpha"], repositories)["Mouaz7/alpha"])
+      .toMatchObject({ watchers: 9 });
+
+    now = reset * 1000;
+    succeed(10);
+    await getPublicRepositories(["Mouaz7/alpha"]);
+    expect(lookups()).toBe(3);
+  });
+
   it("logs a low rate limit once per reset window", async () => {
     const lowLimit = {
       "x-ratelimit-remaining": "3",

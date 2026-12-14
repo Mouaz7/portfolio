@@ -132,6 +132,15 @@ class GitHubResponseError extends Error {
   }
 }
 
+/** When GitHub may be asked again after this failure. */
+function retryAfterFailure(error: unknown): number {
+  const now = Date.now();
+  const rateLimitReset = error instanceof GitHubResponseError ? error.retryAt : undefined;
+  return rateLimitReset && rateLimitReset > now
+    ? Math.min(rateLimitReset, now + MAX_RATE_LIMIT_COOLDOWN_MS)
+    : now + FAILURE_COOLDOWN_MS;
+}
+
 let lastRateLimitWarningReset: string | null = null;
 
 function rateLimitResetMs(response: Response): number | undefined {
@@ -185,6 +194,9 @@ async function fetchGitHubJson(
  * the whole list.
  */
 async function subscribersCount(fullName: string, signal: AbortSignal): Promise<number | undefined> {
+  // The list is cached by fetch and can keep answering while GitHub refuses
+  // these lookups; without a cooldown every render would ask again.
+  if (Date.now() < retrySubscribersAt) return knownSubscribers.get(fullName.toLowerCase());
   try {
     const data = await fetchGitHubJson(
       `${githubApiOrigin()}/repos/${fullName}`,
@@ -196,8 +208,10 @@ async function subscribersCount(fullName: string, signal: AbortSignal): Promise<
       knownSubscribers.set(fullName.toLowerCase(), count);
       return count;
     }
-  } catch {
-    // Fall back to the last count GitHub returned for this repository.
+  } catch (error) {
+    // Fall back to the last count GitHub returned for this repository, and
+    // leave the per-repository endpoint alone for the same cooldown as the list.
+    retrySubscribersAt = Math.max(retrySubscribersAt, retryAfterFailure(error));
   }
   return knownSubscribers.get(fullName.toLowerCase());
 }
@@ -207,6 +221,7 @@ async function subscribersCount(fullName: string, signal: AbortSignal): Promise<
 let lastRepositories: GitHubRepositoryResponse[] | null = null;
 const knownSubscribers = new Map<string, number>();
 let retryGitHubAt = 0;
+let retrySubscribersAt = 0;
 // Concurrent callers asking for the same repositories share one request.
 const inFlight = new Map<string, Promise<GitHubRepositoryResponse[]>>();
 
@@ -215,6 +230,7 @@ export function resetRepositoryStatsState() {
   lastRepositories = null;
   knownSubscribers.clear();
   retryGitHubAt = 0;
+  retrySubscribersAt = 0;
   inFlight.clear();
   lastRateLimitWarningReset = null;
 }
@@ -266,11 +282,7 @@ async function fetchPublicRepositories(
     retryGitHubAt = 0;
     return repositories;
   } catch (error) {
-    const now = Date.now();
-    const rateLimitReset = error instanceof GitHubResponseError ? error.retryAt : undefined;
-    retryGitHubAt = rateLimitReset && rateLimitReset > now
-      ? Math.min(rateLimitReset, now + MAX_RATE_LIMIT_COOLDOWN_MS)
-      : now + FAILURE_COOLDOWN_MS;
+    retryGitHubAt = retryAfterFailure(error);
     safeLog("warn", "github.repository_stats_unavailable", {
       ...safeErrorContext(error),
       kind: lastRepositories ? "last_successful" : "empty",
