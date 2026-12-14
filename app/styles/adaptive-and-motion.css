@@ -1218,6 +1218,9 @@ html[data-performance-tier="low"] .animate-card {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
+    /* The base body rule centres its grid items; in a column that would
+       centre short rows horizontally, so every row keeps full width. */
+    align-items: stretch;
   }
 
   .projects-project-topline {
