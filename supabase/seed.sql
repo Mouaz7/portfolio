@@ -146,7 +146,7 @@ insert into public.journey_item (
   is_active
 )
 values
-  ('5af63e1d-e4d5-438a-9845-c33fe4834273', 'C++ Teaching Assistant (OOP) – BTH', 'Taught C++ and OOP during lab sessions.', '2026-11-01T00:00:00+00:00', '2027-06-15T00:00:00+00:00', '', '/journey/bth-logo.webp', 'C++', 0, true),
+  ('5af63e1d-e4d5-438a-9845-c33fe4834273', 'C++ Teaching Assistant (OOP) – BTH', 'Teaches C++ and OOP during lab sessions.', '2026-11-01T00:00:00+00:00', '2027-06-15T00:00:00+00:00', '', '/journey/bth-logo.webp', 'C++', 0, true),
   ('c28c5768-6a19-4ee4-acd2-1607cb9d8005', 'M.Sc. Software Engineering – BTH', 'Master’s degree in Software Engineering at BTH.', '2026-08-01T00:00:00+00:00', '2028-06-30T00:00:00+00:00', '', '/journey/bth-logo.webp', 'Master', 0, true),
   ('4898ced1-e1ef-4ed2-ac39-1c29d4921cd5', 'Full-Stack Developer Intern (TeamTemp) – Softhouse', 'Built a cross-platform survey app using Bun.', '2026-01-13T00:00:00+00:00', '2026-05-31T00:00:00+00:00', '', '/journey/softhouse.webp', 'Bun', 0, true),
   ('9966107f-5951-466f-a208-1abd3c92d3ba', 'Student Mentor – BTH', 'Mentored and onboarded new students.', '2025-09-01T00:00:00+00:00', '2026-06-15T00:00:00+00:00', '', '/journey/bth-logo.webp', 'Mentor', 0, true),

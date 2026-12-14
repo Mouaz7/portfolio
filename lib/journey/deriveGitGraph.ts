@@ -65,7 +65,7 @@ type GitGraphModel = {
 const BRANCH_HUES = ["var(--accent)", "var(--accent-2)"];
 
 const EDU_RE =
-  /\b(b\.?\s?sc|m\.?\s?sc|bachelor|master|ph\.?\s?d|degree|examen|universit|h[oö]gskola|diploma|education)\b/i;
+  /\b(b\.?\s?sc|m\.?\s?sc|bachelor|master(?:program)?|kandidatprogram|ph\.?\s?d|degree|examen|universit|h[oö]gskola|diploma|education)\b/i;
 // `\b` only knows Latin word characters, so Arabic copy gets its own pattern.
 const EDU_RE_ARABIC = /(بكالوريوس|ماجستير|دكتوراه|درجة|جامعة|شهادة|دبلوم|تعليم)/;
 

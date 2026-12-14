@@ -134,21 +134,26 @@ const PhotoSocialContainer: NextPage<PhotoSocialContainerType> = ({
 
         {links.length > 0 && (
           <div className="contact-portrait-links" role="group" aria-label={copy.socialLinks}>
-            {links.map((link) => (
+            {links.map((link) => {
+              // Brand names stay as they are; "Email" is a word and is
+              // translated. Social rows have no content translations.
+              const title = link.href.startsWith("mailto:") ? copy.email : link.title;
+              return (
               <a
                 key={link.id}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 // The spoken name contains the visible text (WCAG 2.5.3).
-                aria-label={isGitHubProfile(link.href) ? `${link.title}: Mouaz7` : link.title}
-                title={link.title}
+                aria-label={isGitHubProfile(link.href) ? `${title}: Mouaz7` : title}
+                title={title}
                 className="contact-profile-social-link"
               >
                 <SocialIcon link={link} size={22} className="h-[22px] w-[22px] select-none object-contain pointer-events-none" />
-                <span>{isGitHubProfile(link.href) ? "Mouaz7" : link.title}</span>
+                <span>{isGitHubProfile(link.href) ? "Mouaz7" : title}</span>
               </a>
-              ))}
+              );
+            })}
           </div>
         )}
       </div>
