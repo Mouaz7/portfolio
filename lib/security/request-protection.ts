@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/backend/supabaseAdminClient";
-import { clientAddress } from "@/lib/security/client-address.server";
+import { clientAddress, clientNetwork } from "@/lib/security/client-address.server";
 import { securitySecret } from "@/lib/security/production-config";
 import { logServerError } from "@/lib/security/safe-logger.server";
 
@@ -190,7 +190,8 @@ export function identifyApiRequest(req: Request): ProtectionContext {
   const remoteIp = clientAddress(req);
   return {
     deadline: Date.now() + 40_000,
-    ipHash: hashIdentity(remoteIp ?? `session:${session.id}`),
+    // Hash the network, not the address: an IPv6 /64 is one visitor.
+    ipHash: hashIdentity(remoteIp ? clientNetwork(remoteIp) : `session:${session.id}`),
     leaseId: null,
     remoteIp,
     sessionHash: hashIdentity(session.id),

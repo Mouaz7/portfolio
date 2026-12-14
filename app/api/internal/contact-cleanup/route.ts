@@ -11,6 +11,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+// Next.js answers HEAD with the GET handler, which would run the deletes.
+// A cleanup must only run on the cron's GET.
+export function HEAD() {
+  return new NextResponse(null, { status: 405, headers: { Allow: "GET" } });
+}
+
 export async function GET(req: Request) {
   if (!hasValidBearerSecret(req, [process.env.CRON_SECRET])) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

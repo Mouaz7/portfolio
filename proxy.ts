@@ -33,7 +33,6 @@ export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   const pathLocale = isLocale(firstSegment) ? firstSegment : null;
-  const inheritedLocale = request.headers.get("x-locale");
 
   const unprefixedPathname = stripLocaleFromPathname(pathname);
   const canonicalPathname = LEGACY_PUBLIC_ROUTES.get(unprefixedPathname);
@@ -67,7 +66,9 @@ export function proxy(request: NextRequest) {
   // Every unprefixed URL, the home page included, is the English version.
   // Visitors pick another language themselves with the language switcher;
   // neither the browser language nor a saved cookie redirects them.
-  const locale = pathLocale ?? (isLocale(inheritedLocale) ? inheritedLocale : defaultLocale);
+  // Only the path decides: an x-locale header sent by the client is
+  // overwritten here, never trusted.
+  const locale = pathLocale ?? defaultLocale;
   requestHeaders.set("x-locale", locale);
 
   const response = pathLocale
@@ -93,8 +94,10 @@ export const config = {
   matcher: [
     {
       // Static files skip the proxy: they need no nonce or locale, and
-      // next.config.js gives the asset folders their own fixed policy.
-      source: "/((?!api|_next/static|_next/image|brand/|contact/|home/|journey/|project-icons/|skill-icons/|legacy\\.css|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml).*)",
+      // next.config.js gives the asset folders their own fixed policy. File
+      // names are anchored, so lookalike HTML paths such as /apix or
+      // /robots.txt2 still get the proxy's CSP.
+      source: "/((?!api(?:/|$)|_next/static/|_next/image$|brand/|contact/|home/|journey/|project-icons/|skill-icons/|legacy\\.css$|favicon\\.ico$|icon\\.svg$|apple-icon\\.png$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$).*)",
     },
   ],
 };

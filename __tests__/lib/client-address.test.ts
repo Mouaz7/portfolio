@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import { clientAddress } from "@/lib/security/client-address.server";
+import { clientAddress, clientNetwork } from "@/lib/security/client-address.server";
 
 const originalEnv = { ...process.env };
 
@@ -60,5 +60,18 @@ describe("clientAddress", () => {
     expect(clientAddress(request({ "x-real-ip": "192.0.2.5" }))).toBe("192.0.2.5");
     expect(clientAddress(request({}))).toBe("127.0.0.1");
     expect(clientAddress(request({ "x-real-ip": "nope" }))).toBe("127.0.0.1");
+  });
+});
+
+describe("clientNetwork", () => {
+  it("puts every address of one IPv6 /64 in the same bucket", () => {
+    expect(clientNetwork("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
+    expect(clientNetwork("2001:0db8:0001:0002:ffff:1:2:3")).toBe("2001:db8:1:2::/64");
+    expect(clientNetwork("2001:db8:1:3::1")).toBe("2001:db8:1:3::/64");
+  });
+
+  it("keeps IPv4 and IPv4-mapped addresses as one client", () => {
+    expect(clientNetwork("192.0.2.5")).toBe("192.0.2.5");
+    expect(clientNetwork("::ffff:192.0.2.5")).toBe("192.0.2.5");
   });
 });

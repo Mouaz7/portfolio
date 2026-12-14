@@ -19,7 +19,7 @@ describe("locale proxy", () => {
     expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
   });
 
-  it("keeps the path locale when an internal home rewrite sees an older cookie", () => {
+  it("ignores an x-locale header sent by the client", () => {
     const request = new NextRequest("https://portfolio.test/", {
       headers: {
         cookie: "portfolio-locale=sv",
@@ -31,7 +31,7 @@ describe("locale proxy", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
-    expect(response.headers.get("x-middleware-request-x-locale")).toBe("ar");
+    expect(response.headers.get("x-middleware-request-x-locale")).toBe("en");
   });
 
   it("sets Arabic before rewriting an Arabic URL over a Swedish cookie", () => {
@@ -76,6 +76,12 @@ describe("proxy matcher", () => {
     "/sv/contact",
     "/ar/journey",
     "/skills",
+    // Lookalikes of excluded names are HTML 404s and need the CSP too.
+    "/apix",
+    "/robots.txt2",
+    "/favicon.icoX",
+    "/sitemap.xml.bak",
+    "/legacy.cssX",
   ])("runs for the page %s", (pathname) => {
     expect(matcher.test(pathname)).toBe(true);
   });
@@ -90,6 +96,13 @@ describe("proxy matcher", () => {
     "/legacy.css",
     "/icon.svg",
     "/api/github/repo-stats",
+    "/api",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/manifest.webmanifest",
+    "/_next/static/chunks/main.js",
+    "/_next/image",
   ])("skips the static file or API route %s", (pathname) => {
     expect(matcher.test(pathname)).toBe(false);
   });
