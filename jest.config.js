@@ -17,7 +17,7 @@ const customJestConfig = {
     "hooks/**/*.{ts,tsx}",
     "!**/*.d.ts",
   ],
-  testPathIgnorePatterns: ["<rootDir>/tests/e2e/", "<rootDir>/.claude/"],
+  testPathIgnorePatterns: ["<rootDir>/tests/e2e/", "<rootDir>/tests/smoke/", "<rootDir>/.claude/"],
   modulePathIgnorePatterns: ["<rootDir>/.claude/"],
   // Per-path floors sit ~2 points below the coverage measured when they were
   // added. Jest applies `global` only to files NOT matched by a path key, so
