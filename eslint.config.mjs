@@ -17,6 +17,8 @@ const config = [
       ".motion-baseline/**",
       ".performance-results/**",
       ".vercel/**",
+      // Local tool runtime files, never part of the project.
+      ".github/modernize/**",
       "playwright-report/**",
       "test-results/**",
       "jest.config.js",
