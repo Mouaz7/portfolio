@@ -14,7 +14,10 @@ export const generateMetadata = () => localizedPageMetadata("projects", "/projec
  * reads searchParams), so this is the visitor's "now" within a second or two.
  */
 function requestTime(): number {
-  return Date.now();
+  // Browser tests pin the clock (PORTFOLIO_FIXED_NOW) so "Updated 4 days ago"
+  // never changes a screenshot. It is never set in production.
+  const pinned = Date.parse(process.env.PORTFOLIO_FIXED_NOW ?? "");
+  return Number.isFinite(pinned) ? pinned : Date.now();
 }
 
 type PageProps = {
