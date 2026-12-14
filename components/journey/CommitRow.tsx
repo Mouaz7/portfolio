@@ -279,11 +279,10 @@ export default function CommitRow({
                 )}
               </div>
 
-              {/* Commit body */}
+              {/* Commit body. 95ch rather than 65ch: Swedish and Arabic run
+                  longer than English, and a wrapped line makes the whole
+                  stage taller (and so smaller once fitted to the window). */}
               {commit.description && (
-                {/* 95ch rather than 65ch: Swedish and Arabic run longer than
-                    English, and a wrapped line makes the whole stage taller
-                    (and so smaller once fitted to the window). */}
                 <p
                   className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed"
                   style={{ color: "var(--fg-70)", maxWidth: "95ch", textWrap: "pretty" }}
