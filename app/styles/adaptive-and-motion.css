@@ -1202,10 +1202,22 @@ html[data-performance-tier="low"] .animate-card {
     height: 0;
   }
 
+  /* Rows in a grid line share a height; the column chain below lets the
+     metadata line sit at the bottom of each, so those lines align. */
   .projects-project-row {
+    display: flex;
+    flex-direction: column;
     min-height: 8.75rem;
     height: 100%;
     padding: 0.85rem 1rem;
+  }
+
+  .projects-project-stack,
+  .projects-project-body,
+  .projects-project-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
   }
 
   .projects-project-topline {
@@ -1218,10 +1230,6 @@ html[data-performance-tier="low"] .animate-card {
   .projects-repo-heading {
     grid-column: 1;
     gap: 0.42rem;
-  }
-
-  .projects-project-body {
-    display: block;
   }
 
   .projects-project-copy {
@@ -1251,7 +1259,7 @@ html[data-performance-tier="low"] .animate-card {
 
   .projects-repo-metadata {
     gap: 0.85rem;
-    margin-top: 0.05rem;
+    margin-top: auto;
     font-size: 0.68rem;
   }
 
