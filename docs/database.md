@@ -129,7 +129,7 @@ To replace the CV without breaking rollback:
 
 `npm run sync:projects` runs `scripts/sync-projects-from-github.mts`.
 
-It fetches public repositories for `Mouaz7` and inserts newly discovered projects. Existing project title, description, category, order, visibility and icon fields remain owned by Supabase. `GITHUB_TOKEN` is optional but helps avoid GitHub rate limits.
+It fetches public repositories for `Mouaz7` and inserts newly discovered projects after the last project in their category. Existing project title, description, category, order, visibility (`is_active`, `visibility`) and icon fields remain owned by Supabase, so a project hidden in Studio stays hidden. A project with `sync_enabled = false` is never changed by the sync. A repository that is no longer listed on GitHub is hidden; if it comes back, show it again in Studio. Errors are logged with their code and message (tokens masked). `GITHUB_TOKEN` is optional but helps avoid GitHub rate limits.
 
 How to refresh the site afterwards is described in [Deployment and CI](deployment.md#project-synchronization).
 
