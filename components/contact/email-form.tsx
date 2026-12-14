@@ -20,6 +20,8 @@ import {
 
 const maxTotalMb = CONTACT_MAX_TOTAL_MB;
 
+type FieldName = "name" | "email" | "message";
+
 type SendPayload = {
   name: string;
   email: string;
@@ -170,7 +172,10 @@ const EmailForm: NextPage<Props> = ({
   const [sendFailure, setSendFailure] = useState<ContactFailureReason | null>(null);
   // Stays until the visitor edits the form again (the button resets sooner).
   const [sentNotice, setSentNotice] = useState(false);
-  const [invalidField, setInvalidField] = useState<"name" | "email" | "message" | null>(null);
+  const [invalidFields, setInvalidFields] = useState<readonly FieldName[]>([]);
+  // Counts send attempts. The error box is keyed by it, so the same error
+  // after another attempt is a new alert that screen readers read again.
+  const [attempt, setAttempt] = useState(0);
   const links = useContactLinks(showMobileIcons, initialLinks);
   // Same source as the e-mail social link: the loaded links, or the static
   // fallback when the server could not load them.
@@ -215,8 +220,9 @@ const EmailForm: NextPage<Props> = ({
     if (fileError) setError(fileError);
   }
 
-  function focusInvalidField(field: "name" | "email" | "message") {
-    setInvalidField(field);
+  function markInvalidFields(fields: FieldName[]) {
+    setInvalidFields(fields);
+    const field = fields[0];
     // The textarea only exists in the Write tab; mount it before focusing.
     if (field === "message") setEditorMode("write");
     requestAnimationFrame(() => {
@@ -239,34 +245,35 @@ const EmailForm: NextPage<Props> = ({
     (next === "write" ? writeTabRef : previewTabRef).current?.focus();
   }
 
-  function clearFieldError(field: "name" | "email" | "message") {
+  function clearFieldError(field: FieldName) {
     setSentNotice(false);
-    if (invalidField !== field) return;
-    setInvalidField(null);
-    setError(null);
+    if (!invalidFields.includes(field)) return;
+    const remaining = invalidFields.filter((invalid) => invalid !== field);
+    setInvalidFields(remaining);
+    if (remaining.length === 0) setError(null);
   }
 
   async function handleSendClick() {
     // The send button stays focusable while sending (aria-disabled only), so
     // this ref is what keeps a second click or Enter from sending twice.
     if (sendingRef.current) return;
+    setAttempt((value) => value + 1);
     setError(null);
     setSendFailure(null);
     setSentNotice(false);
-    setInvalidField(null);
-    if (!name.trim()) {
-      setError(copy.required);
-      focusInvalidField("name");
-      return;
-    }
-    if (!email.trim()) {
-      setError(copy.required);
-      focusInvalidField("email");
-      return;
-    }
-    if (!message.trim()) {
-      setError(copy.required);
-      focusInvalidField("message");
+    setInvalidFields([]);
+    // Every field that cannot be sent is marked, not only the first one.
+    const nameMissing = !name.trim();
+    const emailMissing = !email.trim();
+    const emailMalformed = !emailMissing && !isValidEmail(email);
+    const messageMissing = !message.trim();
+    if (nameMissing || emailMissing || messageMissing) {
+      setError(emailMalformed ? `${copy.required} ${copy.invalidEmail}` : copy.required);
+      markInvalidFields([
+        ...(nameMissing ? ["name" as const] : []),
+        ...(emailMissing || emailMalformed ? ["email" as const] : []),
+        ...(messageMissing ? ["message" as const] : []),
+      ]);
       return;
     }
     if (!totalOk) {
@@ -278,9 +285,9 @@ const EmailForm: NextPage<Props> = ({
       );
       return;
     }
-    if (!isValidEmail(email)) {
+    if (emailMalformed) {
       setError(copy.invalidEmail);
-      focusInvalidField("email");
+      markInvalidFields(["email"]);
       return;
     }
 
@@ -393,8 +400,8 @@ const EmailForm: NextPage<Props> = ({
                       clearFieldError("name");
                     },
                     maxLength: NAME_MAX,
-                    "aria-invalid": invalidField === "name",
-                    "aria-describedby": invalidField === "name" ? `${idPrefix}-error` : undefined,
+                    "aria-invalid": invalidFields.includes("name"),
+                    "aria-describedby": invalidFields.includes("name") ? `${idPrefix}-error` : undefined,
                     autoComplete: "name",
                     onKeyDown: stopSpaceBubble,
                     className: FIELD_INPUT_CLASS,
@@ -415,8 +422,8 @@ const EmailForm: NextPage<Props> = ({
                       clearFieldError("email");
                     },
                     maxLength: EMAIL_MAX,
-                    "aria-invalid": invalidField === "email",
-                    "aria-describedby": invalidField === "email" ? `${idPrefix}-error` : undefined,
+                    "aria-invalid": invalidFields.includes("email"),
+                    "aria-describedby": invalidFields.includes("email") ? `${idPrefix}-error` : undefined,
                     inputMode: "email",
                     autoComplete: "email",
                     onKeyDown: stopSpaceBubble,
@@ -483,8 +490,8 @@ const EmailForm: NextPage<Props> = ({
                         }}
                         onKeyDown={stopSpaceBubble}
                         required
-                        aria-invalid={invalidField === "message"}
-                        aria-describedby={invalidField === "message"
+                        aria-invalid={invalidFields.includes("message")}
+                        aria-describedby={invalidFields.includes("message")
                           ? `${idPrefix}-error ${idPrefix}-message-count`
                           : `${idPrefix}-message-count`}
                       />
@@ -562,13 +569,13 @@ const EmailForm: NextPage<Props> = ({
                 </div>
 
                 {!totalOk ? (
-                  <div id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>
+                  <div key={attempt} id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>
                     {format(copy.attachmentsTooLarge, { size: maxTotalMb })}
                   </div>
                 ) : error ? (
-                  <div id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>{error}</div>
+                  <div key={attempt} id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>{error}</div>
                 ) : sendFailure ? (
-                  <div id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>
+                  <div key={attempt} id={`${idPrefix}-error`} role="alert" className="contact-form-error" style={ERROR_BORDER_STYLE}>
                     {failureMessages[sendFailure]}
                     {contactEmail && <EmailFallback template={copy.emailFallback} email={contactEmail} />}
                   </div>

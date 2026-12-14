@@ -45,6 +45,27 @@ describe("contact page form", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("marks every invalid field and announces a repeated error again", async () => {
+    const { container } = render(<ContactPage initialLinks={[]} />);
+    const form = container.querySelector<HTMLFormElement>('form[aria-label="Contact form"]')!;
+
+    fireEvent.submit(form);
+    const first = await screen.findByText("Please fill in Name, Email, and Message.");
+    for (const id of ["#contact-mobile-name", "#contact-mobile-email", "#contact-mobile-message"]) {
+      expect(container.querySelector(id)).toHaveAttribute("aria-invalid", "true");
+    }
+
+    // Typing a name clears only that field's mark; the error stays.
+    fireEvent.change(container.querySelector("#contact-mobile-name")!, { target: { value: "Ada" } });
+    expect(container.querySelector("#contact-mobile-name")).toHaveAttribute("aria-invalid", "false");
+    expect(container.querySelector("#contact-mobile-email")).toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.submit(form);
+    const second = await screen.findByText("Please fill in Name, Email, and Message.");
+    // A new alert element, so screen readers read the same text again.
+    expect(second).not.toBe(first);
+  });
+
   it("moves validation focus through email and message errors", async () => {
     const { container } = render(<ContactPage initialLinks={[]} />);
     const form = container.querySelector<HTMLFormElement>('form[aria-label="Contact form"]')!;
