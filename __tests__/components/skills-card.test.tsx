@@ -186,6 +186,33 @@ describe("skills card contrast pass", () => {
       .toHaveAttribute("title", "No published projects using Next.js yet");
   });
 
+  it("puts concept line icons on an accent chip and leaves product logos bare", () => {
+    const { container } = render(
+      <SkillCard
+        categoryKey="ai"
+        title="AI/ML & Data"
+        blurb="LLMs."
+        items={[
+          { id: "llm", name: "LLM Integration", src: "/skill-icons/ai-llm-integration.svg", mono: true },
+          { id: "cicd", name: "CI/CD", src: "/skill-icons/devops-ci-cd.svg" },
+          { id: "next", name: "Next.js", src: "/icons/next.svg", mono: true },
+        ]}
+        cardW={360}
+        cardRatio={4 / 3}
+        cardIndex={0}
+        projectSkillNames={new Set()}
+      />,
+    );
+
+    const concept = (name: string) => container
+      .querySelector(`[data-skill-logo="${name}"]`)
+      ?.closest("[data-skill-canvas]")
+      ?.getAttribute("data-skill-concept");
+    expect(concept("LLM Integration")).toBe("true");
+    expect(concept("CI/CD")).toBe("true");
+    expect(concept("Next.js")).toBeNull();
+  });
+
   it("keeps themed icon swapping for skills with srcLight", () => {
     render(
       <SkillIcon
