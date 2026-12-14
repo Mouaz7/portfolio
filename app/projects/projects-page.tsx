@@ -2,6 +2,7 @@
 import {
   Fragment,
   useEffect,
+  useRef,
   useState,
   type AnimationEvent,
   type CSSProperties,
@@ -22,6 +23,7 @@ import MobileGitGraph from "@/components/project/MobileGitGraph";
 import PageLoadingStage from "@/components/ui/PageLoadingStage";
 import StateBlock from "@/components/ui/StateBlock";
 import { useLayoutMeasured, useMediaQuery, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import { useScrollMemory } from "@/hooks/useScrollMemory";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { localeTag, localizedPath } from "@/lib/i18n/config";
 import { matchesProjectTechnology, visibleProjectTechnologies } from "@/lib/projects/technology-filter";
@@ -147,6 +149,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
   const renderMobile = !layoutKnown || isMobileLayout;
   const renderDesktop = !layoutKnown || !isMobileLayout;
   const ssrLayout = (layout: "mobile" | "desktop") => (layoutKnown ? undefined : layout);
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTechnologyFilter(initialTechnology ?? "all");
@@ -248,6 +251,13 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
   const activeCategory = visibleCategories.find((category) => category === openCategory)
     ?? visibleCategories[0]
     ?? null;
+  // The list scrolls inside its own box; Back returns to the same place in
+  // the same category.
+  const listShown = !loading && !error && projects.length > 0;
+  useScrollMemory(() => scrollerRef.current, {
+    enabled: listShown,
+    context: activeCategory ?? undefined,
+  });
   const categoryProjects = activeCategory
     ? projectsByCategory[activeCategory] ?? []
     : [];
@@ -499,7 +509,7 @@ const ProjectsPageClient: FC<ProjectsPageProps> = ({
             )}
 
             {/* Horizontal List Layout */}
-            <div className="projects-shell-scroller flex-1 min-h-0 overflow-auto scrollbar-thin scrollbar-thumb-cornflowerblue-100/30 scrollbar-track-transparent">
+            <div ref={scrollerRef} className="projects-shell-scroller flex-1 min-h-0 overflow-auto scrollbar-thin scrollbar-thumb-cornflowerblue-100/30 scrollbar-track-transparent">
               {!activeCategory && (
                 <StateBlock compact icon="search" title={copy.noMatches} />
               )}

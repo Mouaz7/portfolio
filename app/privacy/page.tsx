@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/navigation/Footer";
 import Header from "@/components/navigation/Header";
+import ScrollMemory from "@/components/navigation/ScrollMemory";
 import { localizedPath } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getRequestLocale } from "@/lib/i18n/request-locale";
@@ -64,6 +65,8 @@ export default async function PrivacyPage() {
         </article>
       </main>
       <Footer className={styles.footer} />
+      {/* The page scrolls inside main, not the body. */}
+      <ScrollMemory selector="[data-privacy-page] > main" />
     </div>
   );
 }
