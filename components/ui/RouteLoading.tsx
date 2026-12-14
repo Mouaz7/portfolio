@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useI18n } from "@/components/i18n/I18nProvider";
 import Header from "@/components/navigation/Header";
 import {
   NAVIGATION_END_EVENT,
@@ -12,10 +11,10 @@ import {
  * Route-level loading fallback. Headers are rendered by each page, so the
  * fallback draws its own to keep navigation in place while a slow page
  * resolves. The progress line at the top shows that the next page is on its
- * way, so the rest of the fallback only announces the wait to screen readers.
+ * way; NavigationProgress, which stays in the page, also announces the wait
+ * to screen readers when this fallback sends the start event.
  */
 export default function RouteLoading() {
-  const { dictionary } = useI18n();
   useEffect(() => {
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     return () => {
@@ -25,9 +24,6 @@ export default function RouteLoading() {
   return (
     <div data-route-loading className="route-loading">
       <Header disableRouteTouch />
-      <span className="sr-only" role="status" aria-live="polite">
-        {dictionary.common.loading}
-      </span>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 /** Starts the bar: keyboard shortcuts and the route loading fallback send it. */
 export const NAVIGATION_START_EVENT = "portfolio:navigation-start";
@@ -35,9 +36,31 @@ export default function NavigationProgress() {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const giveUpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishRef = useRef<() => void>(() => undefined);
+  const statusRef = useRef<HTMLSpanElement>(null);
+  const announceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { dictionary } = useI18n();
+  const loadingText = useRef(dictionary.common.loading);
+  useEffect(() => {
+    loadingText.current = dictionary.common.loading;
+  }, [dictionary]);
 
   useEffect(() => {
     const root = document.documentElement;
+    // Screen readers skip a live region that arrives already filled, so the
+    // region below is always in the page and only its text changes. A wait
+    // shorter than the bar's delay is not announced either.
+    const clearAnnouncement = () => {
+      if (announceTimer.current !== null) clearTimeout(announceTimer.current);
+      announceTimer.current = null;
+      if (statusRef.current) statusRef.current.textContent = "";
+    };
+    const announce = () => {
+      if (announceTimer.current !== null) return;
+      announceTimer.current = setTimeout(() => {
+        announceTimer.current = null;
+        if (statusRef.current) statusRef.current.textContent = loadingText.current;
+      }, SHOW_AFTER_MS);
+    };
     const start = () => {
       if (startedAt.current !== null) return;
       if (hideTimer.current !== null) clearTimeout(hideTimer.current);
@@ -46,6 +69,7 @@ export default function NavigationProgress() {
       giveUpTimer.current = setTimeout(() => finishRef.current(), GIVE_UP_MS);
     };
     const finish = () => {
+      clearAnnouncement();
       if (giveUpTimer.current !== null) clearTimeout(giveUpTimer.current);
       giveUpTimer.current = null;
       if (startedAt.current === null) return;
@@ -71,12 +95,17 @@ export default function NavigationProgress() {
       if (anchor instanceof HTMLAnchorElement && isInternalNavigation(anchor)) start();
     };
     document.addEventListener("click", onClick, true);
-    window.addEventListener(NAVIGATION_START_EVENT, start);
+    const onStart = () => {
+      start();
+      announce();
+    };
+    window.addEventListener(NAVIGATION_START_EVENT, onStart);
     window.addEventListener(NAVIGATION_END_EVENT, finish);
     return () => {
       document.removeEventListener("click", onClick, true);
       if (giveUpTimer.current !== null) clearTimeout(giveUpTimer.current);
-      window.removeEventListener(NAVIGATION_START_EVENT, start);
+      clearAnnouncement();
+      window.removeEventListener(NAVIGATION_START_EVENT, onStart);
       window.removeEventListener(NAVIGATION_END_EVENT, finish);
     };
   }, []);
@@ -87,5 +116,11 @@ export default function NavigationProgress() {
     if (!document.querySelector("[data-route-loading]")) finishRef.current();
   }, [pathname]);
 
-  return <div className="navigation-progress" aria-hidden="true" />;
+  return (
+    <>
+      <div className="navigation-progress" aria-hidden="true" />
+      {/* Filled by the effect above; React never renders text into it. */}
+      <span ref={statusRef} role="status" className="sr-only" />
+    </>
+  );
 }
