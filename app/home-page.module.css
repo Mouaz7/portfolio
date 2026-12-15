@@ -44,6 +44,16 @@
   .root .role.masterRole {
     font-size: 0.78em;
   }
+
+  /* Arabic has no glyphs in Urbanist, so its width depends on the fallback
+     font of each device and can pass a 320px screen. It may wrap onto two
+     balanced lines instead; when it fits it stays on one. */
+  :global(html[dir="rtl"]) .root .role,
+  :global(html[dir="rtl"]) .root .role :global(.home-role-word) {
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
 }
 
 @media (max-width: 375px) {
