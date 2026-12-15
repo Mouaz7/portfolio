@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, "../..");
 const SOURCE_DIRECTORIES = ["app", "components", "hooks", "lib"];
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".cjs", ".mjs"];
 
-const DIRECTIVE = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*["']use (client|server)["']/;
+const DIRECTIVE = /^["']use (client|server)["']/;
 const IMPORT_STATEMENT =
   /^\s*(import|export)\s+(type\s+)?([^;"'()=]*?)\s*from\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']/gm;
 
@@ -27,8 +27,27 @@ function listSourceFiles(directory: string): string[] {
   });
 }
 
+/**
+ * The "use client" or "use server" directive, after any leading comments.
+ * Comments are skipped with indexOf, not a regular expression, so a file
+ * full of comments cannot make the scan backtrack.
+ */
 function directive(source: string) {
-  return source.match(DIRECTIVE)?.[1] ?? null;
+  let rest = source.trimStart();
+  for (;;) {
+    if (rest.startsWith("//")) {
+      const end = rest.indexOf("\n");
+      if (end === -1) return null;
+      rest = rest.slice(end + 1).trimStart();
+    } else if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/", 2);
+      if (end === -1) return null;
+      rest = rest.slice(end + 2).trimStart();
+    } else {
+      break;
+    }
+  }
+  return rest.match(DIRECTIVE)?.[1] ?? null;
 }
 
 function isTypeOnlyClause(clause: string) {
