@@ -251,6 +251,9 @@ export async function protectApiRequest(
   try {
     budgetResponse = await withSecurityStoreTimeout(supabaseAdmin.rpc("acquire_request_budget", {
       p_action: policy.action,
+      // Without Turnstile nobody can answer a challenge, so the database must
+      // not close the form at half of the global budget to ask for one.
+      p_captcha_available: turnstileConfigured(),
       p_captcha_verified: captchaVerified,
       p_concurrency_limit: policy.concurrencyLimit,
       p_global_limit: policy.globalLimit,

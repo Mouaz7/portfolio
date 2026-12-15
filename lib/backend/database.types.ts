@@ -589,6 +589,7 @@ export type Database = {
       acquire_request_budget: {
         Args: {
           p_action: string
+          p_captcha_available?: boolean
           p_captcha_verified?: boolean
           p_concurrency_limit: number
           p_global_limit: number

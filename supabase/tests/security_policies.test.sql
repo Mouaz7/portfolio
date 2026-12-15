@@ -89,7 +89,7 @@ select ok(
   and to_regprocedure('public.release_job_lease(text,uuid)') is null,
   'retired AI job lock functions are removed'
 );
-select ok(not has_function_privilege('anon', 'public.acquire_request_budget(text,text,text,integer,integer,integer,integer,integer,integer,integer,integer,boolean)', 'execute'), 'anon cannot consume internal quotas directly');
+select ok(not has_function_privilege('anon', 'public.acquire_request_budget(text,text,text,integer,integer,integer,integer,integer,integer,integer,integer,boolean,boolean)', 'execute'), 'anon cannot consume internal quotas directly');
 select is((select public from storage.buckets where id = 'contact-uploads'), false, 'contact upload bucket is private');
 select is(
   (select allowed_mime_types from storage.buckets where id = 'contact-uploads'),

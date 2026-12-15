@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(9);
 
 -- Global limit 4: a captcha is required from 2 used requests on. Every call
 -- uses a new session and IP hash, like a client that rotates both.
@@ -76,6 +76,26 @@ select is(
   (select result->>'reason' from session_result where step = 3),
   'captcha_required',
   'the session rule still asks for a captcha'
+);
+
+-- Without a captcha on the site the half-budget rule is off: an unverified
+-- fresh client can use the whole global limit, which still applies.
+create temporary table no_captcha_result (step integer, result jsonb);
+insert into no_captcha_result
+select step, public.acquire_request_budget(
+  'budget_no_captcha_test', repeat(chr(96 + step), 43), repeat(chr(64 + step), 43),
+  3, 3600, 5, 86400, 4, 86400, 10, 45, false, false
+)
+from generate_series(1, 5) as step;
+
+select ok(
+  (select bool_and((result->>'allowed')::boolean) from no_captcha_result where step <= 4),
+  'without a captcha on the site fresh clients can use the whole global limit'
+);
+select is(
+  (select result->>'reason' from no_captcha_result where step = 5),
+  'rate_limited',
+  'the global limit still applies without a captcha on the site'
 );
 
 select * from finish();
